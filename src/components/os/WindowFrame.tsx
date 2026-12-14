@@ -128,34 +128,34 @@ export const WindowFrame: React.FC<WindowFrameProps> = ({
       style={style}
       onMouseDown={onFocus}
       className={`fixed flex flex-col overflow-hidden animate-window-open transition-shadow ${
-        win.isMaximized ? 'rounded-none' : 'rounded-xl'
-      } bg-slate-900/90 backdrop-blur-2xl border ${
+        win.isMaximized ? 'rounded-none' : 'rounded-lg'
+      } bg-[#202020]/95 backdrop-blur-2xl border ${
         isActive
-          ? 'border-white/25 shadow-[0_24px_64px_rgba(0,0,0,0.65)]'
+          ? 'border-white/15 shadow-[0_24px_64px_rgba(0,0,0,0.65)]'
           : 'border-white/10 shadow-[0_12px_32px_rgba(0,0,0,0.45)]'
       }`}
     >
-      {/* Titlebar */}
+      {/* Windows 11 Titlebar */}
       <div
         onMouseDown={handleTitleMouseDown}
         onDoubleClick={onMaximizeToggle}
-        className={`h-9 px-3 flex items-center justify-between shrink-0 border-b border-white/10 ${
-          isActive ? 'bg-slate-800/80' : 'bg-slate-900/70'
+        className={`h-8 pl-3 pr-0 flex items-center justify-between shrink-0 border-b border-white/10 ${
+          isActive ? 'bg-[#202020]' : 'bg-[#1a1a1a]'
         }`}
       >
         <div className="flex items-center gap-2 min-w-0">
-          <span className="shrink-0">{icon}</span>
-          <span className="text-xs font-medium text-slate-200 truncate">{win.title}</span>
+          <span className="shrink-0 scale-75">{icon}</span>
+          <span className="text-xs font-normal text-slate-100 truncate">{win.title}</span>
         </div>
 
-        <div className="flex items-center -mr-1.5">
+        <div className="flex items-center h-full">
           <button
             type="button"
             onClick={() => {
               sound.playClick();
               onMinimize();
             }}
-            className="w-9 h-7 flex items-center justify-center rounded hover:bg-white/10 text-slate-300 transition-colors cursor-pointer"
+            className="w-11 h-full flex items-center justify-center hover:bg-white/10 text-slate-200 transition-colors cursor-default"
             title="Minimize"
           >
             <Minus className="w-3.5 h-3.5" />
@@ -166,7 +166,7 @@ export const WindowFrame: React.FC<WindowFrameProps> = ({
               sound.playClick();
               onMaximizeToggle();
             }}
-            className="w-9 h-7 flex items-center justify-center rounded hover:bg-white/10 text-slate-300 transition-colors cursor-pointer"
+            className="w-11 h-full flex items-center justify-center hover:bg-white/10 text-slate-200 transition-colors cursor-default"
             title={win.isMaximized ? 'Restore' : 'Maximize'}
           >
             {win.isMaximized ? <Copy className="w-3 h-3" /> : <Square className="w-3 h-3" />}
@@ -177,7 +177,7 @@ export const WindowFrame: React.FC<WindowFrameProps> = ({
               sound.playWindowClose();
               onClose();
             }}
-            className="w-9 h-7 flex items-center justify-center rounded hover:bg-rose-600 text-slate-300 hover:text-white transition-colors cursor-pointer"
+            className="w-11 h-full flex items-center justify-center hover:bg-[#c42b1c] text-slate-200 hover:text-white transition-colors cursor-default"
             title="Close"
           >
             <X className="w-3.5 h-3.5" />
@@ -186,7 +186,7 @@ export const WindowFrame: React.FC<WindowFrameProps> = ({
       </div>
 
       {/* Content */}
-      <div className="flex-1 min-h-0 overflow-hidden bg-slate-950/60">{children}</div>
+      <div className="flex-1 min-h-0 overflow-hidden bg-[#191919]">{children}</div>
 
       {/* Resize handle */}
       {!win.isMaximized && (
