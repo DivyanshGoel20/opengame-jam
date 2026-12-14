@@ -7,11 +7,12 @@ import {
   Music,
   NotebookPen,
   Radio,
+  RefreshCw,
   Terminal,
+  Trash2,
   X,
 } from 'lucide-react';
 import type { AppId, NotificationToast, WindowState } from './types/os';
-import { LockScreen } from './components/os/LockScreen';
 import { StartMenu, type AppCatalogItem } from './components/os/StartMenu';
 import { Taskbar } from './components/os/Taskbar';
 import { WindowFrame } from './components/os/WindowFrame';
@@ -29,71 +30,70 @@ const APP_CATALOG: AppCatalogItem[] = [
   {
     id: 'explorer',
     name: 'File Explorer',
-    subtitle: 'Documents, Downloads & Vaults',
-    icon: <FolderOpen className="w-5 h-5 text-amber-400" />,
+    subtitle: 'Files and folders',
+    icon: <FolderOpen className="w-6 h-6 text-amber-400" />,
+  },
+  {
+    id: 'browser',
+    name: 'Microsoft Edge',
+    subtitle: 'Web browser',
+    icon: <Globe className="w-6 h-6 text-sky-400" />,
   },
   {
     id: 'photos',
     name: 'Photos',
-    subtitle: 'Camera Roll & Image Forensics',
-    icon: <ImageIcon className="w-5 h-5 text-sky-400" />,
-  },
-  {
-    id: 'messages',
-    name: 'PulseChat',
-    subtitle: 'Direct Messages',
-    icon: <MessageSquare className="w-5 h-5 text-indigo-400" />,
+    subtitle: 'View and edit photos',
+    icon: <ImageIcon className="w-6 h-6 text-cyan-300" />,
   },
   {
     id: 'notes',
-    name: 'Notes',
-    subtitle: 'Personal Notes & Scratchpad',
-    icon: <NotebookPen className="w-5 h-5 text-amber-300" />,
+    name: 'Notepad',
+    subtitle: 'Text editor',
+    icon: <NotebookPen className="w-6 h-6 text-sky-300" />,
+  },
+  {
+    id: 'messages',
+    name: 'Messages',
+    subtitle: 'Chat and messaging',
+    icon: <MessageSquare className="w-6 h-6 text-indigo-400" />,
   },
   {
     id: 'music',
-    name: 'SoundWave',
-    subtitle: 'Saved Audio & Lyrics',
-    icon: <Music className="w-5 h-5 text-emerald-400" />,
-  },
-  {
-    id: 'browser',
-    name: 'NetSurf',
-    subtitle: 'Cached Pages & Maps',
-    icon: <Globe className="w-5 h-5 text-cyan-400" />,
+    name: 'Media Player',
+    subtitle: 'Audio and playlists',
+    icon: <Music className="w-6 h-6 text-emerald-400" />,
   },
   {
     id: 'terminal',
     name: 'Terminal',
-    subtitle: 'Forensics Command Line',
-    icon: <Terminal className="w-5 h-5 text-slate-200" />,
+    subtitle: 'Windows PowerShell',
+    icon: <Terminal className="w-6 h-6 text-slate-200" />,
   },
   {
     id: 'dispatch',
-    name: 'Dispatch',
-    subtitle: 'Submit Case Findings',
-    icon: <Radio className="w-5 h-5 text-rose-400" />,
+    name: 'Emergency Portal',
+    subtitle: 'Report submission',
+    icon: <Radio className="w-6 h-6 text-rose-400" />,
   },
 ];
 
 const DEFAULT_SIZE: Record<AppId, { w: number; h: number }> = {
-  explorer: { w: 760, h: 480 },
-  photos: { w: 820, h: 500 },
-  messages: { w: 740, h: 490 },
+  explorer: { w: 780, h: 500 },
+  photos: { w: 820, h: 520 },
+  messages: { w: 740, h: 500 },
   notes: { w: 700, h: 460 },
   music: { w: 720, h: 470 },
-  browser: { w: 820, h: 520 },
-  terminal: { w: 660, h: 420 },
+  browser: { w: 840, h: 540 },
+  terminal: { w: 680, h: 420 },
   dispatch: { w: 600, h: 520 },
 };
 
 export function App() {
-  const [isLocked, setIsLocked] = useState(true);
   const [windows, setWindows] = useState<WindowState[]>([]);
   const [activeWindowId, setActiveWindowId] = useState<string | null>(null);
   const [topZ, setTopZ] = useState(10);
   const [startOpen, setStartOpen] = useState(false);
-  const [selectedIcon, setSelectedIcon] = useState<AppId | null>(null);
+  const [selectedIcon, setSelectedIcon] = useState<string | null>(null);
   const [muted, setMuted] = useState(false);
   const [toasts, setToasts] = useState<NotificationToast[]>([]);
   const [contextMenu, setContextMenu] = useState<{ x: number; y: number } | null>(null);
@@ -138,8 +138,8 @@ export function App() {
         id,
         appId,
         title: catalog.name,
-        x: Math.max(24, Math.min(window.innerWidth - size.w - 24, 110 + offset)),
-        y: Math.max(20, Math.min(window.innerHeight - size.h - 70, 50 + offset)),
+        x: Math.max(24, Math.min(window.innerWidth - size.w - 24, 120 + offset)),
+        y: Math.max(20, Math.min(window.innerHeight - size.h - 70, 48 + offset)),
         width: Math.min(size.w, window.innerWidth - 32),
         height: Math.min(size.h, window.innerHeight - 80),
         isMinimized: false,
@@ -186,22 +186,12 @@ export function App() {
     setActiveWindowId(id);
   };
 
-  const handleUnlock = () => {
-    setIsLocked(false);
-    window.setTimeout(() => {
-      pushToast(
-        'messages',
-        'PulseChat • @jvance_ops',
-        '"Maya? Why did you leave your laptop online?"'
-      );
-    }, 900);
-  };
-
   const renderAppContent = (win: WindowState) => {
     switch (win.appId) {
       case 'explorer':
         return (
           <FileExplorerApp
+            initialFolderId={win.payload?.folderId as string | undefined}
             onOpenPhoto={(photoId) => openApp('photos', { photoId })}
           />
         );
@@ -226,10 +216,6 @@ export function App() {
     }
   };
 
-  if (isLocked) {
-    return <LockScreen onUnlock={handleUnlock} />;
-  }
-
   return (
     <div
       onClick={() => {
@@ -241,19 +227,75 @@ export function App() {
         e.preventDefault();
         setContextMenu({ x: e.clientX, y: e.clientY });
       }}
-      className="relative w-full h-full overflow-hidden bg-slate-950"
+      className="relative w-full h-full overflow-hidden bg-[#001433]"
     >
-      {/* Desktop Wallpaper */}
+      {/* Windows 11 Bloom Wallpaper */}
       <div
         className="absolute inset-0 pointer-events-none"
         style={{
           background:
-            'radial-gradient(circle at 18% 20%, rgba(14, 165, 233, 0.24), transparent 42%), radial-gradient(circle at 82% 78%, rgba(139, 92, 246, 0.22), transparent 45%), radial-gradient(circle at 50% 45%, #0f172a 0%, #020617 100%)',
+            'radial-gradient(circle at 55% 48%, #0c4a9c 0%, #06285c 42%, #020c1f 100%)',
         }}
       />
+      <svg
+        viewBox="0 0 1920 1080"
+        preserveAspectRatio="xMidYMid slice"
+        className="absolute inset-0 w-full h-full pointer-events-none opacity-90"
+      >
+        <defs>
+          <radialGradient id="bloom1" cx="50%" cy="50%" r="55%">
+            <stop offset="0%" stopColor="#60cdff" stopOpacity="0.85" />
+            <stop offset="55%" stopColor="#0078d4" stopOpacity="0.65" />
+            <stop offset="100%" stopColor="#001e4e" stopOpacity="0" />
+          </radialGradient>
+          <radialGradient id="bloom2" cx="45%" cy="40%" r="55%">
+            <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.7" />
+            <stop offset="60%" stopColor="#1d4ed8" stopOpacity="0.45" />
+            <stop offset="100%" stopColor="#020617" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+        <path
+          d="M960,540 C1150,240 1480,280 1420,560 C1360,840 1040,860 960,540 Z"
+          fill="url(#bloom1)"
+        />
+        <path
+          d="M960,540 C780,220 460,290 520,570 C580,850 880,860 960,540 Z"
+          fill="url(#bloom2)"
+        />
+        <path
+          d="M960,540 C1220,380 1380,680 1160,840 C940,1000 720,760 960,540 Z"
+          fill="url(#bloom1)"
+          opacity="0.65"
+        />
+      </svg>
 
-      {/* Desktop Icons Grid */}
-      <div className="relative z-10 p-4 grid grid-flow-col grid-rows-6 gap-2 w-fit">
+      {/* Windows Desktop Icons Grid */}
+      <div className="relative z-10 p-2.5 grid grid-flow-col grid-rows-7 gap-1 w-fit">
+        {/* Recycle Bin (standard Windows desktop icon) */}
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            sound.playClick();
+            setSelectedIcon('recycle');
+            setStartOpen(false);
+          }}
+          onDoubleClick={(e) => {
+            e.stopPropagation();
+            openApp('explorer', { folderId: 'recycle' });
+          }}
+          className={`w-[78px] py-2 px-1 rounded-[4px] flex flex-col items-center gap-1 transition-colors cursor-default border ${
+            selectedIcon === 'recycle'
+              ? 'bg-white/20 border-white/30'
+              : 'hover:bg-white/10 border-transparent'
+          }`}
+        >
+          <Trash2 className="w-8 h-8 text-slate-200 drop-shadow-[0_2px_4px_rgba(0,0,0,0.7)]" />
+          <span className="text-[11px] text-white text-center leading-tight drop-shadow-[0_1px_2px_rgba(0,0,0,0.95)]">
+            Recycle Bin
+          </span>
+        </button>
+
         {APP_CATALOG.map((app) => {
           const isSelected = selectedIcon === app.id;
           return (
@@ -270,26 +312,19 @@ export function App() {
                 e.stopPropagation();
                 openApp(app.id);
               }}
-              className={`w-22 py-2.5 px-1.5 rounded-lg flex flex-col items-center gap-1.5 transition-colors cursor-pointer ${
+              className={`w-[78px] py-2 px-1 rounded-[4px] flex flex-col items-center gap-1 transition-colors cursor-default border ${
                 isSelected
-                  ? 'bg-sky-500/25 border border-sky-400/40'
-                  : 'hover:bg-white/10 border border-transparent'
+                  ? 'bg-white/20 border-white/30'
+                  : 'hover:bg-white/10 border-transparent'
               }`}
             >
-              <div className="w-10 h-10 rounded-xl bg-slate-900/75 border border-white/15 shadow-lg flex items-center justify-center">
-                {app.icon}
-              </div>
-              <span className="text-[11px] text-white font-medium text-center leading-tight drop-shadow">
+              <div className="drop-shadow-[0_2px_6px_rgba(0,0,0,0.65)]">{app.icon}</div>
+              <span className="text-[11px] text-white text-center leading-tight drop-shadow-[0_1px_2px_rgba(0,0,0,0.95)]">
                 {app.name}
               </span>
             </button>
           );
         })}
-      </div>
-
-      {/* Subtle hint pill on desktop */}
-      <div className="fixed top-4 right-4 z-10 hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-900/65 backdrop-blur-md border border-white/10 text-[11px] text-slate-300 pointer-events-none">
-        <span>Double-click icons or use the Taskbar to investigate</span>
       </div>
 
       {/* Windows */}
@@ -334,8 +369,8 @@ export function App() {
         );
       })}
 
-      {/* Toast Notifications */}
-      <div className="fixed bottom-16 right-4 z-[9997] space-y-2 w-80 max-w-[90vw]">
+      {/* Windows 11 Toast Notifications */}
+      <div className="fixed bottom-16 right-3 z-[9997] space-y-2 w-80 max-w-[90vw]">
         {toasts.map((toast) => (
           <div
             key={toast.id}
@@ -344,10 +379,10 @@ export function App() {
               openApp(toast.appId);
               setToasts((prev) => prev.filter((t) => t.id !== toast.id));
             }}
-            className="p-3.5 rounded-xl bg-slate-900/95 backdrop-blur-xl border border-white/15 shadow-2xl cursor-pointer hover:border-sky-400/50 transition-colors animate-toast-in"
+            className="p-3.5 rounded-lg bg-[#202020]/95 backdrop-blur-xl border border-white/10 shadow-2xl cursor-pointer hover:border-white/25 transition-colors animate-toast-in"
           >
             <div className="flex items-center justify-between mb-1">
-              <span className="text-xs font-semibold text-sky-300">{toast.title}</span>
+              <span className="text-xs font-semibold text-white">{toast.title}</span>
               <button
                 type="button"
                 onClick={(e) => {
@@ -359,48 +394,51 @@ export function App() {
                 <X className="w-3.5 h-3.5" />
               </button>
             </div>
-            <p className="text-xs text-slate-200 leading-snug">{toast.message}</p>
+            <p className="text-xs text-slate-300 leading-snug">{toast.message}</p>
           </div>
         ))}
       </div>
 
-      {/* Right-click Context Menu */}
+      {/* Windows 11 Desktop Context Menu */}
       {contextMenu && (
         <div
           style={{ top: contextMenu.y, left: contextMenu.x }}
           onClick={(e) => e.stopPropagation()}
-          className="fixed z-[9998] w-44 rounded-xl bg-slate-900/95 backdrop-blur-xl border border-white/15 shadow-2xl py-1.5 text-xs text-slate-200"
+          className="fixed z-[9998] w-52 rounded-lg bg-[#242424]/95 backdrop-blur-2xl border border-white/15 shadow-2xl py-1 text-xs text-slate-100"
         >
+          <button
+            type="button"
+            onClick={() => {
+              sound.playClick();
+              setContextMenu(null);
+            }}
+            className="w-full text-left px-3 py-1.5 hover:bg-white/10 flex items-center gap-2.5"
+          >
+            <RefreshCw className="w-3.5 h-3.5 text-slate-300" />
+            Refresh
+          </button>
           <button
             type="button"
             onClick={() => {
               openApp('explorer');
               setContextMenu(null);
             }}
-            className="w-full text-left px-3.5 py-2 hover:bg-white/10 cursor-pointer"
+            className="w-full text-left px-3 py-1.5 hover:bg-white/10 flex items-center gap-2.5"
           >
+            <FolderOpen className="w-3.5 h-3.5 text-amber-400" />
             Open File Explorer
           </button>
+          <div className="my-1 border-t border-white/10" />
           <button
             type="button"
             onClick={() => {
               openApp('terminal');
               setContextMenu(null);
             }}
-            className="w-full text-left px-3.5 py-2 hover:bg-white/10 cursor-pointer"
+            className="w-full text-left px-3 py-1.5 hover:bg-white/10 flex items-center gap-2.5"
           >
-            Open Terminal
-          </button>
-          <div className="my-1 border-t border-white/10" />
-          <button
-            type="button"
-            onClick={() => {
-              setIsLocked(true);
-              setContextMenu(null);
-            }}
-            className="w-full text-left px-3.5 py-2 hover:bg-white/10 text-rose-300 cursor-pointer"
-          >
-            Lock Laptop
+            <Terminal className="w-3.5 h-3.5 text-slate-300" />
+            Open in Terminal
           </button>
         </div>
       )}
@@ -410,14 +448,10 @@ export function App() {
         isOpen={startOpen}
         apps={APP_CATALOG}
         onOpenApp={(id) => openApp(id)}
-        onLock={() => {
-          setStartOpen(false);
-          setIsLocked(true);
-        }}
         onClose={() => setStartOpen(false)}
       />
 
-      {/* Taskbar */}
+      {/* Windows 11 Taskbar */}
       <Taskbar
         apps={APP_CATALOG}
         windows={windows}
@@ -432,9 +466,11 @@ export function App() {
           setMuted(next);
           sound.setMuted(next);
         }}
-        onTriggerDemoAlert={() =>
-          pushToast('dispatch', 'Case Reminder', 'Submit Suspect, Location & Evidence in Dispatch.')
-        }
+        onShowDesktop={() => {
+          setWindows((prev) => prev.map((w) => ({ ...w, isMinimized: true })));
+          setActiveWindowId(null);
+        }}
+        onOpenMessages={() => pushToast('messages', 'Messages', 'New unread message from @jvance_ops')}
       />
     </div>
   );
