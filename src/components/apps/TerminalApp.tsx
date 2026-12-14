@@ -13,7 +13,7 @@ export const TerminalApp: React.FC = () => {
     {
       id: 'init-1',
       type: 'out',
-      text: `LumenOS Forensics Shell v2.4 — Host: ${CASE_CONFIG.laptopName}`,
+      text: 'Windows PowerShell\nCopyright (C) Microsoft Corporation. All rights reserved.',
     },
     {
       id: 'init-2',
@@ -40,7 +40,7 @@ export const TerminalApp: React.FC = () => {
     const cmd = parts[0].toLowerCase();
     const arg = parts.slice(1).join(' ');
 
-    const out: Omit<LogLine, 'id'>[] = [{ type: 'cmd', text: `maya@laptop:~$ ${trimmed}` }];
+    const out: Omit<LogLine, 'id'>[] = [{ type: 'cmd', text: `PS C:\\Users\\Maya> ${trimmed}` }];
 
     switch (cmd) {
       case 'help':
@@ -152,7 +152,7 @@ export const TerminalApp: React.FC = () => {
         }}
         className="flex items-center gap-2 pt-2 border-t border-white/10 mt-2"
       >
-        <span className="text-sky-400 font-semibold shrink-0">maya@laptop:~$</span>
+        <span className="text-slate-200 font-semibold shrink-0">PS C:\Users\Maya&gt;</span>
         <input
           type="text"
           value={input}

@@ -14,11 +14,17 @@ import { INITIAL_FILES } from '../../data/caseData';
 import { sound } from '../../utils/sound';
 
 interface FileExplorerAppProps {
+  initialFolderId?: string;
   onOpenPhoto?: (photoId: string) => void;
 }
 
-export const FileExplorerApp: React.FC<FileExplorerAppProps> = ({ onOpenPhoto }) => {
-  const [currentFolderId, setCurrentFolderId] = useState<string>('documents');
+export const FileExplorerApp: React.FC<FileExplorerAppProps> = ({
+  initialFolderId,
+  onOpenPhoto,
+}) => {
+  const [currentFolderId, setCurrentFolderId] = useState<string>(
+    initialFolderId || 'documents'
+  );
   const [showHidden, setShowHidden] = useState(false);
   const [selectedFile, setSelectedFile] = useState<FileNode | null>(null);
   const [unlockedIds, setUnlockedIds] = useState<Record<string, boolean>>({});
@@ -115,11 +121,11 @@ export const FileExplorerApp: React.FC<FileExplorerAppProps> = ({ onOpenPhoto })
       {/* Main area */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Address bar */}
-        <div className="h-10 px-4 border-b border-white/10 flex items-center justify-between bg-slate-900/40 text-xs text-slate-400">
+        <div className="h-10 px-4 border-b border-white/10 flex items-center justify-between bg-[#202020] text-xs text-slate-300">
           <div className="flex items-center gap-1.5">
             <span>This PC</span>
-            <span>/</span>
-            <span className="text-slate-100 font-medium">{currentFolder?.name}</span>
+            <span>&gt;</span>
+            <span className="text-white font-medium">{currentFolder?.name}</span>
           </div>
           <span>{filesInFolder.length} items</span>
         </div>
