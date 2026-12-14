@@ -4,6 +4,8 @@ import {
   Bell,
   ChevronUp,
   CloudSun,
+  Maximize2,
+  Minimize2,
   Search,
   Volume2,
   VolumeX,
@@ -19,10 +21,12 @@ interface TaskbarProps {
   activeWindowId: string | null;
   startOpen: boolean;
   muted: boolean;
+  isFullscreen: boolean;
   unreadNotifications: number;
   onToggleStart: () => void;
   onAppClick: (appId: AppId) => void;
   onToggleMute: () => void;
+  onToggleFullscreen: () => void;
   onShowDesktop: () => void;
   onOpenMessages: () => void;
 }
@@ -33,10 +37,12 @@ export const Taskbar: React.FC<TaskbarProps> = ({
   activeWindowId,
   startOpen,
   muted,
+  isFullscreen,
   unreadNotifications,
   onToggleStart,
   onAppClick,
   onToggleMute,
+  onToggleFullscreen,
   onShowDesktop,
   onOpenMessages,
 }) => {
@@ -166,6 +172,18 @@ export const Taskbar: React.FC<TaskbarProps> = ({
             )}
           </button>
           <BatteryCharging className="w-4 h-4 text-slate-200" />
+          <button
+            type="button"
+            onClick={onToggleFullscreen}
+            className="text-slate-200 hover:text-white cursor-default ml-0.5"
+            title={isFullscreen ? 'Exit Fullscreen' : 'Enter Fullscreen'}
+          >
+            {isFullscreen ? (
+              <Minimize2 className="w-3.5 h-3.5" />
+            ) : (
+              <Maximize2 className="w-3.5 h-3.5" />
+            )}
+          </button>
         </div>
 
         {/* Clock & Date + Notifications */}

@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
   FolderOpen,
   Globe,
@@ -95,8 +95,30 @@ export function App() {
   const [startOpen, setStartOpen] = useState(false);
   const [selectedIcon, setSelectedIcon] = useState<string | null>(null);
   const [muted, setMuted] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const [toasts, setToasts] = useState<NotificationToast[]>([]);
   const [contextMenu, setContextMenu] = useState<{ x: number; y: number } | null>(null);
+
+  useEffect(() => {
+    const onFsChange = () => {
+      setIsFullscreen(Boolean(document.fullscreenElement));
+    };
+    document.addEventListener('fullscreenchange', onFsChange);
+    return () => document.removeEventListener('fullscreenchange', onFsChange);
+  }, []);
+
+  const toggleFullscreen = useCallback(async () => {
+    sound.playClick();
+    try {
+      if (!document.fullscreenElement) {
+        await document.documentElement.requestFullscreen();
+      } else {
+        await document.exitFullscreen();
+      }
+    } catch {
+      // Ignore if browser/iframe blocks fullscreen
+    }
+  }, []);
 
   const pushToast = useCallback((appId: AppId, title: string, message: string) => {
     sound.playNotification();
@@ -458,6 +480,7 @@ export function App() {
         activeWindowId={activeWindowId}
         startOpen={startOpen}
         muted={muted}
+        isFullscreen={isFullscreen}
         unreadNotifications={toasts.length}
         onToggleStart={() => setStartOpen((v) => !v)}
         onAppClick={handleTaskbarAppClick}
@@ -466,6 +489,7 @@ export function App() {
           setMuted(next);
           sound.setMuted(next);
         }}
+        onToggleFullscreen={toggleFullscreen}
         onShowDesktop={() => {
           setWindows((prev) => prev.map((w) => ({ ...w, isMinimized: true })));
           setActiveWindowId(null);
