@@ -164,14 +164,14 @@ export const INITIAL_PHOTOS: PhotoItem[] = [
   },
   {
     id: 'photo-2',
-    title: 'Night Street / Dark Garage',
+    title: 'Overexposed Receipt / Note',
     filename: 'IMG_4092_parking_cam.png',
     dateTaken: 'Dec 14, 11:08 PM',
     location: 'North Harbor Entrance',
     device: 'Dashcam Export',
-    resolution: '1920 × 1080',
-    sceneLabel: 'Low-Light Security Frame (Boost Brightness!)',
-    hiddenClueText: 'VAULT PIN: 7391',
+    resolution: '800 × 450',
+    imageUrl: './clues/secret_clue.png',
+    sceneLabel: 'Overexposed Frame',
     accentColor: '#f43f5e',
   },
   {

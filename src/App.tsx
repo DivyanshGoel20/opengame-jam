@@ -96,6 +96,7 @@ export function App() {
   const [selectedIcon, setSelectedIcon] = useState<string | null>(null);
   const [muted, setMuted] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [screenBrightness, setScreenBrightness] = useState(100);
   const [toasts, setToasts] = useState<NotificationToast[]>([]);
   const [contextMenu, setContextMenu] = useState<{ x: number; y: number } | null>(null);
 
@@ -238,6 +239,9 @@ export function App() {
     }
   };
 
+  const gammaExponent = 1 + ((100 - screenBrightness) / 90) * 26;
+  const gammaAmplitude = 0.45 + (screenBrightness / 100) * 0.55;
+
   return (
     <div
       onClick={() => {
@@ -249,8 +253,21 @@ export function App() {
         e.preventDefault();
         setContextMenu({ x: e.clientX, y: e.clientY });
       }}
+      style={{ filter: screenBrightness < 100 ? 'url(#laptop-gamma)' : 'none' }}
       className="relative w-full h-full overflow-hidden bg-[#001433]"
     >
+      {/* Real optical gamma/brightness curve for the in-game display */}
+      <svg className="absolute w-0 h-0 pointer-events-none" aria-hidden="true">
+        <defs>
+          <filter id="laptop-gamma" colorInterpolationFilters="sRGB">
+            <feComponentTransfer>
+              <feFuncR type="gamma" amplitude={gammaAmplitude} exponent={gammaExponent} offset={0} />
+              <feFuncG type="gamma" amplitude={gammaAmplitude} exponent={gammaExponent} offset={0} />
+              <feFuncB type="gamma" amplitude={gammaAmplitude} exponent={gammaExponent} offset={0} />
+            </feComponentTransfer>
+          </filter>
+        </defs>
+      </svg>
       {/* Windows 11 Bloom Wallpaper */}
       <div
         className="absolute inset-0 pointer-events-none"
@@ -481,6 +498,7 @@ export function App() {
         startOpen={startOpen}
         muted={muted}
         isFullscreen={isFullscreen}
+        screenBrightness={screenBrightness}
         unreadNotifications={toasts.length}
         onToggleStart={() => setStartOpen((v) => !v)}
         onAppClick={handleTaskbarAppClick}
@@ -490,6 +508,7 @@ export function App() {
           sound.setMuted(next);
         }}
         onToggleFullscreen={toggleFullscreen}
+        onChangeBrightness={setScreenBrightness}
         onShowDesktop={() => {
           setWindows((prev) => prev.map((w) => ({ ...w, isMinimized: true })));
           setActiveWindowId(null);

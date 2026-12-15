@@ -7,6 +7,7 @@ import {
   Maximize2,
   Minimize2,
   Search,
+  Sun,
   Volume2,
   VolumeX,
   Wifi,
@@ -22,11 +23,13 @@ interface TaskbarProps {
   startOpen: boolean;
   muted: boolean;
   isFullscreen: boolean;
+  screenBrightness: number;
   unreadNotifications: number;
   onToggleStart: () => void;
   onAppClick: (appId: AppId) => void;
   onToggleMute: () => void;
   onToggleFullscreen: () => void;
+  onChangeBrightness: (val: number) => void;
   onShowDesktop: () => void;
   onOpenMessages: () => void;
 }
@@ -38,15 +41,18 @@ export const Taskbar: React.FC<TaskbarProps> = ({
   startOpen,
   muted,
   isFullscreen,
+  screenBrightness,
   unreadNotifications,
   onToggleStart,
   onAppClick,
   onToggleMute,
   onToggleFullscreen,
+  onChangeBrightness,
   onShowDesktop,
   onOpenMessages,
 }) => {
   const [now, setNow] = useState(() => new Date());
+  const [quickOpen, setQuickOpen] = useState(false);
 
   useEffect(() => {
     const id = window.setInterval(() => setNow(new Date()), 1000);
@@ -156,34 +162,77 @@ export const Taskbar: React.FC<TaskbarProps> = ({
           <ChevronUp className="w-3.5 h-3.5" />
         </button>
 
-        {/* Quick Settings Pill */}
-        <div className="flex items-center gap-2 px-2 py-1.5 rounded-md hover:bg-white/10 transition-colors">
-          <Wifi className="w-3.5 h-3.5 text-slate-200" />
+        {/* Quick Settings Pill (opens Brightness & Audio flyout) */}
+        <div className="relative">
           <button
             type="button"
-            onClick={onToggleMute}
-            className="text-slate-200 cursor-default"
-            title={muted ? 'Unmute' : 'Mute'}
+            onClick={() => {
+              sound.playClick();
+              setQuickOpen((v) => !v);
+            }}
+            className={`flex items-center gap-2 px-2 py-1.5 rounded-md transition-colors cursor-default ${
+              quickOpen ? 'bg-white/15' : 'hover:bg-white/10'
+            }`}
+            title="Quick Settings (Brightness, Volume, Wi-Fi)"
           >
+            <Wifi className="w-3.5 h-3.5 text-slate-200" />
             {muted ? (
               <VolumeX className="w-3.5 h-3.5 text-rose-400" />
             ) : (
-              <Volume2 className="w-3.5 h-3.5" />
+              <Volume2 className="w-3.5 h-3.5 text-slate-200" />
             )}
+            <BatteryCharging className="w-4 h-4 text-slate-200" />
           </button>
-          <BatteryCharging className="w-4 h-4 text-slate-200" />
-          <button
-            type="button"
-            onClick={onToggleFullscreen}
-            className="text-slate-200 hover:text-white cursor-default ml-0.5"
-            title={isFullscreen ? 'Exit Fullscreen' : 'Enter Fullscreen'}
-          >
-            {isFullscreen ? (
-              <Minimize2 className="w-3.5 h-3.5" />
-            ) : (
-              <Maximize2 className="w-3.5 h-3.5" />
-            )}
-          </button>
+
+          {quickOpen && (
+            <div className="absolute bottom-12 right-0 w-72 rounded-xl bg-[#242424]/95 backdrop-blur-2xl border border-white/15 shadow-2xl p-4 space-y-4 text-xs text-slate-100 animate-window-open">
+              <div className="grid grid-cols-3 gap-2">
+                <div className="p-2.5 rounded-lg bg-[#0078d4] text-white flex flex-col items-center gap-1">
+                  <Wifi className="w-4 h-4" />
+                  <span className="text-[10px]">Wi-Fi</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={onToggleMute}
+                  className={`p-2.5 rounded-lg flex flex-col items-center gap-1 transition-colors cursor-default ${
+                    !muted ? 'bg-[#0078d4] text-white' : 'bg-white/10 text-slate-300'
+                  }`}
+                >
+                  {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
+                  <span className="text-[10px]">{muted ? 'Muted' : 'Sound'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={onToggleFullscreen}
+                  className={`p-2.5 rounded-lg flex flex-col items-center gap-1 transition-colors cursor-default ${
+                    isFullscreen ? 'bg-[#0078d4] text-white' : 'bg-white/10 text-slate-300 hover:bg-white/15'
+                  }`}
+                >
+                  {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
+                  <span className="text-[10px]">Fullscreen</span>
+                </button>
+              </div>
+
+              {/* Windows 11 Screen Brightness Slider */}
+              <div className="space-y-1.5 pt-1">
+                <div className="flex items-center justify-between text-[11px] text-slate-300">
+                  <span className="flex items-center gap-1.5">
+                    <Sun className="w-3.5 h-3.5 text-amber-300" />
+                    Display Brightness
+                  </span>
+                  <span className="font-mono text-white">{screenBrightness}%</span>
+                </div>
+                <input
+                  type="range"
+                  min={10}
+                  max={100}
+                  value={screenBrightness}
+                  onChange={(e) => onChangeBrightness(Number(e.target.value))}
+                  className="w-full accent-[#60cdff] cursor-pointer"
+                />
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Clock & Date + Notifications */}

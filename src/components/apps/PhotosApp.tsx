@@ -24,11 +24,6 @@ export const PhotosApp: React.FC<PhotosAppProps> = ({ initialPhotoId }) => {
     setInvert(false);
   };
 
-  // Reveal hidden clue when brightness or contrast is cranked up
-  const clueOpacity = photo.hiddenClueText
-    ? Math.max(0, Math.min(1, (brightness - 135) / 70 + (contrast - 140) / 120))
-    : 0;
-
   return (
     <div className="flex h-full text-slate-200">
       {/* Left Gallery Strip */}
@@ -83,7 +78,7 @@ export const PhotosApp: React.FC<PhotosAppProps> = ({ initialPhotoId }) => {
               <img
                 src={photo.imageUrl}
                 alt={photo.title}
-                className="w-full h-full object-cover"
+                className="w-full h-full object-contain"
               />
             ) : (
               <>
@@ -93,16 +88,6 @@ export const PhotosApp: React.FC<PhotosAppProps> = ({ initialPhotoId }) => {
                 </div>
                 <div className="text-[11px] text-white/40 mt-1 font-mono">{photo.filename}</div>
               </>
-            )}
-
-            {/* Hidden forensic text revealed when brightness/contrast boosted */}
-            {photo.hiddenClueText && (
-              <div
-                style={{ opacity: clueOpacity }}
-                className="absolute bottom-4 right-4 px-3 py-1.5 rounded bg-black/70 border border-amber-400/50 text-amber-300 font-mono text-sm font-bold tracking-wider pointer-events-none"
-              >
-                {photo.hiddenClueText}
-              </div>
             )}
           </div>
         </div>
