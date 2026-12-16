@@ -54,9 +54,7 @@ export interface PhotoItem {
   location: string;
   device: string;
   resolution: string;
-  /** CSS gradient or image URL; supports hidden text revealed via brightness/contrast */
   imageUrl?: string;
-  hiddenClueText?: string;
   sceneLabel: string;
   accentColor: string;
 }
@@ -66,13 +64,12 @@ export interface ChatMessage {
   sender: 'owner' | 'them';
   text: string;
   time: string;
-  attachment?: string;
+  dateLabel?: string;
 }
 
 export interface ChatThread {
   id: string;
   contactName: string;
-  handle: string;
   avatarColor: string;
   status: string;
   unread: number;
@@ -104,24 +101,22 @@ export interface MusicTrack {
 export interface BrowserPage {
   url: string;
   title: string;
-  favicon: string;
-  category: string;
-  bodyHtml: string;
+  kind: 'news' | 'mail';
 }
 
-export interface CaseConfig {
+export interface EmailMessage {
+  id: string;
+  folder: 'inbox' | 'sent' | 'drafts' | 'trash';
+  from: string;
+  to: string;
+  subject: string;
+  date: string;
+  body: string;
+}
+
+export interface LaptopConfig {
   ownerName: string;
-  ownerHandle: string;
   laptopName: string;
   lockPassword: string;
   lockHint: string;
-  caseBrief: string;
-  solution: {
-    suspect: string;
-    location: string;
-    evidenceFile: string;
-  };
-  suspectOptions: string[];
-  locationOptions: string[];
-  evidenceOptions: string[];
 }
