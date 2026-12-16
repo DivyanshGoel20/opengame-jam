@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowRight, Lock, ShieldAlert, StickyNote } from 'lucide-react';
-import { CASE_CONFIG } from '../../data/caseData';
+import { LAPTOP_CONFIG } from '../../data/caseData';
 import { sound } from '../../utils/sound';
 
 interface LockScreenProps {
@@ -20,7 +20,7 @@ export const LockScreen: React.FC<LockScreenProps> = ({ onUnlock }) => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (pin.trim() === CASE_CONFIG.lockPassword) {
+    if (pin.trim() === LAPTOP_CONFIG.lockPassword) {
       sound.playUnlock();
       onUnlock();
     } else {
@@ -58,15 +58,15 @@ export const LockScreen: React.FC<LockScreenProps> = ({ onUnlock }) => {
       <div className="relative z-10 flex flex-col items-center w-full max-w-xs">
         <div className="w-24 h-24 rounded-full bg-gradient-to-br from-sky-400 to-indigo-600 p-0.5 shadow-2xl mb-4">
           <div className="w-full h-full rounded-full bg-slate-900/90 flex items-center justify-center text-3xl font-semibold text-white">
-            {CASE_CONFIG.ownerName
+            {LAPTOP_CONFIG.ownerName
               .split(' ')
-              .map((n) => n[0])
+              .map((n: string) => n[0])
               .join('')}
           </div>
         </div>
 
-        <h1 className="text-2xl font-medium text-white tracking-wide">{CASE_CONFIG.ownerName}</h1>
-        <p className="text-xs text-slate-400 mt-0.5 mb-5">{CASE_CONFIG.laptopName} • Locked</p>
+        <h1 className="text-2xl font-medium text-white tracking-wide">{LAPTOP_CONFIG.ownerName}</h1>
+        <p className="text-xs text-slate-400 mt-0.5 mb-5">{LAPTOP_CONFIG.laptopName} • Locked</p>
 
         <form onSubmit={handleSubmit} className="w-full">
           <div
@@ -120,7 +120,7 @@ export const LockScreen: React.FC<LockScreenProps> = ({ onUnlock }) => {
             <div className="font-bold text-[11px] uppercase tracking-wider text-amber-900/80 mb-1">
               Sticky Note
             </div>
-            {CASE_CONFIG.lockHint}
+            {LAPTOP_CONFIG.lockHint}
           </div>
         )}
       </div>

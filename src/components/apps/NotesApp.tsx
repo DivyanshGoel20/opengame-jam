@@ -3,7 +3,7 @@ import { Lock, NotebookPen, StickyNote } from 'lucide-react';
 import { INITIAL_NOTES } from '../../data/caseData';
 import { sound } from '../../utils/sound';
 
-const STORAGE_KEY = 'lumenos_player_scratchpad_v1';
+const STORAGE_KEY = 'maya_notepad_scratch_v1';
 
 export const NotesApp: React.FC = () => {
   const [selectedId, setSelectedId] = useState<string>('scratchpad');
@@ -12,10 +12,7 @@ export const NotesApp: React.FC = () => {
   const [pinError, setPinError] = useState(false);
   const [scratchpad, setScratchpad] = useState<string>(() => {
     try {
-      return (
-        localStorage.getItem(STORAGE_KEY) ||
-        'INVESTIGATOR SCRATCHPAD\n-----------------------\nUse this space to track suspects, PINs, and locations.\n\n- PIN found in IMG_4092: \n- Suspect: \n- Location: '
-      );
+      return localStorage.getItem(STORAGE_KEY) || '';
     } catch {
       return '';
     }
@@ -63,11 +60,11 @@ export const NotesApp: React.FC = () => {
           }`}
         >
           <NotebookPen className="w-3.5 h-3.5 shrink-0" />
-          <span>My Case Scratchpad</span>
+          <span>Untitled.txt</span>
         </button>
 
         <div className="pt-2 px-2 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-          Owner's Notes
+          Saved Notes
         </div>
 
         {INITIAL_NOTES.map((note) => {
@@ -103,13 +100,14 @@ export const NotesApp: React.FC = () => {
       <div className="flex-1 flex flex-col p-5 bg-slate-950/50">
         {selectedId === 'scratchpad' ? (
           <>
-            <div className="text-xs font-semibold text-emerald-300 mb-2">
-              My Case Scratchpad (Auto-saved)
+            <div className="text-xs font-semibold text-slate-300 mb-2">
+              Untitled.txt
             </div>
             <textarea
               value={scratchpad}
               onChange={(e) => setScratchpad(e.target.value)}
-              className="flex-1 w-full bg-slate-900/60 border border-white/10 rounded-xl p-4 text-xs font-mono text-slate-200 leading-relaxed focus:outline-none focus:border-emerald-400/50 resize-none"
+              placeholder="Type notes here..."
+              className="flex-1 w-full bg-[#141414] border border-white/10 rounded-lg p-4 text-xs font-mono text-slate-200 leading-relaxed focus:outline-none focus:border-sky-400/50 resize-none"
             />
           </>
         ) : activeNote ? (

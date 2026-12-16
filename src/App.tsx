@@ -4,11 +4,8 @@ import {
   Globe,
   Image as ImageIcon,
   MessageSquare,
-  Music,
   NotebookPen,
-  Radio,
   RefreshCw,
-  Terminal,
   Trash2,
   X,
 } from 'lucide-react';
@@ -20,10 +17,7 @@ import { FileExplorerApp } from './components/apps/FileExplorerApp';
 import { PhotosApp } from './components/apps/PhotosApp';
 import { MessagesApp } from './components/apps/MessagesApp';
 import { NotesApp } from './components/apps/NotesApp';
-import { MusicApp } from './components/apps/MusicApp';
 import { BrowserApp } from './components/apps/BrowserApp';
-import { TerminalApp } from './components/apps/TerminalApp';
-import { DispatchApp } from './components/apps/DispatchApp';
 import { sound } from './utils/sound';
 
 const APP_CATALOG: AppCatalogItem[] = [
@@ -35,7 +29,7 @@ const APP_CATALOG: AppCatalogItem[] = [
   },
   {
     id: 'browser',
-    name: 'Microsoft Edge',
+    name: 'Browser',
     subtitle: 'Web browser',
     icon: <Globe className="w-6 h-6 text-sky-400" />,
   },
@@ -57,35 +51,14 @@ const APP_CATALOG: AppCatalogItem[] = [
     subtitle: 'Chat and messaging',
     icon: <MessageSquare className="w-6 h-6 text-indigo-400" />,
   },
-  {
-    id: 'music',
-    name: 'Media Player',
-    subtitle: 'Audio and playlists',
-    icon: <Music className="w-6 h-6 text-emerald-400" />,
-  },
-  {
-    id: 'terminal',
-    name: 'Terminal',
-    subtitle: 'Windows PowerShell',
-    icon: <Terminal className="w-6 h-6 text-slate-200" />,
-  },
-  {
-    id: 'dispatch',
-    name: 'Emergency Portal',
-    subtitle: 'Report submission',
-    icon: <Radio className="w-6 h-6 text-rose-400" />,
-  },
 ];
 
-const DEFAULT_SIZE: Record<AppId, { w: number; h: number }> = {
+const DEFAULT_SIZE: Record<string, { w: number; h: number }> = {
   explorer: { w: 780, h: 500 },
   photos: { w: 820, h: 520 },
   messages: { w: 740, h: 500 },
   notes: { w: 700, h: 460 },
-  music: { w: 720, h: 470 },
-  browser: { w: 840, h: 540 },
-  terminal: { w: 680, h: 420 },
-  dispatch: { w: 600, h: 520 },
+  browser: { w: 860, h: 550 },
 };
 
 export function App() {
@@ -97,7 +70,7 @@ export function App() {
   const [muted, setMuted] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [screenBrightness, setScreenBrightness] = useState(100);
-  const [toasts, setToasts] = useState<NotificationToast[]>([]);
+  const [notifications, setNotifications] = useState<NotificationToast[]>([]);
   const [contextMenu, setContextMenu] = useState<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
@@ -121,18 +94,6 @@ export function App() {
     }
   }, []);
 
-  const pushToast = useCallback((appId: AppId, title: string, message: string) => {
-    sound.playNotification();
-    const id = `toast-${Date.now()}-${Math.random()}`;
-    setToasts((prev) => [
-      ...prev,
-      { id, appId, title, message, timestamp: 'Now' },
-    ]);
-    window.setTimeout(() => {
-      setToasts((prev) => prev.filter((t) => t.id !== id));
-    }, 6500);
-  }, []);
-
   const openApp = useCallback(
     (appId: AppId, payload?: Record<string, unknown>) => {
       const existing = windows.find((w) => w.appId === appId);
@@ -153,7 +114,7 @@ export function App() {
 
       sound.playWindowOpen();
       const catalog = APP_CATALOG.find((a) => a.id === appId)!;
-      const size = DEFAULT_SIZE[appId];
+      const size = DEFAULT_SIZE[appId] || { w: 740, h: 480 };
       const offset = (windows.length % 6) * 26;
       const id = `win-${appId}-${Date.now()}`;
 
@@ -228,14 +189,10 @@ export function App() {
         return <MessagesApp />;
       case 'notes':
         return <NotesApp />;
-      case 'music':
-        return <MusicApp />;
       case 'browser':
         return <BrowserApp />;
-      case 'terminal':
-        return <TerminalApp />;
-      case 'dispatch':
-        return <DispatchApp />;
+      default:
+        return null;
     }
   };
 
@@ -268,6 +225,7 @@ export function App() {
           </filter>
         </defs>
       </svg>
+
       {/* Windows 11 Bloom Wallpaper */}
       <div
         className="absolute inset-0 pointer-events-none"
@@ -310,7 +268,7 @@ export function App() {
 
       {/* Windows Desktop Icons Grid */}
       <div className="relative z-10 p-2.5 grid grid-flow-col grid-rows-7 gap-1 w-fit">
-        {/* Recycle Bin (standard Windows desktop icon) */}
+        {/* Recycle Bin */}
         <button
           type="button"
           onClick={(e) => {
@@ -408,15 +366,15 @@ export function App() {
         );
       })}
 
-      {/* Windows 11 Toast Notifications */}
+      {/* Toast Notifications */}
       <div className="fixed bottom-16 right-3 z-[9997] space-y-2 w-80 max-w-[90vw]">
-        {toasts.map((toast) => (
+        {notifications.map((toast) => (
           <div
             key={toast.id}
             onClick={(e) => {
               e.stopPropagation();
               openApp(toast.appId);
-              setToasts((prev) => prev.filter((t) => t.id !== toast.id));
+              setNotifications((prev) => prev.filter((t) => t.id !== toast.id));
             }}
             className="p-3.5 rounded-lg bg-[#202020]/95 backdrop-blur-xl border border-white/10 shadow-2xl cursor-pointer hover:border-white/25 transition-colors animate-toast-in"
           >
@@ -426,7 +384,7 @@ export function App() {
                 type="button"
                 onClick={(e) => {
                   e.stopPropagation();
-                  setToasts((prev) => prev.filter((t) => t.id !== toast.id));
+                  setNotifications((prev) => prev.filter((t) => t.id !== toast.id));
                 }}
                 className="text-slate-400 hover:text-white"
               >
@@ -443,7 +401,7 @@ export function App() {
         <div
           style={{ top: contextMenu.y, left: contextMenu.x }}
           onClick={(e) => e.stopPropagation()}
-          className="fixed z-[9998] w-52 rounded-lg bg-[#242424]/95 backdrop-blur-2xl border border-white/15 shadow-2xl py-1 text-xs text-slate-100"
+          className="fixed z-[9998] w-48 rounded-lg bg-[#242424]/95 backdrop-blur-2xl border border-white/15 shadow-2xl py-1 text-xs text-slate-100"
         >
           <button
             type="button"
@@ -451,7 +409,7 @@ export function App() {
               sound.playClick();
               setContextMenu(null);
             }}
-            className="w-full text-left px-3 py-1.5 hover:bg-white/10 flex items-center gap-2.5"
+            className="w-full text-left px-3 py-1.5 hover:bg-white/10 flex items-center gap-2.5 cursor-default"
           >
             <RefreshCw className="w-3.5 h-3.5 text-slate-300" />
             Refresh
@@ -462,22 +420,10 @@ export function App() {
               openApp('explorer');
               setContextMenu(null);
             }}
-            className="w-full text-left px-3 py-1.5 hover:bg-white/10 flex items-center gap-2.5"
+            className="w-full text-left px-3 py-1.5 hover:bg-white/10 flex items-center gap-2.5 cursor-default"
           >
             <FolderOpen className="w-3.5 h-3.5 text-amber-400" />
             Open File Explorer
-          </button>
-          <div className="my-1 border-t border-white/10" />
-          <button
-            type="button"
-            onClick={() => {
-              openApp('terminal');
-              setContextMenu(null);
-            }}
-            className="w-full text-left px-3 py-1.5 hover:bg-white/10 flex items-center gap-2.5"
-          >
-            <Terminal className="w-3.5 h-3.5 text-slate-300" />
-            Open in Terminal
           </button>
         </div>
       )}
@@ -499,7 +445,7 @@ export function App() {
         muted={muted}
         isFullscreen={isFullscreen}
         screenBrightness={screenBrightness}
-        unreadNotifications={toasts.length}
+        notifications={notifications}
         onToggleStart={() => setStartOpen((v) => !v)}
         onAppClick={handleTaskbarAppClick}
         onToggleMute={() => {
@@ -513,7 +459,8 @@ export function App() {
           setWindows((prev) => prev.map((w) => ({ ...w, isMinimized: true })));
           setActiveWindowId(null);
         }}
-        onOpenMessages={() => pushToast('messages', 'Messages', 'New unread message from @jvance_ops')}
+        onClearNotifications={() => setNotifications([])}
+        onOpenNotificationApp={(appId) => openApp(appId)}
       />
     </div>
   );

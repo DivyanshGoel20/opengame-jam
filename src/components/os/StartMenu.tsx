@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { FileText, Image as ImageIcon, Power, Search } from 'lucide-react';
 import type { AppId } from '../../types/os';
-import { CASE_CONFIG } from '../../data/caseData';
+import { LAPTOP_CONFIG } from '../../data/caseData';
 import { sound } from '../../utils/sound';
 
 export interface AppCatalogItem {
@@ -93,7 +93,7 @@ export const StartMenu: React.FC<StartMenuProps> = ({
             >
               <FileText className="w-5 h-5 text-sky-300 shrink-0" />
               <div className="min-w-0">
-                <div className="text-xs text-white truncate">december_schedule.txt</div>
+                <div className="text-xs text-white truncate">bio_homework.txt</div>
                 <div className="text-[10px] text-slate-400">Recently opened</div>
               </div>
             </button>
@@ -107,8 +107,8 @@ export const StartMenu: React.FC<StartMenuProps> = ({
             >
               <ImageIcon className="w-5 h-5 text-cyan-300 shrink-0" />
               <div className="min-w-0">
-                <div className="text-xs text-white truncate">IMG_4092_parking_cam.png</div>
-                <div className="text-[10px] text-slate-400">Yesterday at 11:08 PM</div>
+                <div className="text-xs text-white truncate">IMG_4091_desk.png</div>
+                <div className="text-[10px] text-slate-400">Yesterday at 6:15 PM</div>
               </div>
             </button>
           </div>
@@ -119,12 +119,12 @@ export const StartMenu: React.FC<StartMenuProps> = ({
       <div className="px-6 py-3 bg-[#1c1c1c]/90 border-t border-white/10 flex items-center justify-between">
         <div className="flex items-center gap-2.5">
           <div className="w-7 h-7 rounded-full bg-[#0078d4] flex items-center justify-center text-[11px] font-semibold text-white">
-            {CASE_CONFIG.ownerName
+            {LAPTOP_CONFIG.ownerName
               .split(' ')
               .map((n) => n[0])
               .join('')}
           </div>
-          <span className="text-xs text-slate-100">{CASE_CONFIG.ownerName}</span>
+          <span className="text-xs text-slate-100">{LAPTOP_CONFIG.ownerName}</span>
         </div>
 
         <button
