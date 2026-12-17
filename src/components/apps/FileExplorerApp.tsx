@@ -1,7 +1,5 @@
 import React, { useState } from 'react';
 import {
-  Eye,
-  EyeOff,
   FileText,
   Folder,
   Image as ImageIcon,
@@ -25,7 +23,6 @@ export const FileExplorerApp: React.FC<FileExplorerAppProps> = ({
   const [currentFolderId, setCurrentFolderId] = useState<string>(
     initialFolderId || 'documents'
   );
-  const [showHidden, setShowHidden] = useState(false);
   const [selectedFile, setSelectedFile] = useState<FileNode | null>(null);
   const [unlockedIds, setUnlockedIds] = useState<Record<string, boolean>>({});
   const [vaultInput, setVaultInput] = useState('');
@@ -35,7 +32,7 @@ export const FileExplorerApp: React.FC<FileExplorerAppProps> = ({
   const currentFolder = rootFolders.find((f) => f.id === currentFolderId);
 
   const filesInFolder = INITIAL_FILES.filter(
-    (f) => f.parentId === currentFolderId && (showHidden || !f.hidden)
+    (f) => f.parentId === currentFolderId && !f.hidden
   );
 
   const handleOpenFile = (file: FileNode) => {
@@ -100,22 +97,6 @@ export const FileExplorerApp: React.FC<FileExplorerAppProps> = ({
             );
           })}
         </div>
-
-        <button
-          type="button"
-          onClick={() => {
-            sound.playClick();
-            setShowHidden((v) => !v);
-          }}
-          className={`flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs border transition-colors cursor-pointer ${
-            showHidden
-              ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-300'
-              : 'bg-white/5 border-white/10 text-slate-400 hover:text-slate-200'
-          }`}
-        >
-          {showHidden ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
-          <span>{showHidden ? 'Hidden: Shown' : 'Show Hidden'}</span>
-        </button>
       </div>
 
       {/* Main area */}

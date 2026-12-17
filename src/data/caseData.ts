@@ -24,6 +24,47 @@ export const INITIAL_FILES: FileNode[] = [
   { id: 'pictures', name: 'Pictures', type: 'folder', parentId: null, modified: 'Dec 14, 11:10 PM' },
   { id: 'recycle', name: 'Recycle Bin', type: 'folder', parentId: null, modified: 'Dec 14, 11:48 PM' },
 
+  // Desktop files
+  {
+    id: 'dt-bio-pdf',
+    name: 'Bio_Lab_Report.pdf',
+    type: 'text',
+    parentId: 'desktop',
+    size: '1.8 MB',
+    modified: 'Dec 14, 08:10 PM',
+    content:
+      'AP BIOLOGY LAB REPORT — CELLULAR RESPIRATION\nName: Maya Lin | Period 3\n\nAbstract:\nOxygen consumption in germinating peas was measured over 20 minutes using a respirometer...',
+  },
+  {
+    id: 'dt-math-pdf',
+    name: 'Math_Practice_Test.pdf',
+    type: 'text',
+    parentId: 'desktop',
+    size: '940 KB',
+    modified: 'Dec 13, 06:45 PM',
+    content:
+      'PRE-CALCULUS UNIT 5 PRACTICE\n1. Find the exact value of sin(7π/6)\n2. Solve 2cos²(x) - 1 = 0 on [0, 2π)\n3. Graph y = -3sin(2x - π)',
+  },
+  {
+    id: 'dt-wishlist',
+    name: 'Wishlist_2026.txt',
+    type: 'text',
+    parentId: 'desktop',
+    size: '1 KB',
+    modified: 'Dec 11, 09:20 PM',
+    content:
+      'WINTER / BIRTHDAY WISHLIST\n- Sony WH-1000XM5 (silver)\n- Posca paint markers (pastel set)\n- Cozy oversized grey hoodie\n- Polaroid film pack',
+  },
+  {
+    id: 'dt-art-poster',
+    name: 'Art_Club_Poster.png',
+    type: 'image',
+    parentId: 'desktop',
+    size: '2.7 MB',
+    modified: 'Dec 12, 05:30 PM',
+    photoId: 'photo-4',
+  },
+
   // Documents
   {
     id: 'doc-schedule',
@@ -33,7 +74,7 @@ export const INITIAL_FILES: FileNode[] = [
     size: '4 KB',
     modified: 'Dec 13, 04:12 PM',
     content:
-      'DEC SCHEDULE\n- Mon: History essay due\n- Tue: Bio lab w/ Chloe\n- Wed: Library after school\n- Thu: Pick up art supplies',
+      'DEC SCHEDULE\n- Mon: History essay due\n- Tue: Bio lab w/ Chloe\n- Wed: Library after school\n- Thu: Pick up art supplies\n- Fri: Art Club poster deadline',
   },
   {
     id: 'doc-homework',
@@ -44,6 +85,36 @@ export const INITIAL_FILES: FileNode[] = [
     modified: 'Dec 14, 07:30 PM',
     content:
       'AP Biology — Chapter 7 Notes\n- Cellular respiration: glycolysis -> Krebs cycle -> ETC\n- Remember to turn in worksheet tomorrow morning.',
+  },
+  {
+    id: 'doc-history',
+    name: 'History_Essay_Draft.txt',
+    type: 'text',
+    parentId: 'documents',
+    size: '12 KB',
+    modified: 'Dec 14, 04:50 PM',
+    content:
+      '1920s Urban Transit Expansion\n\nDuring the 1920s, rapid suburbanization reshaped coastal cities like Harbor City. New streetcar lines connected residential blocks to downtown factories...',
+  },
+  {
+    id: 'doc-spanish',
+    name: 'Spanish_Vocab_Ch4.txt',
+    type: 'text',
+    parentId: 'documents',
+    size: '2 KB',
+    modified: 'Dec 10, 03:15 PM',
+    content:
+      'Capítulo 4 Vocab:\n- el barrio = neighborhood\n- la biblioteca = library\n- caminar = to walk\n- recordar = to remember',
+  },
+  {
+    id: 'doc-books',
+    name: 'Book_List_2026.txt',
+    type: 'text',
+    parentId: 'documents',
+    size: '2 KB',
+    modified: 'Dec 08, 10:05 PM',
+    content:
+      'TO READ:\n1. The Secret History (finished)\n2. Tomorrow, and Tomorrow, and Tomorrow\n3. Normal People\n4. Piranesi',
   },
   {
     id: 'vault-folder',
@@ -68,6 +139,45 @@ export const INITIAL_FILES: FileNode[] = [
     content:
       'BEAN & LEAF COFFEE\nOrder #412\nIced Matcha Latte — $5.75\nDec 14, 5:16 PM',
   },
+  {
+    id: 'dl-calendar',
+    name: 'Oakridge_Winter_Calendar.pdf',
+    type: 'text',
+    parentId: 'downloads',
+    size: '1.1 MB',
+    modified: 'Dec 12, 11:02 AM',
+    content:
+      'OAKRIDGE HIGH SCHOOL — WINTER SCHEDULE\nDec 15–19: Finals Review Week\nDec 20: Winter Break Begins\nJan 05: Classes Resume',
+  },
+  {
+    id: 'dl-study',
+    name: 'AP_Bio_Study_Guide.pdf',
+    type: 'text',
+    parentId: 'downloads',
+    size: '3.4 MB',
+    modified: 'Dec 13, 08:44 PM',
+    content:
+      'AP BIO STUDY GUIDE (Shared by Chloe)\nReview chapters 6, 7, and 8. Focus on enzyme inhibition and ATP synthesis.',
+  },
+  {
+    id: 'dl-syllabus',
+    name: 'Art_Club_Guidelines.pdf',
+    type: 'text',
+    parentId: 'downloads',
+    size: '620 KB',
+    modified: 'Dec 09, 02:18 PM',
+    content:
+      'OAKRIDGE ART CLUB — WINTER SHOWCASE\nPoster dimensions: 18x24 inches\nSubmit PNG or PDF before Friday 3 PM.',
+  },
+  {
+    id: 'dl-skins',
+    name: 'Cozy_Wallpaper_Pack.zip',
+    type: 'text',
+    parentId: 'downloads',
+    size: '24.8 MB',
+    modified: 'Dec 07, 09:55 PM',
+    content: '[Archive] Contains 12 aesthetic desktop wallpapers.',
+  },
 
   // Pictures
   {
@@ -88,6 +198,33 @@ export const INITIAL_FILES: FileNode[] = [
     modified: 'Dec 14, 11:08 PM',
     photoId: 'photo-2',
   },
+  {
+    id: 'pic-3',
+    name: 'IMG_4093_street.png',
+    type: 'image',
+    parentId: 'pictures',
+    size: '3.8 MB',
+    modified: 'Dec 14, 08:25 PM',
+    photoId: 'photo-3',
+  },
+  {
+    id: 'pic-4',
+    name: 'Art_Club_Poster.png',
+    type: 'image',
+    parentId: 'pictures',
+    size: '2.7 MB',
+    modified: 'Dec 12, 05:30 PM',
+    photoId: 'photo-4',
+  },
+  {
+    id: 'pic-5',
+    name: 'Coffee_With_Chloe.png',
+    type: 'image',
+    parentId: 'pictures',
+    size: '2.9 MB',
+    modified: 'Dec 11, 04:12 PM',
+    photoId: 'photo-5',
+  },
 
   // Recycle Bin
   {
@@ -99,6 +236,26 @@ export const INITIAL_FILES: FileNode[] = [
     modified: 'Dec 12, 09:10 PM',
     deleted: true,
     content: 'Buy new notebook, headphones charger, bus pass.',
+  },
+  {
+    id: 'trash-essay',
+    name: 'History_Essay_v1_BAD.txt',
+    type: 'text',
+    parentId: 'recycle',
+    size: '5 KB',
+    modified: 'Dec 13, 11:40 PM',
+    deleted: true,
+    content: 'Old intro paragraph — rewrite completely.',
+  },
+  {
+    id: 'trash-math',
+    name: 'scratch_calc.txt',
+    type: 'text',
+    parentId: 'recycle',
+    size: '1 KB',
+    modified: 'Dec 10, 07:15 PM',
+    deleted: true,
+    content: '34.5 + 18.2 - 12 = 40.7',
   },
 ];
 
@@ -136,6 +293,28 @@ export const INITIAL_PHOTOS: PhotoItem[] = [
     resolution: '4032 × 3024',
     sceneLabel: 'Evening Streetlight',
     accentColor: '#a855f7',
+  },
+  {
+    id: 'photo-4',
+    title: 'Art Club Poster',
+    filename: 'Art_Club_Poster.png',
+    dateTaken: 'Dec 12, 05:30 PM',
+    location: 'Oakridge Art Room',
+    device: 'Digital Sketch',
+    resolution: '2400 × 3200',
+    sceneLabel: 'Winter Showcase Flyer Sketch',
+    accentColor: '#ec4899',
+  },
+  {
+    id: 'photo-5',
+    title: 'Coffee w/ Chloe',
+    filename: 'Coffee_With_Chloe.png',
+    dateTaken: 'Dec 11, 04:12 PM',
+    location: 'Bean & Leaf Coffee',
+    device: 'Phone Camera',
+    resolution: '3024 × 4032',
+    sceneLabel: 'Two Iced Matchas on Table',
+    accentColor: '#10b981',
   },
 ];
 

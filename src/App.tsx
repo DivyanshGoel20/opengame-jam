@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
+  FileText,
+  Folder,
   FolderOpen,
   Globe,
   Image as ImageIcon,
@@ -315,6 +317,74 @@ export function App() {
               <div className="drop-shadow-[0_2px_6px_rgba(0,0,0,0.65)]">{app.icon}</div>
               <span className="text-[11px] text-white text-center leading-tight drop-shadow-[0_1px_2px_rgba(0,0,0,0.95)]">
                 {app.name}
+              </span>
+            </button>
+          );
+        })}
+
+        {/* Realistic Student Desktop Files & Folders */}
+        {[
+          {
+            id: 'dt-folder-school',
+            name: 'School Notes',
+            icon: <Folder className="w-7 h-7 text-amber-400 fill-amber-400/20" />,
+            onOpen: () => openApp('explorer', { folderId: 'documents' }),
+          },
+          {
+            id: 'dt-bio-pdf',
+            name: 'Bio_Lab_Report.pdf',
+            icon: <FileText className="w-7 h-7 text-rose-400" />,
+            onOpen: () => openApp('explorer', { folderId: 'desktop' }),
+          },
+          {
+            id: 'dt-math-pdf',
+            name: 'Math_Practice.pdf',
+            icon: <FileText className="w-7 h-7 text-rose-400" />,
+            onOpen: () => openApp('explorer', { folderId: 'desktop' }),
+          },
+          {
+            id: 'dt-art-poster',
+            name: 'Art_Club_Poster.png',
+            icon: <ImageIcon className="w-7 h-7 text-pink-300" />,
+            onOpen: () => openApp('photos', { photoId: 'photo-4' }),
+          },
+          {
+            id: 'dt-wishlist',
+            name: 'Wishlist_2026.txt',
+            icon: <FileText className="w-7 h-7 text-slate-200" />,
+            onOpen: () => openApp('explorer', { folderId: 'desktop' }),
+          },
+          {
+            id: 'dt-downloads',
+            name: 'Downloads',
+            icon: <Folder className="w-7 h-7 text-sky-400 fill-sky-400/20" />,
+            onOpen: () => openApp('explorer', { folderId: 'downloads' }),
+          },
+        ].map((item) => {
+          const isSelected = selectedIcon === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                sound.playClick();
+                setSelectedIcon(item.id);
+                setStartOpen(false);
+              }}
+              onDoubleClick={(e) => {
+                e.stopPropagation();
+                item.onOpen();
+              }}
+              className={`w-[78px] py-2 px-1 rounded-[4px] flex flex-col items-center gap-1 transition-colors cursor-default border ${
+                isSelected
+                  ? 'bg-white/20 border-white/30'
+                  : 'hover:bg-white/10 border-transparent'
+              }`}
+            >
+              <div className="drop-shadow-[0_2px_6px_rgba(0,0,0,0.65)]">{item.icon}</div>
+              <span className="text-[11px] text-white text-center leading-tight break-words w-full drop-shadow-[0_1px_2px_rgba(0,0,0,0.95)]">
+                {item.name}
               </span>
             </button>
           );
