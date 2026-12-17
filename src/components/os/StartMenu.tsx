@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { FileText, Image as ImageIcon, Power, Search } from 'lucide-react';
 import type { AppId } from '../../types/os';
 import { LAPTOP_CONFIG } from '../../data/caseData';
@@ -27,7 +27,21 @@ export const StartMenu: React.FC<StartMenuProps> = ({
   onClose,
 }) => {
   const [query, setQuery] = useState('');
-  const [powerMenuOpen, setPowerMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onPointerDown = (e: PointerEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        // Let taskbar handle its own Start toggle button
+        const target = e.target as HTMLElement;
+        if (target.closest('[data-start-button="true"]')) return;
+        onClose();
+      }
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    return () => document.removeEventListener('pointerdown', onPointerDown);
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -39,6 +53,7 @@ export const StartMenu: React.FC<StartMenuProps> = ({
 
   return (
     <div
+      ref={menuRef}
       onClick={(e) => e.stopPropagation()}
       className="fixed bottom-14 left-1/2 -translate-x-1/2 w-[560px] max-w-[95vw] rounded-xl bg-[#242424]/92 backdrop-blur-2xl border border-white/15 shadow-[0_24px_72px_rgba(0,0,0,0.75)] z-[9998] overflow-hidden animate-window-open"
     >
@@ -130,36 +145,18 @@ export const StartMenu: React.FC<StartMenuProps> = ({
           <span className="text-xs text-slate-100">{LAPTOP_CONFIG.ownerName}</span>
         </div>
 
-        <div className="relative">
-          {powerMenuOpen && (
-            <div className="absolute bottom-10 right-0 w-36 rounded-lg bg-[#2b2b2b] border border-white/15 shadow-2xl py-1 text-xs text-slate-100">
-              <button
-                type="button"
-                onClick={() => {
-                  sound.playWindowClose();
-                  setPowerMenuOpen(false);
-                  onClose();
-                  onShutDown();
-                }}
-                className="w-full text-left px-3 py-2 hover:bg-white/10 flex items-center gap-2 cursor-default"
-              >
-                <Power className="w-3.5 h-3.5" />
-                Shut down
-              </button>
-            </div>
-          )}
-          <button
-            type="button"
-            onClick={() => {
-              sound.playClick();
-              setPowerMenuOpen((v) => !v);
-            }}
-            title="Power"
-            className="p-2 rounded-md hover:bg-white/10 text-slate-200 transition-colors cursor-default"
-          >
-            <Power className="w-4 h-4" />
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={() => {
+            sound.playWindowClose();
+            onClose();
+            onShutDown();
+          }}
+          title="Shut down"
+          className="p-2 rounded-md hover:bg-white/10 text-slate-200 transition-colors cursor-default"
+        >
+          <Power className="w-4 h-4" />
+        </button>
       </div>
     </div>
   );

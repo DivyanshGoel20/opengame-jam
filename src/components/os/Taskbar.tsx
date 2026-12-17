@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   BatteryCharging,
   Bell,
@@ -56,11 +56,27 @@ export const Taskbar: React.FC<TaskbarProps> = ({
   const [now, setNow] = useState(() => new Date());
   const [quickOpen, setQuickOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
+  const quickRef = useRef<HTMLDivElement | null>(null);
+  const notifRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const id = window.setInterval(() => setNow(new Date()), 1000);
     return () => window.clearInterval(id);
   }, []);
+
+  useEffect(() => {
+    const onPointerDown = (e: PointerEvent) => {
+      const target = e.target as Node;
+      if (quickOpen && quickRef.current && !quickRef.current.contains(target)) {
+        setQuickOpen(false);
+      }
+      if (notifOpen && notifRef.current && !notifRef.current.contains(target)) {
+        setNotifOpen(false);
+      }
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    return () => document.removeEventListener('pointerdown', onPointerDown);
+  }, [quickOpen, notifOpen]);
 
   const timeStr = now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
   const dateStr = now.toLocaleDateString([], {
@@ -88,6 +104,7 @@ export const Taskbar: React.FC<TaskbarProps> = ({
         {/* Authentic Windows 11 Start Button */}
         <button
           type="button"
+          data-start-button="true"
           onClick={() => {
             sound.playClick();
             setQuickOpen(false);
@@ -110,6 +127,7 @@ export const Taskbar: React.FC<TaskbarProps> = ({
         {/* Windows 11 Search Pill */}
         <button
           type="button"
+          data-start-button="true"
           onClick={() => {
             sound.playClick();
             setQuickOpen(false);
@@ -172,7 +190,7 @@ export const Taskbar: React.FC<TaskbarProps> = ({
         </button>
 
         {/* Quick Settings Pill */}
-        <div className="relative">
+        <div className="relative" ref={quickRef}>
           <button
             type="button"
             onClick={() => {
@@ -251,7 +269,7 @@ export const Taskbar: React.FC<TaskbarProps> = ({
         </div>
 
         {/* Clock & Date + Notification Center */}
-        <div className="relative">
+        <div className="relative" ref={notifRef}>
           <button
             type="button"
             onClick={() => {

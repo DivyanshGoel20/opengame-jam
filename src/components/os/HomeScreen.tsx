@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Clock, Monitor, Play, Plus, Trash2 } from 'lucide-react';
+import { Trash2 } from 'lucide-react';
 import { sound } from '../../utils/sound';
 
 export interface SaveSlotMeta {
@@ -29,79 +29,130 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   onSelectSlot,
   onDeleteSlot,
 }) => {
-  const [showSlots, setShowSlots] = useState(false);
+  const [view, setView] = useState<'main' | 'slots'>('main');
 
   const latestOccupied = [...slots]
     .filter((s) => s.occupied)
     .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0];
 
+  const firstEmpty = slots.find((s) => !s.occupied);
+
   return (
-    <div className="relative w-full h-full flex flex-col items-center justify-center bg-[#030712] text-white overflow-hidden select-none px-6">
-      {/* Atmospheric background */}
+    <div className="relative w-full h-full bg-[#05070c] text-white overflow-hidden select-none">
+      {/* Cinematic Background */}
       <img
         src="./wallpaper.jpg"
         alt=""
-        className="absolute inset-0 w-full h-full object-cover opacity-35 blur-sm scale-105 pointer-events-none"
+        className="absolute inset-0 w-full h-full object-cover opacity-50 scale-105 pointer-events-none"
       />
-      <div className="absolute inset-0 bg-gradient-to-b from-black/65 via-slate-950/70 to-black/90 pointer-events-none" />
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background:
+            'linear-gradient(90deg, rgba(3,5,10,0.94) 0%, rgba(3,5,10,0.72) 45%, rgba(3,5,10,0.28) 100%), linear-gradient(180deg, rgba(3,5,10,0.4) 0%, transparent 30%, rgba(3,5,10,0.85) 100%)',
+        }}
+      />
 
-      <div className="relative z-10 w-full max-w-xl flex flex-col items-center text-center space-y-8 animate-window-open">
-        {/* Title */}
-        <div className="space-y-3">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[11px] uppercase tracking-[0.25em] text-sky-300">
-            <Monitor className="w-3.5 h-3.5" />
-            Desktop Mystery
+      {/* Subtle atmospheric glow */}
+      <div className="absolute -left-24 top-1/3 w-96 h-96 rounded-full bg-sky-500/10 blur-[120px] pointer-events-none" />
+
+      {/* Left-Aligned AAA Menu Rail */}
+      <div className="relative z-10 h-full flex flex-col justify-between px-10 sm:px-20 py-14 max-w-4xl">
+        <div />
+
+        <div className="space-y-12">
+          {/* Title Lockup */}
+          <div className="space-y-3">
+            <h1 className="text-6xl sm:text-8xl font-extralight tracking-[0.22em] text-white uppercase drop-shadow-[0_8px_32px_rgba(0,0,0,0.8)]">
+              {gameTitle}
+            </h1>
+            <div className="h-[1px] w-32 bg-gradient-to-r from-sky-400/80 to-transparent" />
           </div>
-          <h1 className="text-5xl sm:text-6xl font-bold tracking-tight text-white drop-shadow-[0_4px_24px_rgba(56,189,248,0.25)]">
-            {gameTitle}
-          </h1>
-          <p className="text-sm text-slate-400 max-w-md mx-auto">
-            She dropped her laptop. Everything she left behind is still open.
-          </p>
-        </div>
 
-        {/* Main Actions */}
-        {!showSlots ? (
-          <div className="flex flex-col items-center gap-3 w-full max-w-xs">
-            <button
-              type="button"
-              onClick={() => {
-                sound.playUnlock();
-                onSelectSlot(latestOccupied ? latestOccupied.slotId : 1);
-              }}
-              className="w-full py-3.5 px-6 rounded-xl bg-[#0078d4] hover:bg-[#1084e0] text-white font-semibold text-sm flex items-center justify-center gap-2.5 shadow-[0_0_32px_rgba(0,120,212,0.4)] transition-all cursor-pointer"
-            >
-              <Play className="w-4 h-4 fill-current" />
-              {latestOccupied ? `Continue (Slot ${latestOccupied.slotId})` : 'Play'}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                sound.playClick();
-                setShowSlots(true);
-              }}
-              className="w-full py-3 px-6 rounded-xl bg-white/8 hover:bg-white/12 border border-white/15 text-slate-200 font-medium text-sm transition-colors cursor-pointer"
-            >
-              Save Slots
-            </button>
-          </div>
-        ) : (
-          <div className="w-full space-y-3">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              {slots.map((slot) => (
-                <div
-                  key={slot.slotId}
+          {/* Menu Options */}
+          {view === 'main' ? (
+            <nav className="flex flex-col items-start gap-2">
+              {latestOccupied && (
+                <button
+                  type="button"
                   onClick={() => {
                     sound.playUnlock();
-                    onSelectSlot(slot.slotId);
+                    onSelectSlot(latestOccupied.slotId);
                   }}
-                  className="group relative rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 hover:border-sky-400/50 p-4 text-left transition-all cursor-pointer flex flex-col justify-between min-h-[124px]"
+                  className="group flex items-center gap-4 py-2 text-left cursor-pointer"
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold uppercase tracking-wider text-sky-300">
-                      Slot {slot.slotId}
-                    </span>
+                  <span className="w-0 group-hover:w-6 h-[2px] bg-sky-400 transition-all duration-200" />
+                  <span className="text-xl sm:text-2xl font-light tracking-[0.14em] text-white group-hover:text-sky-300 transition-colors uppercase">
+                    Continue
+                  </span>
+                  <span className="text-xs tracking-widest text-slate-400 uppercase">
+                    Slot {latestOccupied.slotId}
+                  </span>
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={() => {
+                  sound.playUnlock();
+                  onSelectSlot(firstEmpty ? firstEmpty.slotId : 1);
+                }}
+                className="group flex items-center gap-4 py-2 text-left cursor-pointer"
+              >
+                <span className="w-0 group-hover:w-6 h-[2px] bg-sky-400 transition-all duration-200" />
+                <span className="text-xl sm:text-2xl font-light tracking-[0.14em] text-slate-200 group-hover:text-white transition-colors uppercase">
+                  New Game
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  sound.playClick();
+                  setView('slots');
+                }}
+                className="group flex items-center gap-4 py-2 text-left cursor-pointer"
+              >
+                <span className="w-0 group-hover:w-6 h-[2px] bg-sky-400 transition-all duration-200" />
+                <span className="text-xl sm:text-2xl font-light tracking-[0.14em] text-slate-300 group-hover:text-white transition-colors uppercase">
+                  Load Slot
+                </span>
+              </button>
+            </nav>
+          ) : (
+            <div className="space-y-4 max-w-md animate-window-open">
+              <div className="text-xs tracking-[0.2em] uppercase text-slate-400 mb-2">
+                Select Save Slot
+              </div>
+
+              <div className="space-y-2.5">
+                {slots.map((slot) => (
+                  <div
+                    key={slot.slotId}
+                    onClick={() => {
+                      sound.playUnlock();
+                      onSelectSlot(slot.slotId);
+                    }}
+                    className="group flex items-center justify-between px-5 py-3.5 rounded-sm bg-white/[0.04] hover:bg-white/[0.09] border-l-2 border-white/15 hover:border-sky-400 transition-all cursor-pointer"
+                  >
+                    <div>
+                      <div className="text-sm font-medium tracking-[0.12em] uppercase text-white">
+                        Slot 0{slot.slotId}
+                      </div>
+                      <div className="text-xs text-slate-400 mt-0.5">
+                        {slot.occupied
+                          ? `${formatDuration(slot.playTimeSec)}  •  ${new Date(
+                              slot.updatedAt
+                            ).toLocaleString([], {
+                              month: 'short',
+                              day: 'numeric',
+                              hour: '2-digit',
+                              minute: '2-digit',
+                            })}`
+                          : 'Empty'}
+                      </div>
+                    </div>
+
                     {slot.occupied && (
                       <button
                         type="button"
@@ -111,51 +162,32 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                           onDeleteSlot(slot.slotId);
                         }}
                         title="Delete Save"
-                        className="p-1 rounded hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 transition-colors"
+                        className="p-2 text-slate-500 hover:text-rose-400 transition-colors"
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
+                        <Trash2 className="w-4 h-4" />
                       </button>
                     )}
                   </div>
+                ))}
+              </div>
 
-                  {slot.occupied ? (
-                    <div className="space-y-1 mt-3">
-                      <div className="text-xs font-medium text-white">Saved Session</div>
-                      <div className="flex items-center gap-1 text-[11px] text-slate-400">
-                        <Clock className="w-3 h-3" />
-                        <span>{formatDuration(slot.playTimeSec)}</span>
-                      </div>
-                      <div className="text-[10px] text-slate-500">
-                        {new Date(slot.updatedAt).toLocaleString([], {
-                          month: 'short',
-                          day: 'numeric',
-                          hour: '2-digit',
-                          minute: '2-digit',
-                        })}
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="flex items-center gap-1.5 text-xs text-slate-400 mt-4">
-                      <Plus className="w-3.5 h-3.5" />
-                      <span>New Game</span>
-                    </div>
-                  )}
-                </div>
-              ))}
+              <button
+                type="button"
+                onClick={() => {
+                  sound.playClick();
+                  setView('main');
+                }}
+                className="text-xs tracking-[0.18em] uppercase text-slate-400 hover:text-white pt-2 cursor-pointer"
+              >
+                ← Back
+              </button>
             </div>
+          )}
+        </div>
 
-            <button
-              type="button"
-              onClick={() => {
-                sound.playClick();
-                setShowSlots(false);
-              }}
-              className="text-xs text-slate-400 hover:text-white pt-1 cursor-pointer"
-            >
-              ← Back
-            </button>
-          </div>
-        )}
+        <div className="text-[11px] tracking-[0.2em] uppercase text-slate-500">
+          v1.0
+        </div>
       </div>
     </div>
   );
