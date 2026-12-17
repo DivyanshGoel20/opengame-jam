@@ -182,7 +182,7 @@ export const FileExplorerApp: React.FC<FileExplorerAppProps> = ({
 
           {/* Preview Pane */}
           {selectedFile && (
-            <div className="w-72 shrink-0 border-l border-white/10 bg-slate-900/50 p-4 flex flex-col overflow-y-auto">
+            <div className="w-72 md:w-96 shrink-0 border-l border-white/10 bg-[#1c1c1c] p-5 flex flex-col overflow-y-auto">
               <div className="text-xs font-semibold text-white truncate mb-1">
                 {selectedFile.name}
               </div>

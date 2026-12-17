@@ -241,35 +241,66 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({ onAcceptCookie }) => {
     matchedPage?.kind === 'news' && !cookieAccepted && !cookieDismissedTabs[activeTab.id];
 
   const renderNewsPage = () => (
-    <div className="relative p-8 overflow-y-auto h-full bg-[#121212]">
-      <div className="max-w-2xl mx-auto space-y-6 pb-24">
+    <div className="relative h-full overflow-y-auto bg-[#121212] flex flex-col justify-between">
+      <div className="w-full max-w-6xl mx-auto px-6 sm:px-10 py-8 space-y-6">
         <div className="border-b border-white/10 pb-4 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <Newspaper className="w-6 h-6 text-sky-400" />
-            <h1 className="text-2xl font-bold text-white tracking-tight">Daily Harbor News</h1>
+          <div className="flex items-center gap-3">
+            <Newspaper className="w-7 h-7 text-sky-400" />
+            <div>
+              <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
+                Harbor Herald
+              </h1>
+              <p className="text-[11px] text-slate-400">Independent Local Journalism • harborherald.com</p>
+            </div>
           </div>
-          <span className="text-xs text-slate-400">Local Edition</span>
+          <span className="text-xs text-slate-400 hidden sm:inline">Dec 14 • Evening Edition</span>
         </div>
 
-        <article className="space-y-3 rounded-xl bg-white/5 border border-white/10 p-5">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-rose-400">
-            Local Advisory
-          </span>
-          <h2 className="text-lg font-semibold text-white">
-            Streetlight Maintenance Along Oak &amp; North Harbor
-          </h2>
-          <p className="text-xs text-slate-400">Updated Dec 14 • City Transit &amp; Utilities</p>
-          <p className="text-sm text-slate-300 leading-relaxed">
-            Scheduled electrical work will affect exterior street lighting near the Oak Street bus
-            corridor and North Harbor blocks between 10:00 PM and 5:00 AM. Residents walking late
-            are advised to use main intersections.
-          </p>
-        </article>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <article className="lg:col-span-2 space-y-4 rounded-xl bg-white/5 border border-white/10 p-6">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-rose-400">
+              Local Advisory
+            </span>
+            <h2 className="text-xl sm:text-2xl font-semibold text-white leading-snug">
+              Streetlight Maintenance Along Oak &amp; North Harbor
+            </h2>
+            <p className="text-xs text-slate-400">Updated Dec 14 • City Transit &amp; Utilities</p>
+            <p className="text-sm text-slate-300 leading-relaxed">
+              Scheduled electrical work will affect exterior street lighting near the Oak Street bus
+              corridor and North Harbor blocks between 10:00 PM and 5:00 AM. Residents walking late
+              are advised to use main intersections.
+            </p>
+            <p className="text-sm text-slate-400 leading-relaxed">
+              Public transit along Route 14 continues normal evening service, with temporary detour
+              signage posted near Harbor Pier.
+            </p>
+          </article>
+
+          <aside className="space-y-4">
+            <div className="rounded-xl bg-white/5 border border-white/10 p-5 space-y-3">
+              <div className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                City Briefs
+              </div>
+              <div className="border-b border-white/10 pb-2.5">
+                <div className="text-xs font-medium text-white">Oakridge Winter Finals Week</div>
+                <div className="text-[11px] text-slate-400 mt-0.5">
+                  Library hours extended until 9:00 PM through Friday.
+                </div>
+              </div>
+              <div>
+                <div className="text-xs font-medium text-white">Coastal Fog Advisory</div>
+                <div className="text-[11px] text-slate-400 mt-0.5">
+                  Low visibility expected near harbor roads after 11 PM.
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
       </div>
 
       {showNewsCookieBanner && (
-        <div className="sticky bottom-0 left-0 right-0 mt-4 rounded-xl bg-[#1f1f1f]/95 backdrop-blur-xl border border-white/15 p-4 shadow-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 animate-window-open">
-          <div className="text-xs text-slate-200 leading-relaxed">
+        <div className="sticky bottom-0 left-0 right-0 bg-[#1c1c1c]/95 backdrop-blur-xl border-t border-white/15 px-6 sm:px-10 py-4 shadow-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 animate-window-open">
+          <div className="text-xs text-slate-200 leading-relaxed max-w-3xl">
             <span className="font-semibold text-white">This site uses cookies.</span> Accept
             cookies to continue with personalized local news preferences.
           </div>
@@ -280,7 +311,7 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({ onAcceptCookie }) => {
                 sound.playClick();
                 setCookieDismissedTabs((prev) => ({ ...prev, [activeTab.id]: true }));
               }}
-              className="px-3 py-1.5 rounded-md bg-white/10 hover:bg-white/15 text-xs text-slate-200 cursor-pointer"
+              className="px-3.5 py-1.5 rounded-md bg-white/10 hover:bg-white/15 text-xs text-slate-200 cursor-pointer"
             >
               Reject
             </button>
@@ -292,7 +323,7 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({ onAcceptCookie }) => {
                 setCookieDismissedTabs((prev) => ({ ...prev, [activeTab.id]: true }));
                 onAcceptCookie?.();
               }}
-              className="px-3.5 py-1.5 rounded-md bg-amber-500 hover:bg-amber-400 text-xs font-semibold text-slate-950 cursor-pointer"
+              className="px-4 py-1.5 rounded-md bg-amber-500 hover:bg-amber-400 text-xs font-semibold text-slate-950 cursor-pointer"
             >
               Accept Cookies
             </button>
@@ -305,11 +336,11 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({ onAcceptCookie }) => {
   const renderContent = () => {
     if (activeTab.url === HOME_URL) {
       return (
-        <div className="h-full flex flex-col items-center justify-center p-6 bg-[#181818]">
-          <div className="w-full max-w-md space-y-6 text-center">
-            <div className="flex items-center justify-center gap-2.5">
-              <Globe className="w-8 h-8 text-sky-400" />
-              <span className="text-2xl font-semibold text-white tracking-tight">Browser</span>
+        <div className="h-full flex flex-col items-center justify-center p-8 bg-[#181818]">
+          <div className="w-full max-w-xl space-y-6 text-center -mt-10">
+            <div className="flex items-center justify-center gap-3">
+              <Globe className="w-10 h-10 text-sky-400" />
+              <span className="text-3xl font-semibold text-white tracking-tight">Browser</span>
             </div>
 
             <form
@@ -317,7 +348,7 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({ onAcceptCookie }) => {
                 e.preventDefault();
                 navigateTab(urlInput);
               }}
-              className="flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-[#242424] border border-white/15 focus-within:border-sky-400 shadow-lg"
+              className="flex items-center gap-3 px-5 py-3 rounded-full bg-[#242424] border border-white/15 focus-within:border-sky-400 shadow-xl"
             >
               <Search className="w-4 h-4 text-slate-400 shrink-0" />
               <input

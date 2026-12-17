@@ -64,9 +64,11 @@ export const PhotosApp: React.FC<PhotosAppProps> = ({ initialPhotoId }) => {
 
       {/* Main Viewport */}
       <div className="flex-1 flex flex-col min-w-0 bg-black/50">
-        <div className="flex-1 flex items-center justify-center p-6 overflow-hidden">
+        <div className="flex-1 flex items-center justify-center p-4 sm:p-8 overflow-hidden">
           <div
-            className="relative w-full max-w-lg aspect-video rounded-xl border border-white/15 overflow-hidden shadow-2xl flex flex-col items-center justify-center p-6 transition-all"
+            className={`relative w-full h-full max-w-4xl max-h-[75vh] aspect-video rounded-xl border border-white/15 overflow-hidden shadow-2xl flex flex-col items-center justify-center transition-all ${
+              photo.imageUrl ? 'p-0' : 'p-6'
+            }`}
             style={{
               background: `radial-gradient(circle at 30% 30%, ${photo.accentColor}26, #020617 75%)`,
               filter: `brightness(${brightness}%) contrast(${contrast}%) ${

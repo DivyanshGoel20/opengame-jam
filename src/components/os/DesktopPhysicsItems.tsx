@@ -12,19 +12,28 @@ interface VecState {
   vy: number;
 }
 
+interface Crumb {
+  id: number;
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  life: number;
+}
+
 const TASKBAR_HEIGHT = 48;
-const COOKIE_SIZE = 38;
-const KEY_SIZE = 44;
+const COOKIE_SIZE = 42;
+const KEY_SIZE = 48;
 
 export const DesktopPhysicsItems: React.FC<DesktopPhysicsItemsProps> = ({
   cookieSpawnCount,
 }) => {
   const [crowHasKey, setCrowHasKey] = useState(true);
-  const [crowHappy, setCrowHappy] = useState(false);
+  const [eatingStage, setEatingStage] = useState<number>(0); // 0 = not eating, 1..4 = bites
   const [cookieVisible, setCookieVisible] = useState(false);
   const [keyVisible, setKeyVisible] = useState(false);
+  const [crumbs, setCrumbs] = useState<Crumb[]>([]);
 
-  // Render positions synced from animation loop
   const [cookiePos, setCookiePos] = useState<VecState>({ x: 400, y: 120, vx: 0, vy: 0 });
   const [keyPos, setKeyPos] = useState<VecState & { angle: number }>({
     x: 0,
@@ -34,7 +43,6 @@ export const DesktopPhysicsItems: React.FC<DesktopPhysicsItemsProps> = ({
     angle: 0,
   });
 
-  // Slingshot aim state for Red Key
   const [aimState, setAimState] = useState<{
     active: boolean;
     anchorX: number;
@@ -62,24 +70,24 @@ export const DesktopPhysicsItems: React.FC<DesktopPhysicsItemsProps> = ({
     aiming: false,
   });
 
+  const crumbsRef = useRef<Crumb[]>([]);
   const crowHasKeyRef = useRef(true);
   const cookieVisibleRef = useRef(false);
   const keyVisibleRef = useRef(false);
 
-  const getCrowPos = () => ({
-    x: window.innerWidth - 78,
-    y: 58,
+  const getCrowBeakPos = () => ({
+    x: window.innerWidth - 96,
+    y: 56,
   });
 
-  // Spawn cookie when Accept Cookies is clicked
   useEffect(() => {
     if (cookieSpawnCount === 0) return;
-    const startX = Math.max(80, window.innerWidth / 2 - 18);
-    const startY = 90;
+    const startX = Math.max(80, window.innerWidth / 2 - COOKIE_SIZE / 2);
+    const startY = 84;
     cookieRef.current = {
       x: startX,
       y: startY,
-      vx: (Math.random() - 0.5) * 3,
+      vx: (Math.random() - 0.5) * 2.5,
       vy: 1,
       dragging: false,
       lastX: startX,
@@ -90,9 +98,21 @@ export const DesktopPhysicsItems: React.FC<DesktopPhysicsItemsProps> = ({
     setCookiePos({ x: startX, y: startY, vx: 0, vy: 1 });
   }, [cookieSpawnCount]);
 
-  // 60fps physics loop for Cookie + Red Key
   useEffect(() => {
     let rafId = 0;
+
+    const spawnCrumbs = (bx: number, by: number, count: number) => {
+      for (let i = 0; i < count; i++) {
+        crumbsRef.current.push({
+          id: Date.now() + Math.random() + i,
+          x: bx + (Math.random() - 0.5) * 10,
+          y: by + (Math.random() - 0.5) * 6,
+          vx: (Math.random() - 0.5) * 3,
+          vy: -Math.random() * 2,
+          life: 1,
+        });
+      }
+    };
 
     const step = () => {
       const floorY = window.innerHeight - TASKBAR_HEIGHT;
@@ -105,87 +125,129 @@ export const DesktopPhysicsItems: React.FC<DesktopPhysicsItemsProps> = ({
           c.x += c.vx;
           c.y += c.vy;
 
-          // Walls
           if (c.x < 0) {
             c.x = 0;
-            c.vx *= -0.5;
+            c.vx *= -0.45;
           } else if (c.x > window.innerWidth - COOKIE_SIZE) {
             c.x = window.innerWidth - COOKIE_SIZE;
-            c.vx *= -0.5;
+            c.vx *= -0.45;
           }
 
-          // Taskbar floor
           if (c.y >= floorY - COOKIE_SIZE) {
             c.y = floorY - COOKIE_SIZE;
-            c.vy = Math.abs(c.vy) > 1.5 ? -c.vy * 0.35 : 0;
-            c.vx *= 0.88;
+            c.vy = Math.abs(c.vy) > 1.4 ? -c.vy * 0.3 : 0;
+            c.vx *= 0.86;
           }
         }
 
         // Check collision with Crow's beak
         if (crowHasKeyRef.current) {
-          const crow = getCrowPos();
+          const beak = getCrowBeakPos();
           const cx = c.x + COOKIE_SIZE / 2;
           const cy = c.y + COOKIE_SIZE / 2;
-          const dist = Math.hypot(cx - crow.x, cy - crow.y);
-          if (dist < 62) {
-            // Crow eats cookie and drops the Red Key!
-            sound.playUnlock();
+          const dist = Math.hypot(cx - beak.x, cy - beak.y);
+          if (dist < 64) {
+            // Crow grabs cookie & drops Red Key, then eats cookie slowly in 4 bites
             crowHasKeyRef.current = false;
             setCrowHasKey(false);
-            setCrowHappy(true);
-            window.setTimeout(() => setCrowHappy(false), 900);
-
             cookieVisibleRef.current = false;
             c.dragging = false;
             setCookieVisible(false);
 
+            // Drop key from beak
             keyRef.current = {
-              x: crow.x - 24,
-              y: crow.y + 10,
-              vx: -2.2,
-              vy: -1.5,
-              angle: 15,
+              x: beak.x - 16,
+              y: beak.y + 8,
+              vx: -2.0,
+              vy: -1.0,
+              angle: 0,
               aiming: false,
             };
             keyVisibleRef.current = true;
             setKeyVisible(true);
+            sound.playUnlock();
+
+            // Slow 4-bite eating sequence (~1.8s total)
+            setEatingStage(1);
+            spawnCrumbs(beak.x, beak.y + 6, 4);
+            window.setTimeout(() => {
+              sound.playKeyTick();
+              setEatingStage(2);
+              spawnCrumbs(beak.x, beak.y + 6, 4);
+            }, 450);
+            window.setTimeout(() => {
+              sound.playKeyTick();
+              setEatingStage(3);
+              spawnCrumbs(beak.x, beak.y + 6, 3);
+            }, 900);
+            window.setTimeout(() => {
+              sound.playKeyTick();
+              setEatingStage(4);
+              spawnCrumbs(beak.x, beak.y + 6, 3);
+            }, 1350);
+            window.setTimeout(() => {
+              setEatingStage(0);
+            }, 1800);
           }
         }
 
         setCookiePos({ x: c.x, y: c.y, vx: c.vx, vy: c.vy });
       }
 
-      // 2. Red Key physics
+      // 2. Crumb particles
+      if (crumbsRef.current.length > 0) {
+        crumbsRef.current = crumbsRef.current
+          .map((cr) => ({
+            ...cr,
+            x: cr.x + cr.vx,
+            y: cr.y + cr.vy,
+            vy: cr.vy + 0.25,
+            life: cr.life - 0.025,
+          }))
+          .filter((cr) => cr.life > 0 && cr.y < floorY);
+        setCrumbs([...crumbsRef.current]);
+      }
+
+      // 3. Smooth, non-janky Red Key physics
       if (keyVisibleRef.current) {
         const k = keyRef.current;
         if (!k.aiming) {
-          k.vy += 0.5;
+          k.vy += 0.48;
+          k.vx *= 0.994; // subtle air drag
           k.x += k.vx;
           k.y += k.vy;
-          k.angle += k.vx * 2.2;
 
-          // Walls
-          if (k.x < 0) {
-            k.x = 0;
-            k.vx = -k.vx * 0.68;
-          } else if (k.x > window.innerWidth - KEY_SIZE) {
-            k.x = window.innerWidth - KEY_SIZE;
-            k.vx = -k.vx * 0.68;
+          // Smooth velocity-aligned tilt instead of wild ragdoll spinning
+          const speed = Math.hypot(k.vx, k.vy);
+          if (speed > 0.6) {
+            const targetAngle = Math.max(-35, Math.min(35, k.vx * 1.8));
+            k.angle += (targetAngle - k.angle) * 0.2;
+          } else {
+            k.angle += (0 - k.angle) * 0.25;
           }
 
-          // Ceiling
-          if (k.y < 0) {
-            k.y = 0;
-            k.vy = -k.vy * 0.65;
+          if (k.x < 4) {
+            k.x = 4;
+            k.vx = Math.abs(k.vx) * 0.62;
+          } else if (k.x > window.innerWidth - KEY_SIZE - 4) {
+            k.x = window.innerWidth - KEY_SIZE - 4;
+            k.vx = -Math.abs(k.vx) * 0.62;
           }
 
-          // Taskbar floor
+          if (k.y < 4) {
+            k.y = 4;
+            k.vy = Math.abs(k.vy) * 0.6;
+          }
+
           if (k.y >= floorY - KEY_SIZE) {
             k.y = floorY - KEY_SIZE;
-            k.vy = Math.abs(k.vy) > 1.8 ? -k.vy * 0.55 : 0;
-            k.vx *= 0.94;
-            if (Math.abs(k.vx) < 0.08) k.vx = 0;
+            if (Math.abs(k.vy) > 2.2) {
+              k.vy = -k.vy * 0.45;
+            } else {
+              k.vy = 0;
+            }
+            k.vx *= 0.88;
+            if (Math.abs(k.vx) < 0.12) k.vx = 0;
           }
         }
         setKeyPos({ x: k.x, y: k.y, vx: k.vx, vy: k.vy, angle: k.angle });
@@ -198,7 +260,6 @@ export const DesktopPhysicsItems: React.FC<DesktopPhysicsItemsProps> = ({
     return () => window.cancelAnimationFrame(rafId);
   }, []);
 
-  // Cookie Drag Handlers
   const handleCookiePointerDown = (e: React.PointerEvent) => {
     e.stopPropagation();
     sound.playClick();
@@ -212,8 +273,8 @@ export const DesktopPhysicsItems: React.FC<DesktopPhysicsItemsProps> = ({
     c.lastY = e.clientY;
 
     const onMove = (ev: PointerEvent) => {
-      c.vx = (ev.clientX - c.lastX) * 0.6;
-      c.vy = (ev.clientY - c.lastY) * 0.6;
+      c.vx = Math.max(-18, Math.min(18, (ev.clientX - c.lastX) * 0.55));
+      c.vy = Math.max(-18, Math.min(18, (ev.clientY - c.lastY) * 0.55));
       c.lastX = ev.clientX;
       c.lastY = ev.clientY;
       c.x = Math.max(0, Math.min(window.innerWidth - COOKIE_SIZE, ev.clientX - offsetX));
@@ -233,7 +294,6 @@ export const DesktopPhysicsItems: React.FC<DesktopPhysicsItemsProps> = ({
     window.addEventListener('pointerup', onUp);
   };
 
-  // Red Key Angry Birds Slingshot Handlers
   const handleKeyPointerDown = (e: React.PointerEvent) => {
     e.stopPropagation();
     sound.playClick();
@@ -244,36 +304,57 @@ export const DesktopPhysicsItems: React.FC<DesktopPhysicsItemsProps> = ({
 
     const anchorX = k.x + KEY_SIZE / 2;
     const anchorY = k.y + KEY_SIZE / 2;
+    const maxPull = 140;
 
+    const clampPull = (px: number, py: number) => {
+      const dx = px - anchorX;
+      const dy = py - anchorY;
+      const dist = Math.hypot(dx, dy);
+      if (dist <= maxPull) return { x: px, y: py };
+      return {
+        x: anchorX + (dx / dist) * maxPull,
+        y: anchorY + (dy / dist) * maxPull,
+      };
+    };
+
+    const initial = clampPull(e.clientX, e.clientY);
     setAimState({
       active: true,
       anchorX,
       anchorY,
-      pullX: e.clientX,
-      pullY: e.clientY,
+      pullX: initial.x,
+      pullY: initial.y,
     });
 
     const onMove = (ev: PointerEvent) => {
+      const clamped = clampPull(ev.clientX, ev.clientY);
+      // Slight visual pullback on the key itself
+      k.x = anchorX - KEY_SIZE / 2 + (clamped.x - anchorX) * 0.25;
+      k.y = anchorY - KEY_SIZE / 2 + (clamped.y - anchorY) * 0.25;
+      k.angle = Math.atan2(anchorY - clamped.y, anchorX - clamped.x) * (180 / Math.PI) * 0.25;
+
       setAimState((prev) => ({
         ...prev,
-        pullX: ev.clientX,
-        pullY: ev.clientY,
+        pullX: clamped.x,
+        pullY: clamped.y,
       }));
     };
 
     const onUp = (ev: PointerEvent) => {
-      const dx = anchorX - ev.clientX;
-      const dy = anchorY - ev.clientY;
-      const maxSpeed = 28;
-      const rawVx = dx * 0.24;
-      const rawVy = dy * 0.24;
-      const mag = Math.hypot(rawVx, rawVy);
-      const scale = mag > maxSpeed ? maxSpeed / mag : 1;
+      const clamped = clampPull(ev.clientX, ev.clientY);
+      const dx = anchorX - clamped.x;
+      const dy = anchorY - clamped.y;
+      const dist = Math.hypot(dx, dy);
 
-      k.vx = rawVx * scale;
-      k.vy = rawVy * scale;
+      k.x = anchorX - KEY_SIZE / 2;
+      k.y = anchorY - KEY_SIZE / 2;
+
+      if (dist > 10) {
+        k.vx = dx * 0.2;
+        k.vy = dy * 0.2;
+        sound.playWindowOpen();
+      }
       k.aiming = false;
-      if (mag > 1.5) sound.playWindowOpen();
 
       setAimState({ active: false, anchorX: 0, anchorY: 0, pullX: 0, pullY: 0 });
       window.removeEventListener('pointermove', onMove);
@@ -284,30 +365,22 @@ export const DesktopPhysicsItems: React.FC<DesktopPhysicsItemsProps> = ({
     window.addEventListener('pointerup', onUp);
   };
 
-  // Compute dotted trajectory preview points when aiming Red Key
+  // Trajectory preview dots
   const trajectoryDots: { x: number; y: number }[] = [];
   if (aimState.active) {
-    const dx = aimState.anchorX - aimState.pullX;
-    const dy = aimState.anchorY - aimState.pullY;
-    const maxSpeed = 28;
-    const rawVx = dx * 0.24;
-    const rawVy = dy * 0.24;
-    const mag = Math.hypot(rawVx, rawVy);
-    const scale = mag > maxSpeed ? maxSpeed / mag : 1;
-    const vx = rawVx * scale;
-    const vy = rawVy * scale;
-
-    for (let t = 2; t <= 22; t += 3) {
+    const vx = (aimState.anchorX - aimState.pullX) * 0.2;
+    const vy = (aimState.anchorY - aimState.pullY) * 0.2;
+    for (let t = 2; t <= 20; t += 3) {
       trajectoryDots.push({
         x: aimState.anchorX + vx * t,
-        y: aimState.anchorY + vy * t + 0.5 * 0.5 * t * t,
+        y: aimState.anchorY + vy * t + 0.5 * 0.48 * t * t,
       });
     }
   }
 
   return (
     <div className="fixed inset-0 pointer-events-none z-[9996] overflow-hidden">
-      {/* Slingshot Elastic Band & Trajectory Arc */}
+      {/* Slingshot Line & Arc */}
       {aimState.active && (
         <svg className="absolute inset-0 w-full h-full pointer-events-none">
           <line
@@ -316,59 +389,107 @@ export const DesktopPhysicsItems: React.FC<DesktopPhysicsItemsProps> = ({
             x2={aimState.pullX}
             y2={aimState.pullY}
             stroke="#ef4444"
-            strokeWidth="3"
-            strokeDasharray="5 4"
+            strokeWidth="2.5"
+            strokeLinecap="round"
           />
-          <circle cx={aimState.anchorX} cy={aimState.anchorY} r="5" fill="#fca5a5" />
+          <circle cx={aimState.anchorX} cy={aimState.anchorY} r="4" fill="#fca5a5" />
           {trajectoryDots.map((pt, i) => (
             <circle
               key={i}
               cx={pt.x}
               cy={pt.y}
-              r={Math.max(2, 4.5 - i * 0.35)}
-              fill="rgba(255,255,255,0.75)"
+              r={Math.max(1.8, 4 - i * 0.35)}
+              fill="rgba(255,255,255,0.8)"
             />
           ))}
         </svg>
       )}
 
-      {/* Crow sitting in the top-right corner */}
-      <div
-        className={`absolute top-4 right-5 pointer-events-auto transition-transform duration-300 ${
-          crowHappy ? '-translate-y-2 scale-110' : ''
-        }`}
-        title={crowHasKey ? 'Crow holding a Red Key' : 'Happy Crow'}
-      >
-        <svg viewBox="0 0 110 95" className="w-24 h-20 drop-shadow-[0_6px_12px_rgba(0,0,0,0.65)]">
-          {/* Perch / branch */}
-          <path d="M18 82 Q60 76 105 84" stroke="#475569" strokeWidth="5" strokeLinecap="round" fill="none" />
-          {/* Feet */}
-          <path d="M52 72 L50 80 M64 72 L65 80" stroke="#94a3b8" strokeWidth="2.5" strokeLinecap="round" />
-          {/* Tail */}
-          <path d="M68 56 L98 70 L92 77 L64 64 Z" fill="#0f172a" />
-          {/* Body */}
-          <ellipse cx="56" cy="52" rx="22" ry="19" fill="#1e293b" />
-          {/* Wing */}
-          <path d="M46 42 Q72 40 76 62 Q54 66 44 54 Z" fill="#0f172a" />
-          {/* Head */}
-          <circle cx="40" cy="32" r="13" fill="#1e293b" />
-          {/* Eye */}
-          <circle cx="36" cy="30" r="2.6" fill="#f8fafc" />
-          <circle cx="35.5" cy="30" r="1.2" fill="#020617" />
-          {/* Beak */}
-          <path d="M28 31 L14 36 L28 39 Z" fill="#64748b" />
+      {/* Falling Cookie Crumbs */}
+      {crumbs.map((cr) => (
+        <div
+          key={cr.id}
+          style={{
+            transform: `translate3d(${cr.x}px, ${cr.y}px, 0)`,
+            opacity: cr.life,
+          }}
+          className="absolute top-0 left-0 w-1.5 h-1.5 rounded-full bg-amber-600 pointer-events-none"
+        />
+      ))}
 
-          {/* Red Key held in beak */}
+      {/* Realistic Detailed Crow in Top-Right Corner */}
+      <div
+        className={`absolute top-3 right-5 pointer-events-auto transition-transform duration-200 ${
+          eatingStage % 2 === 1 ? 'rotate-[-4deg] translate-y-0.5' : ''
+        }`}
+      >
+        <svg viewBox="0 0 130 110" className="w-28 h-24 drop-shadow-[0_8px_14px_rgba(0,0,0,0.75)]">
+          <defs>
+            <linearGradient id="crowBody" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#334155" />
+              <stop offset="45%" stopColor="#111827" />
+              <stop offset="100%" stopColor="#030712" />
+            </linearGradient>
+            <linearGradient id="crowWing" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#1e293b" />
+              <stop offset="100%" stopColor="#020617" />
+            </linearGradient>
+          </defs>
+
+          {/* Branch */}
+          <path d="M22 92 Q72 86 126 95" stroke="#3f2e21" strokeWidth="6" strokeLinecap="round" fill="none" />
+          <path d="M22 90 Q72 84 126 93" stroke="#5c4433" strokeWidth="2" strokeLinecap="round" fill="none" />
+
+          {/* Talons */}
+          <path d="M62 81 L59 90 M66 81 L64 90 M74 80 L73 90 M78 80 L78 90" stroke="#475569" strokeWidth="2.4" strokeLinecap="round" />
+
+          {/* Tail feathers */}
+          <path d="M78 62 L116 78 L112 83 L74 68 Z" fill="#090d16" />
+          <path d="M76 66 L111 85 L105 88 L72 70 Z" fill="#030712" />
+
+          {/* Body & Breast */}
+          <path d="M40 44 C42 28, 72 32, 86 58 C90 68, 78 82, 60 81 C44 80, 38 62, 40 44 Z" fill="url(#crowBody)" />
+
+          {/* Layered Wing */}
+          <path d="M52 44 C70 40, 88 52, 92 72 C74 75, 56 68, 50 56 Z" fill="url(#crowWing)" stroke="#1e293b" strokeWidth="0.8" />
+          <path d="M58 52 L84 64 M56 58 L80 69" stroke="#334155" strokeWidth="1" opacity="0.55" />
+
+          {/* Head & Neck */}
+          <circle cx="44" cy="32" r="14" fill="url(#crowBody)" />
+          {/* Glossy Eye */}
+          <circle cx="39" cy="29.5" r="3" fill="#020617" />
+          <circle cx="38" cy="28.5" r="1.1" fill="#ffffff" />
+
+          {/* Beak (slightly open when eating) */}
+          <path
+            d={eatingStage % 2 === 1 ? 'M31 28 L12 32 L31 34 Z' : 'M31 29 L12 34 L31 36 Z'}
+            fill="#334155"
+          />
+          <path
+            d={eatingStage % 2 === 1 ? 'M31 36 L15 39 L31 40 Z' : 'M31 35 L15 36 L31 39 Z'}
+            fill="#1e293b"
+          />
+
+          {/* Red Key in beak */}
           {crowHasKey && (
-            <g transform="translate(2, 34) rotate(-18)">
-              <circle cx="8" cy="8" r="5" fill="none" stroke="#ef4444" strokeWidth="2.8" />
-              <path d="M13 8 L26 8 M21 8 L21 13 M25 8 L25 12" stroke="#ef4444" strokeWidth="2.6" strokeLinecap="round" />
+            <g transform="translate(0, 34) rotate(-14)">
+              <circle cx="9" cy="8" r="5.5" fill="#7f1d1d" stroke="#ef4444" strokeWidth="2.5" />
+              <path d="M14.5 8 L28 8 M22 8 L22 13 M26 8 L26 12" stroke="#ef4444" strokeWidth="2.6" strokeLinecap="round" />
+            </g>
+          )}
+
+          {/* Cookie being eaten slowly in beak */}
+          {eatingStage > 0 && (
+            <g transform={`translate(4, 24) scale(${1 - (eatingStage - 1) * 0.22})`}>
+              <circle cx="12" cy="12" r="10" fill="#b45309" stroke="#78350f" strokeWidth="1.5" />
+              <circle cx="9" cy="9" r="1.8" fill="#451a03" />
+              <circle cx="15" cy="13" r="1.6" fill="#451a03" />
             </g>
           )}
         </svg>
       </div>
 
-      {/* Physical Cookie */}
+      {/* Realistic Chocolate-Chip Cookie */}
       {cookieVisible && (
         <div
           onPointerDown={handleCookiePointerDown}
@@ -377,21 +498,35 @@ export const DesktopPhysicsItems: React.FC<DesktopPhysicsItemsProps> = ({
             width: COOKIE_SIZE,
             height: COOKIE_SIZE,
           }}
-          className="absolute top-0 left-0 pointer-events-auto cursor-grab active:cursor-grabbing select-none drop-shadow-[0_6px_10px_rgba(0,0,0,0.6)]"
-          title="Drag Cookie"
+          className="absolute top-0 left-0 pointer-events-auto cursor-grab active:cursor-grabbing select-none drop-shadow-[0_6px_12px_rgba(0,0,0,0.65)]"
         >
-          <svg viewBox="0 0 40 40" className="w-full h-full">
-            <circle cx="20" cy="20" r="17" fill="#d97706" stroke="#92400e" strokeWidth="2" />
-            <circle cx="13" cy="14" r="2.4" fill="#451a03" />
-            <circle cx="25" cy="13" r="2.1" fill="#451a03" />
-            <circle cx="20" cy="22" r="2.6" fill="#451a03" />
-            <circle cx="13" cy="26" r="2" fill="#451a03" />
-            <circle cx="27" cy="25" r="2.3" fill="#451a03" />
+          <svg viewBox="0 0 48 48" className="w-full h-full">
+            <defs>
+              <radialGradient id="cookieBase" cx="35%" cy="30%" r="70%">
+                <stop offset="0%" stopColor="#eab308" />
+                <stop offset="55%" stopColor="#b45309" />
+                <stop offset="100%" stopColor="#78350f" />
+              </radialGradient>
+            </defs>
+            <path
+              d="M24 3 C35 3, 44 11, 45 23 C45 35, 36 44, 24 45 C12 45, 4 36, 3 24 C3 12, 12 4, 24 3 Z"
+              fill="url(#cookieBase)"
+              stroke="#713f12"
+              strokeWidth="1.5"
+            />
+            {/* Chips & texture */}
+            <circle cx="16" cy="16" r="3" fill="#3b1806" />
+            <circle cx="30" cy="14" r="2.6" fill="#3b1806" />
+            <circle cx="24" cy="25" r="3.2" fill="#3b1806" />
+            <circle cx="14" cy="30" r="2.5" fill="#3b1806" />
+            <circle cx="33" cy="31" r="2.9" fill="#3b1806" />
+            <circle cx="22" cy="37" r="2" fill="#3b1806" />
+            <circle cx="20" cy="12" r="1.2" fill="#fef08a" opacity="0.35" />
           </svg>
         </div>
       )}
 
-      {/* Dropped Red Key (Angry Birds Slingshot!) */}
+      {/* Dropped Red Key */}
       {keyVisible && (
         <div
           onPointerDown={handleKeyPointerDown}
@@ -401,15 +536,21 @@ export const DesktopPhysicsItems: React.FC<DesktopPhysicsItemsProps> = ({
             height: KEY_SIZE,
           }}
           className="absolute top-0 left-0 pointer-events-auto cursor-grab active:cursor-grabbing select-none drop-shadow-[0_6px_12px_rgba(239,68,68,0.45)]"
-          title="Pull back and release to shoot the Red Key!"
         >
-          <svg viewBox="0 0 44 44" className="w-full h-full">
-            <circle cx="13" cy="22" r="8" fill="#991b1b" stroke="#ef4444" strokeWidth="3" />
-            <circle cx="13" cy="22" r="3" fill="#1e293b" />
+          <svg viewBox="0 0 48 48" className="w-full h-full">
+            <defs>
+              <linearGradient id="redKeyGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stopColor="#f87171" />
+                <stop offset="60%" stopColor="#dc2626" />
+                <stop offset="100%" stopColor="#7f1d1d" />
+              </linearGradient>
+            </defs>
+            <circle cx="14" cy="24" r="9" fill="#450a0a" stroke="url(#redKeyGrad)" strokeWidth="3.5" />
+            <circle cx="14" cy="24" r="3" fill="#0f172a" />
             <path
-              d="M21 22 L40 22 M32 22 L32 30 M38 22 L38 28"
-              stroke="#ef4444"
-              strokeWidth="4"
+              d="M23 24 L43 24 M34 24 L34 32 M40 24 L40 30"
+              stroke="url(#redKeyGrad)"
+              strokeWidth="4.2"
               strokeLinecap="round"
             />
           </svg>

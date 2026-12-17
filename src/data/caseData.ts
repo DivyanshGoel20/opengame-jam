@@ -141,6 +141,43 @@ export const INITIAL_PHOTOS: PhotoItem[] = [
 
 export const INITIAL_CHATS: ChatThread[] = [
   {
+    id: 'chat-self',
+    contactName: 'Maya Lin (You)',
+    avatarColor: '#0078d4',
+    status: 'Message yourself',
+    unread: 0,
+    lastActive: '10:15 PM',
+    messages: [
+      {
+        id: 'self-1',
+        sender: 'owner',
+        text: 'Bio lab report due Friday — cite chapter 7 diagrams',
+        time: '11:20 AM',
+        dateLabel: '2 days ago',
+      },
+      {
+        id: 'self-2',
+        sender: 'owner',
+        text: 'Buy: black gel pens, oat milk, AA batteries',
+        time: '3:45 PM',
+        dateLabel: 'Yesterday',
+      },
+      {
+        id: 'self-3',
+        sender: 'owner',
+        text: 'harborherald.com — check street closure article later',
+        time: '6:12 PM',
+      },
+      {
+        id: 'self-4',
+        sender: 'owner',
+        text: 'Note to self: stop leaving drafts unsent in school webmail',
+        time: '10:15 PM',
+        dateLabel: 'Today',
+      },
+    ],
+  },
+  {
     id: 'chat-chloe',
     contactName: 'Chloe',
     avatarColor: '#ec4899',
@@ -283,13 +320,13 @@ export const INITIAL_TRACKS: MusicTrack[] = [
 
 export const INITIAL_BROWSER_PAGES: BrowserPage[] = [
   {
-    url: 'https://news.local',
-    title: 'Daily Harbor News',
+    url: 'https://harborherald.com',
+    title: 'Harbor Herald — Local News',
     kind: 'news',
   },
   {
-    url: 'https://mail.local',
-    title: 'WebMail — Inbox',
+    url: 'https://webmail.oakridge.edu',
+    title: 'Oakridge WebMail',
     kind: 'mail',
   },
 ];

@@ -233,44 +233,11 @@ export function App() {
       </svg>
 
       {/* Windows 11 Bloom Wallpaper */}
-      <div
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          background:
-            'radial-gradient(circle at 55% 48%, #0c4a9c 0%, #06285c 42%, #020c1f 100%)',
-        }}
+      <img
+        src="./wallpaper.jpg"
+        alt=""
+        className="absolute inset-0 w-full h-full object-cover pointer-events-none select-none"
       />
-      <svg
-        viewBox="0 0 1920 1080"
-        preserveAspectRatio="xMidYMid slice"
-        className="absolute inset-0 w-full h-full pointer-events-none opacity-90"
-      >
-        <defs>
-          <radialGradient id="bloom1" cx="50%" cy="50%" r="55%">
-            <stop offset="0%" stopColor="#60cdff" stopOpacity="0.85" />
-            <stop offset="55%" stopColor="#0078d4" stopOpacity="0.65" />
-            <stop offset="100%" stopColor="#001e4e" stopOpacity="0" />
-          </radialGradient>
-          <radialGradient id="bloom2" cx="45%" cy="40%" r="55%">
-            <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.7" />
-            <stop offset="60%" stopColor="#1d4ed8" stopOpacity="0.45" />
-            <stop offset="100%" stopColor="#020617" stopOpacity="0" />
-          </radialGradient>
-        </defs>
-        <path
-          d="M960,540 C1150,240 1480,280 1420,560 C1360,840 1040,860 960,540 Z"
-          fill="url(#bloom1)"
-        />
-        <path
-          d="M960,540 C780,220 460,290 520,570 C580,850 880,860 960,540 Z"
-          fill="url(#bloom2)"
-        />
-        <path
-          d="M960,540 C1220,380 1380,680 1160,840 C940,1000 720,760 960,540 Z"
-          fill="url(#bloom1)"
-          opacity="0.65"
-        />
-      </svg>
 
       {/* Windows Desktop Icons Grid */}
       <div className="relative z-10 p-2.5 grid grid-flow-col grid-rows-7 gap-1 w-fit">
