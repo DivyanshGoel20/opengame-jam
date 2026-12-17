@@ -3,7 +3,9 @@ import { sound } from '../../utils/sound';
 
 interface DesktopPhysicsItemsProps {
   cookieSpawnCount: number;
+  crowHasKey: boolean;
   diaryUnlocked: boolean;
+  onCrowDropKey: () => void;
   onUnlockDiary: () => void;
 }
 
@@ -29,14 +31,15 @@ const KEY_SIZE = 48;
 
 export const DesktopPhysicsItems: React.FC<DesktopPhysicsItemsProps> = ({
   cookieSpawnCount,
+  crowHasKey,
   diaryUnlocked,
+  onCrowDropKey,
   onUnlockDiary,
 }) => {
-  const [crowHasKey, setCrowHasKey] = useState(true);
   const [eatingStage, setEatingStage] = useState<number>(0); // 0 = not eating, 1..4 = bites
   const [flapPhase, setFlapPhase] = useState<number>(0); // 0 = idle, 1..4 = wing flaps
   const [cookieVisible, setCookieVisible] = useState(false);
-  const [keyVisible, setKeyVisible] = useState(false);
+  const [keyVisible, setKeyVisible] = useState(() => !crowHasKey && !diaryUnlocked);
   const [crumbs, setCrumbs] = useState<Crumb[]>([]);
 
   const [cookiePos, setCookiePos] = useState<VecState>({ x: 400, y: 120, vx: 0, vy: 0 });
@@ -67,8 +70,8 @@ export const DesktopPhysicsItems: React.FC<DesktopPhysicsItemsProps> = ({
   });
 
   const keyRef = useRef<VecState & { angle: number; aiming: boolean }>({
-    x: 0,
-    y: 0,
+    x: typeof window !== 'undefined' ? window.innerWidth - 110 : 500,
+    y: typeof window !== 'undefined' ? window.innerHeight - TASKBAR_HEIGHT - KEY_SIZE : 400,
     vx: 0,
     vy: 0,
     angle: 0,
@@ -76,15 +79,43 @@ export const DesktopPhysicsItems: React.FC<DesktopPhysicsItemsProps> = ({
   });
 
   const crumbsRef = useRef<Crumb[]>([]);
-  const crowHasKeyRef = useRef(true);
+  const crowHasKeyRef = useRef(crowHasKey);
   const cookieVisibleRef = useRef(false);
-  const keyVisibleRef = useRef(false);
+  const keyVisibleRef = useRef(!crowHasKey && !diaryUnlocked);
   const diaryUnlockedRef = useRef(diaryUnlocked);
+  const onCrowDropKeyRef = useRef(onCrowDropKey);
   const onUnlockDiaryRef = useRef(onUnlockDiary);
 
   useEffect(() => {
+    crowHasKeyRef.current = crowHasKey;
+    if (!crowHasKey && !diaryUnlocked && !keyVisibleRef.current) {
+      keyRef.current = {
+        x: window.innerWidth - 110,
+        y: window.innerHeight - TASKBAR_HEIGHT - KEY_SIZE,
+        vx: 0,
+        vy: 0,
+        angle: 0,
+        aiming: false,
+      };
+      keyVisibleRef.current = true;
+      setKeyVisible(true);
+    } else if (crowHasKey) {
+      keyVisibleRef.current = false;
+      setKeyVisible(false);
+    }
+  }, [crowHasKey, diaryUnlocked]);
+
+  useEffect(() => {
     diaryUnlockedRef.current = diaryUnlocked;
+    if (diaryUnlocked) {
+      keyVisibleRef.current = false;
+      setKeyVisible(false);
+    }
   }, [diaryUnlocked]);
+
+  useEffect(() => {
+    onCrowDropKeyRef.current = onCrowDropKey;
+  }, [onCrowDropKey]);
 
   useEffect(() => {
     onUnlockDiaryRef.current = onUnlockDiary;
@@ -164,7 +195,7 @@ export const DesktopPhysicsItems: React.FC<DesktopPhysicsItemsProps> = ({
           if (dist < 64) {
             // Crow grabs cookie & drops Red Key, then eats cookie slowly in 4 bites
             crowHasKeyRef.current = false;
-            setCrowHasKey(false);
+            onCrowDropKeyRef.current();
             cookieVisibleRef.current = false;
             c.dragging = false;
             setCookieVisible(false);

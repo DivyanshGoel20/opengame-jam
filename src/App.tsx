@@ -29,6 +29,7 @@ import { Taskbar } from './components/os/Taskbar';
 import { WindowFrame } from './components/os/WindowFrame';
 import { DesktopPhysicsItems } from './components/os/DesktopPhysicsItems';
 import { HomeScreen, type SaveSlotMeta } from './components/os/HomeScreen';
+import { IntroCutscene } from './components/os/IntroCutscene';
 import { FileExplorerApp } from './components/apps/FileExplorerApp';
 import { PhotosApp } from './components/apps/PhotosApp';
 import { MessagesApp } from './components/apps/MessagesApp';
@@ -58,6 +59,9 @@ interface SavedSlotData {
   volume?: number;
   wifiConnected?: boolean;
   diaryUnlocked?: boolean;
+  crowHasKey?: boolean;
+  introSeen?: boolean;
+  readThreadIds?: string[];
   iconCells?: Record<string, { col: number; row: number }>;
 }
 
@@ -205,6 +209,15 @@ export function App() {
   const [diaryUnlocked, setDiaryUnlocked] = useState(
     () => initialSave?.diaryUnlocked ?? false
   );
+  const [crowHasKey, setCrowHasKey] = useState(
+    () => initialSave?.crowHasKey ?? (initialSave?.diaryUnlocked ? false : true)
+  );
+  const [introSeen, setIntroSeen] = useState(
+    () => initialSave?.introSeen ?? Boolean(initialSave)
+  );
+  const [readThreadIds, setReadThreadIds] = useState<string[]>(
+    () => initialSave?.readThreadIds || []
+  );
   const [diaryShake, setDiaryShake] = useState(false);
   const [iconCells, setIconCells] = useState<
     Record<string, { col: number; row: number }>
@@ -259,6 +272,9 @@ export function App() {
         volume,
         wifiConnected,
         diaryUnlocked,
+        crowHasKey,
+        introSeen,
+        readThreadIds,
         iconCells,
       };
       localStorage.setItem(slotKey(activeSlotId), JSON.stringify(payload));
@@ -276,6 +292,9 @@ export function App() {
     volume,
     wifiConnected,
     diaryUnlocked,
+    crowHasKey,
+    introSeen,
+    readThreadIds,
     iconCells,
   ]);
 
@@ -288,7 +307,11 @@ export function App() {
     setScreenBrightness(existing?.screenBrightness ?? 100);
     setVolume(existing?.volume ?? 80);
     setWifiConnected(existing?.wifiConnected ?? true);
-    setDiaryUnlocked(existing?.diaryUnlocked ?? false);
+    const unlocked = existing?.diaryUnlocked ?? false;
+    setDiaryUnlocked(unlocked);
+    setCrowHasKey(existing?.crowHasKey ?? !unlocked);
+    setIntroSeen(existing?.introSeen ?? Boolean(existing));
+    setReadThreadIds(existing?.readThreadIds || []);
     setIconCells(existing?.iconCells || {});
     setStartOpen(false);
     setSelectedIcon(null);
@@ -452,7 +475,14 @@ export function App() {
           />
         );
       case 'messages':
-        return <MessagesApp />;
+        return (
+          <MessagesApp
+            readThreadIds={readThreadIds}
+            onMarkThreadRead={(id) =>
+              setReadThreadIds((prev) => (prev.includes(id) ? prev : [...prev, id]))
+            }
+          />
+        );
       case 'notes':
         return <NotesApp fileId={win.payload?.fileId as string | undefined} />;
       case 'pdf':
@@ -499,6 +529,10 @@ export function App() {
         onDeleteSlot={handleDeleteSlot}
       />
     );
+  }
+
+  if (!introSeen) {
+    return <IntroCutscene onComplete={() => setIntroSeen(true)} />;
   }
 
   return (
@@ -946,7 +980,9 @@ export function App() {
       {/* Crow, Cookie & Angry-Birds Red Key Physics */}
       <DesktopPhysicsItems
         cookieSpawnCount={cookieSpawnCount}
+        crowHasKey={crowHasKey}
         diaryUnlocked={diaryUnlocked}
+        onCrowDropKey={() => setCrowHasKey(false)}
         onUnlockDiary={() => setDiaryUnlocked(true)}
       />
 

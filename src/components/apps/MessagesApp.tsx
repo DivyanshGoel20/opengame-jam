@@ -4,7 +4,15 @@ import { INITIAL_CHATS } from '../../data/caseData';
 import type { ChatThread } from '../../types/os';
 import { sound } from '../../utils/sound';
 
-export const MessagesApp: React.FC = () => {
+interface MessagesAppProps {
+  readThreadIds: string[];
+  onMarkThreadRead: (id: string) => void;
+}
+
+export const MessagesApp: React.FC<MessagesAppProps> = ({
+  readThreadIds,
+  onMarkThreadRead,
+}) => {
   const [threads, setThreads] = useState<ChatThread[]>(INITIAL_CHATS);
   const [activeId, setActiveId] = useState<string>(INITIAL_CHATS[0].id);
   const [draft, setDraft] = useState('');
@@ -14,7 +22,7 @@ export const MessagesApp: React.FC = () => {
   const handleSelectThread = (id: string) => {
     sound.playClick();
     setActiveId(id);
-    setThreads((prev) => prev.map((t) => (t.id === id ? { ...t, unread: 0 } : t)));
+    onMarkThreadRead(id);
   };
 
   const handleSend = (e: React.FormEvent) => {
@@ -76,7 +84,7 @@ export const MessagesApp: React.FC = () => {
                     <span className="text-xs text-slate-400 truncate">
                       {thread.messages[thread.messages.length - 1]?.text}
                     </span>
-                    {thread.unread > 0 && (
+                    {thread.unread > 0 && !readThreadIds.includes(thread.id) && (
                       <span className="px-1.5 py-0.5 rounded-full bg-[#0078d4] text-[10px] font-semibold text-white shrink-0">
                         {thread.unread}
                       </span>
