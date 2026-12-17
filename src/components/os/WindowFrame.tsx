@@ -127,6 +127,10 @@ export const WindowFrame: React.FC<WindowFrameProps> = ({
     <div
       style={style}
       onMouseDown={onFocus}
+      onContextMenu={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+      }}
       className={`fixed flex flex-col overflow-hidden animate-window-open transition-shadow ${
         win.isMaximized ? 'rounded-none' : 'rounded-lg'
       } bg-[#202020]/95 backdrop-blur-2xl border ${

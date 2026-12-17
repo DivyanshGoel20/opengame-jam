@@ -1,21 +1,27 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
-  Bomb,
-  BookHeart,
-  Calculator,
-  FileText,
-  Folder,
   FolderOpen,
-  Globe,
-  Image as ImageIcon,
-  MessageSquare,
-  NotebookPen,
-  Paintbrush,
   RefreshCw,
-  Spade,
-  Trash2,
   X,
 } from 'lucide-react';
+import {
+  BrowserIcon,
+  CalculatorIcon,
+  CardsIcon,
+  DiaryIcon,
+  DownloadsFolderIcon,
+  ExplorerIcon,
+  FolderYellowIcon,
+  MessagesIcon,
+  MinesweeperIcon,
+  NotepadIcon,
+  PaintIcon,
+  PdfDocIcon,
+  PhotosIcon,
+  RecycleBinIcon,
+  SnakeIcon,
+  TextDocIcon,
+} from './components/os/AppIcons';
 import type { AppId, FileNode, NotificationToast, WindowState } from './types/os';
 import { INITIAL_FILES } from './data/caseData';
 import { StartMenu, type AppCatalogItem } from './components/os/StartMenu';
@@ -89,81 +95,67 @@ const APP_CATALOG: AppCatalogItem[] = [
     id: 'explorer',
     name: 'File Explorer',
     subtitle: 'Files and folders',
-    icon: <FolderOpen className="w-6 h-6 text-amber-400" />,
+    icon: <ExplorerIcon className="w-7 h-7" />,
   },
   {
     id: 'browser',
     name: 'Browser',
     subtitle: 'Web browser',
-    icon: <Globe className="w-6 h-6 text-sky-400" />,
+    icon: <BrowserIcon className="w-7 h-7" />,
   },
   {
     id: 'photos',
     name: 'Photos',
     subtitle: 'View photos',
-    icon: <ImageIcon className="w-6 h-6 text-cyan-300" />,
+    icon: <PhotosIcon className="w-7 h-7" />,
   },
   {
     id: 'notes',
     name: 'Notepad',
     subtitle: 'Text editor',
-    icon: <NotebookPen className="w-6 h-6 text-sky-300" />,
+    icon: <NotepadIcon className="w-7 h-7" />,
   },
   {
     id: 'messages',
     name: 'Messages',
     subtitle: 'Chat and messaging',
-    icon: <MessageSquare className="w-6 h-6 text-indigo-400" />,
+    icon: <MessagesIcon className="w-7 h-7" />,
   },
   {
     id: 'diary',
     name: 'Personal Diary',
     subtitle: 'Private journal',
-    icon: <BookHeart className="w-6 h-6 text-rose-400" />,
+    icon: <DiaryIcon className="w-7 h-7" />,
   },
   {
     id: 'calculator',
     name: 'Calculator',
     subtitle: 'Standard calculator',
-    icon: <Calculator className="w-6 h-6 text-sky-300" />,
+    icon: <CalculatorIcon className="w-7 h-7" />,
   },
   {
     id: 'paint',
     name: 'Paint',
     subtitle: 'Drawing & canvas',
-    icon: <Paintbrush className="w-6 h-6 text-amber-300" />,
+    icon: <PaintIcon className="w-7 h-7" />,
   },
   {
     id: 'minesweeper',
     name: 'Minesweeper',
     subtitle: 'Classic puzzle game',
-    icon: <Bomb className="w-6 h-6 text-rose-400" />,
+    icon: <MinesweeperIcon className="w-7 h-7" />,
   },
   {
     id: 'cards',
     name: 'Card Match',
     subtitle: 'Classic card game',
-    icon: <Spade className="w-6 h-6 text-emerald-400" />,
+    icon: <CardsIcon className="w-7 h-7" />,
   },
   {
     id: 'snake',
     name: 'Snake',
     subtitle: 'Classic Snake game',
-    icon: (
-      <svg viewBox="0 0 32 32" className="w-6 h-6">
-        <rect x="2" y="2" width="28" height="28" rx="7" fill="#166534" />
-        <path
-          d="M8 22 C8 16, 16 16, 16 11 C16 7, 22 7, 23 11"
-          fill="none"
-          stroke="#4ade80"
-          strokeWidth="4.5"
-          strokeLinecap="round"
-        />
-        <circle cx="23.5" cy="11.5" r="3.2" fill="#22c55e" />
-        <circle cx="24.5" cy="10.5" r="0.9" fill="#052e16" />
-        <circle cx="9" cy="10" r="2.6" fill="#ef4444" />
-      </svg>
-    ),
+    icon: <SnakeIcon className="w-7 h-7" />,
   },
 ];
 
@@ -442,9 +434,9 @@ export function App() {
   };
 
   const getWindowIcon = (win: WindowState) => {
-    if (win.appId === 'pdf') return <FileText className="w-5 h-5 text-rose-400" />;
+    if (win.appId === 'pdf') return <PdfDocIcon className="w-5 h-5" />;
     const catalog = APP_CATALOG.find((a) => a.id === win.appId);
-    return catalog?.icon || <FileText className="w-5 h-5 text-slate-300" />;
+    return catalog?.icon || <TextDocIcon className="w-5 h-5" />;
   };
 
   const gammaExponent = 1 + ((100 - screenBrightness) / 90) * 26;
@@ -516,7 +508,7 @@ export function App() {
               : 'hover:bg-white/10 border-transparent'
           }`}
         >
-          <Trash2 className="w-8 h-8 text-slate-200 drop-shadow-[0_2px_4px_rgba(0,0,0,0.7)]" />
+          <RecycleBinIcon className="w-8 h-8 drop-shadow-[0_2px_4px_rgba(0,0,0,0.7)]" />
           <span className="text-[11px] text-white text-center leading-tight drop-shadow-[0_1px_2px_rgba(0,0,0,0.95)]">
             Recycle Bin
           </span>
@@ -557,13 +549,13 @@ export function App() {
           {
             id: 'school-notes',
             name: 'School Notes',
-            icon: <Folder className="w-7 h-7 text-amber-400 fill-amber-400/20" />,
+            icon: <FolderYellowIcon className="w-7 h-7" />,
             onOpen: () => openApp('explorer', { folderId: 'school-notes' }),
           },
           {
             id: 'dt-bio-pdf',
             name: 'Bio_Lab_Report.pdf',
-            icon: <FileText className="w-7 h-7 text-rose-400" />,
+            icon: <PdfDocIcon className="w-7 h-7" />,
             onOpen: () => {
               const f = INITIAL_FILES.find((n) => n.id === 'dt-bio-pdf');
               if (f) openFileNode(f);
@@ -572,7 +564,7 @@ export function App() {
           {
             id: 'dt-math-pdf',
             name: 'Math_Practice.pdf',
-            icon: <FileText className="w-7 h-7 text-rose-400" />,
+            icon: <PdfDocIcon className="w-7 h-7" />,
             onOpen: () => {
               const f = INITIAL_FILES.find((n) => n.id === 'dt-math-pdf');
               if (f) openFileNode(f);
@@ -581,13 +573,13 @@ export function App() {
           {
             id: 'dt-art-poster',
             name: 'Art_Club_Poster.png',
-            icon: <ImageIcon className="w-7 h-7 text-pink-300" />,
+            icon: <PhotosIcon className="w-7 h-7" />,
             onOpen: () => openApp('photos', { photoId: 'photo-4' }),
           },
           {
             id: 'dt-wishlist',
             name: 'Wishlist_2026.txt',
-            icon: <FileText className="w-7 h-7 text-slate-200" />,
+            icon: <TextDocIcon className="w-7 h-7" />,
             onOpen: () => {
               const f = INITIAL_FILES.find((n) => n.id === 'dt-wishlist');
               if (f) openFileNode(f);
@@ -596,7 +588,7 @@ export function App() {
           {
             id: 'dt-downloads',
             name: 'Downloads',
-            icon: <Folder className="w-7 h-7 text-sky-400 fill-sky-400/20" />,
+            icon: <DownloadsFolderIcon className="w-7 h-7" />,
             onOpen: () => openApp('explorer', { folderId: 'downloads' }),
           },
         ].map((item) => {

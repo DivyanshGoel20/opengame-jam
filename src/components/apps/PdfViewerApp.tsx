@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { FileText, ZoomIn, ZoomOut } from 'lucide-react';
+import { ZoomIn, ZoomOut } from 'lucide-react';
 import { INITIAL_FILES } from '../../data/caseData';
 import { sound } from '../../utils/sound';
 
@@ -24,14 +24,10 @@ export const PdfViewerApp: React.FC<PdfViewerAppProps> = ({ fileId }) => {
   return (
     <div className="flex flex-col h-full bg-[#2b2b2b] text-slate-200">
       {/* Realistic PDF Reader Toolbar */}
-      <div className="h-10 px-4 bg-[#323232] border-b border-white/10 flex items-center justify-between shrink-0 text-xs">
-        <div className="flex items-center gap-2 min-w-0">
-          <FileText className="w-4 h-4 text-rose-400 shrink-0" />
-          <span className="font-medium text-white truncate">{file.name}</span>
-        </div>
+      <div className="h-9 px-4 bg-[#323232] border-b border-white/10 flex items-center justify-between shrink-0 text-xs">
+        <div className="text-slate-400">Page 1 of 1</div>
 
-        <div className="flex items-center gap-2">
-          <span className="text-slate-400 hidden sm:inline mr-2">Page 1 of 1</span>
+        <div className="flex items-center gap-1.5">
           <button
             type="button"
             onClick={() => {
@@ -65,12 +61,8 @@ export const PdfViewerApp: React.FC<PdfViewerAppProps> = ({ fileId }) => {
             transform: `scale(${zoom / 100})`,
             transformOrigin: 'top center',
           }}
-          className="w-full max-w-[680px] min-h-[760px] bg-white text-slate-900 shadow-[0_12px_40px_rgba(0,0,0,0.6)] rounded-sm px-10 py-12 transition-transform"
+          className="w-full max-w-[680px] min-h-[760px] bg-white text-slate-900 shadow-[0_12px_40px_rgba(0,0,0,0.6)] rounded-sm px-12 py-14 transition-transform"
         >
-          <div className="border-b border-slate-200 pb-4 mb-6 flex items-center justify-between text-[11px] text-slate-400">
-            <span>{file.name}</span>
-            <span>{file.modified}</span>
-          </div>
           <pre className="whitespace-pre-wrap font-sans text-sm leading-7 text-slate-800">
             {file.content}
           </pre>

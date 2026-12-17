@@ -37,15 +37,12 @@ export const NotesApp: React.FC<NotesAppProps> = ({ fileId }) => {
   return (
     <div className="flex flex-col h-full bg-[#191919] text-slate-200">
       {/* Windows 11 Notepad Menu Bar */}
-      <div className="h-8 px-3 bg-[#202020] border-b border-white/10 flex items-center justify-between text-[11px] text-slate-300 shrink-0">
+      <div className="h-8 px-3 bg-[#202020] border-b border-white/10 flex items-center text-[11px] text-slate-300 shrink-0">
         <div className="flex items-center gap-4">
           <span className="hover:text-white cursor-default">File</span>
           <span className="hover:text-white cursor-default">Edit</span>
           <span className="hover:text-white cursor-default">View</span>
         </div>
-        <span className="text-slate-400 truncate">
-          {fileNode ? fileNode.name : 'Untitled.txt'}
-        </span>
       </div>
 
       {/* Text Area */}
