@@ -19,16 +19,59 @@ export const LAPTOP_CONFIG: LaptopConfig = {
 export const INITIAL_FILES: FileNode[] = [
   // Root folders
   { id: 'desktop', name: 'Desktop', type: 'folder', parentId: null, modified: 'Dec 14, 11:20 PM' },
+  { id: 'school-notes', name: 'School Notes', type: 'folder', parentId: null, modified: 'Dec 14, 08:15 PM' },
   { id: 'documents', name: 'Documents', type: 'folder', parentId: null, modified: 'Dec 14, 10:05 PM' },
   { id: 'downloads', name: 'Downloads', type: 'folder', parentId: null, modified: 'Dec 14, 09:41 PM' },
   { id: 'pictures', name: 'Pictures', type: 'folder', parentId: null, modified: 'Dec 14, 11:10 PM' },
   { id: 'recycle', name: 'Recycle Bin', type: 'folder', parentId: null, modified: 'Dec 14, 11:48 PM' },
 
+  // School Notes folder contents
+  {
+    id: 'sn-bio',
+    name: 'Bio_Chapter7_Notes.txt',
+    type: 'text',
+    parentId: 'school-notes',
+    size: '4 KB',
+    modified: 'Dec 14, 07:30 PM',
+    content:
+      'AP Biology — Chapter 7 Notes\n- Cellular respiration: glycolysis -> Krebs cycle -> ETC\n- Remember to turn in worksheet tomorrow morning.',
+  },
+  {
+    id: 'sn-history',
+    name: 'History_Essay_Outline.txt',
+    type: 'text',
+    parentId: 'school-notes',
+    size: '6 KB',
+    modified: 'Dec 14, 04:50 PM',
+    content:
+      '1920s Urban Transit Expansion\n\nI. Intro — Harbor City streetcar growth\nII. Commuter suburbs & working class neighborhoods\nIII. Decline in late 1940s',
+  },
+  {
+    id: 'sn-guide',
+    name: 'AP_Bio_Study_Guide.pdf',
+    type: 'pdf',
+    parentId: 'school-notes',
+    size: '3.4 MB',
+    modified: 'Dec 13, 08:44 PM',
+    content:
+      'AP BIO STUDY GUIDE (Shared by Chloe)\n\nReview chapters 6, 7, and 8.\nFocus on enzyme inhibition, ATP synthesis, and mitochondria membrane gradients.',
+  },
+  {
+    id: 'sn-spanish',
+    name: 'Spanish_Vocab_Ch4.txt',
+    type: 'text',
+    parentId: 'school-notes',
+    size: '2 KB',
+    modified: 'Dec 10, 03:15 PM',
+    content:
+      'Capítulo 4 Vocab:\n- el barrio = neighborhood\n- la biblioteca = library\n- caminar = to walk\n- recordar = to remember',
+  },
+
   // Desktop files
   {
     id: 'dt-bio-pdf',
     name: 'Bio_Lab_Report.pdf',
-    type: 'text',
+    type: 'pdf',
     parentId: 'desktop',
     size: '1.8 MB',
     modified: 'Dec 14, 08:10 PM',
@@ -37,13 +80,13 @@ export const INITIAL_FILES: FileNode[] = [
   },
   {
     id: 'dt-math-pdf',
-    name: 'Math_Practice_Test.pdf',
-    type: 'text',
+    name: 'Math_Practice.pdf',
+    type: 'pdf',
     parentId: 'desktop',
     size: '940 KB',
     modified: 'Dec 13, 06:45 PM',
     content:
-      'PRE-CALCULUS UNIT 5 PRACTICE\n1. Find the exact value of sin(7π/6)\n2. Solve 2cos²(x) - 1 = 0 on [0, 2π)\n3. Graph y = -3sin(2x - π)',
+      'PRE-CALCULUS UNIT 5 PRACTICE\n\n1. Find the exact value of sin(7π/6)\n2. Solve 2cos²(x) - 1 = 0 on [0, 2π)\n3. Graph y = -3sin(2x - π)',
   },
   {
     id: 'dt-wishlist',
@@ -142,7 +185,7 @@ export const INITIAL_FILES: FileNode[] = [
   {
     id: 'dl-calendar',
     name: 'Oakridge_Winter_Calendar.pdf',
-    type: 'text',
+    type: 'pdf',
     parentId: 'downloads',
     size: '1.1 MB',
     modified: 'Dec 12, 11:02 AM',
@@ -152,7 +195,7 @@ export const INITIAL_FILES: FileNode[] = [
   {
     id: 'dl-study',
     name: 'AP_Bio_Study_Guide.pdf',
-    type: 'text',
+    type: 'pdf',
     parentId: 'downloads',
     size: '3.4 MB',
     modified: 'Dec 13, 08:44 PM',
@@ -162,7 +205,7 @@ export const INITIAL_FILES: FileNode[] = [
   {
     id: 'dl-syllabus',
     name: 'Art_Club_Guidelines.pdf',
-    type: 'text',
+    type: 'pdf',
     parentId: 'downloads',
     size: '620 KB',
     modified: 'Dec 09, 02:18 PM',

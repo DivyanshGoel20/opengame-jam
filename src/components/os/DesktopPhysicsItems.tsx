@@ -30,6 +30,7 @@ export const DesktopPhysicsItems: React.FC<DesktopPhysicsItemsProps> = ({
 }) => {
   const [crowHasKey, setCrowHasKey] = useState(true);
   const [eatingStage, setEatingStage] = useState<number>(0); // 0 = not eating, 1..4 = bites
+  const [flapPhase, setFlapPhase] = useState<number>(0); // 0 = idle, 1..4 = wing flaps
   const [cookieVisible, setCookieVisible] = useState(false);
   const [keyVisible, setKeyVisible] = useState(false);
   const [crumbs, setCrumbs] = useState<Crumb[]>([]);
@@ -378,46 +379,96 @@ export const DesktopPhysicsItems: React.FC<DesktopPhysicsItemsProps> = ({
     }
   }
 
+  const handleCrowClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    sound.playCrowCaw();
+    setFlapPhase(1);
+    window.setTimeout(() => setFlapPhase(2), 140);
+    window.setTimeout(() => setFlapPhase(3), 280);
+    window.setTimeout(() => setFlapPhase(4), 420);
+    window.setTimeout(() => setFlapPhase(0), 580);
+  };
+
   return (
     <>
       {/* Crow perched on Desktop ONLY (sits behind open app windows) */}
       <div className="fixed inset-0 pointer-events-none z-[5] overflow-hidden">
+        {/* Subtle moonlight halo so the dark crow stands out cleanly against the dark corner */}
         <div
-          className={`absolute top-3 right-5 pointer-events-auto transition-transform duration-200 ${
+          className="absolute -top-6 -right-6 w-48 h-44 rounded-full pointer-events-none"
+          style={{
+            background:
+              'radial-gradient(circle, rgba(148,163,184,0.22) 0%, rgba(56,189,248,0.10) 45%, transparent 72%)',
+          }}
+        />
+
+        <div
+          onClick={handleCrowClick}
+          className={`absolute top-3 right-5 pointer-events-auto cursor-pointer transition-transform duration-150 ${
             eatingStage % 2 === 1 ? 'rotate-[-4deg] translate-y-0.5' : ''
-          }`}
+          } ${flapPhase === 1 || flapPhase === 3 ? '-translate-y-1.5' : ''}`}
         >
-          <svg viewBox="0 0 130 110" className="w-28 h-24 drop-shadow-[0_8px_14px_rgba(0,0,0,0.75)]">
+          <svg viewBox="0 0 130 110" className="w-28 h-24 drop-shadow-[0_4px_14px_rgba(148,163,184,0.3)]">
             <defs>
               <linearGradient id="crowBody" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="#334155" />
-                <stop offset="45%" stopColor="#111827" />
-                <stop offset="100%" stopColor="#030712" />
+                <stop offset="0%" stopColor="#64748b" />
+                <stop offset="35%" stopColor="#273244" />
+                <stop offset="100%" stopColor="#0f172a" />
               </linearGradient>
               <linearGradient id="crowWing" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="#1e293b" />
-                <stop offset="100%" stopColor="#020617" />
+                <stop offset="0%" stopColor="#475569" />
+                <stop offset="50%" stopColor="#1e293b" />
+                <stop offset="100%" stopColor="#090d16" />
               </linearGradient>
             </defs>
 
-            <path d="M22 92 Q72 86 126 95" stroke="#3f2e21" strokeWidth="6" strokeLinecap="round" fill="none" />
-            <path d="M22 90 Q72 84 126 93" stroke="#5c4433" strokeWidth="2" strokeLinecap="round" fill="none" />
-            <path d="M62 81 L59 90 M66 81 L64 90 M74 80 L73 90 M78 80 L78 90" stroke="#475569" strokeWidth="2.4" strokeLinecap="round" />
-            <path d="M78 62 L116 78 L112 83 L74 68 Z" fill="#090d16" />
-            <path d="M76 66 L111 85 L105 88 L72 70 Z" fill="#030712" />
-            <path d="M40 44 C42 28, 72 32, 86 58 C90 68, 78 82, 60 81 C44 80, 38 62, 40 44 Z" fill="url(#crowBody)" />
-            <path d="M52 44 C70 40, 88 52, 92 72 C74 75, 56 68, 50 56 Z" fill="url(#crowWing)" stroke="#1e293b" strokeWidth="0.8" />
-            <path d="M58 52 L84 64 M56 58 L80 69" stroke="#334155" strokeWidth="1" opacity="0.55" />
-            <circle cx="44" cy="32" r="14" fill="url(#crowBody)" />
-            <circle cx="39" cy="29.5" r="3" fill="#020617" />
-            <circle cx="38" cy="28.5" r="1.1" fill="#ffffff" />
+            <path d="M22 92 Q72 86 126 95" stroke="#5c4433" strokeWidth="6" strokeLinecap="round" fill="none" />
+            <path d="M22 90 Q72 84 126 93" stroke="#8c6d53" strokeWidth="2" strokeLinecap="round" fill="none" />
+            <path d="M62 81 L59 90 M66 81 L64 90 M74 80 L73 90 M78 80 L78 90" stroke="#94a3b8" strokeWidth="2.4" strokeLinecap="round" />
+            <path d="M78 62 L116 78 L112 83 L74 68 Z" fill="#1e293b" stroke="#475569" strokeWidth="0.6" />
+            <path d="M76 66 L111 85 L105 88 L72 70 Z" fill="#0f172a" stroke="#334155" strokeWidth="0.6" />
+
+            {/* Body with crisp rim highlight */}
             <path
-              d={eatingStage % 2 === 1 ? 'M31 28 L12 32 L31 34 Z' : 'M31 29 L12 34 L31 36 Z'}
-              fill="#334155"
+              d="M40 44 C42 28, 72 32, 86 58 C90 68, 78 82, 60 81 C44 80, 38 62, 40 44 Z"
+              fill="url(#crowBody)"
+              stroke="#64748b"
+              strokeWidth="0.9"
+            />
+
+            {/* Animated Flapping Wing */}
+            <g
+              style={{
+                transformOrigin: '54px 48px',
+                transform:
+                  flapPhase === 1 || flapPhase === 3
+                    ? 'rotate(-34deg) translateY(-6px)'
+                    : flapPhase === 2 || flapPhase === 4
+                    ? 'rotate(10deg)'
+                    : 'rotate(0deg)',
+                transition: 'transform 120ms ease-out',
+              }}
+            >
+              <path
+                d="M52 44 C70 40, 88 52, 92 72 C74 75, 56 68, 50 56 Z"
+                fill="url(#crowWing)"
+                stroke="#94a3b8"
+                strokeWidth="0.9"
+              />
+              <path d="M58 52 L84 64 M56 58 L80 69" stroke="#64748b" strokeWidth="1" opacity="0.65" />
+            </g>
+
+            {/* Head */}
+            <circle cx="44" cy="32" r="14" fill="url(#crowBody)" stroke="#64748b" strokeWidth="0.8" />
+            <circle cx="39" cy="29.5" r="3" fill="#020617" />
+            <circle cx="38" cy="28.5" r="1.2" fill="#ffffff" />
+            <path
+              d={eatingStage % 2 === 1 || flapPhase > 0 ? 'M31 27 L11 31 L31 34 Z' : 'M31 29 L12 34 L31 36 Z'}
+              fill="#64748b"
             />
             <path
-              d={eatingStage % 2 === 1 ? 'M31 36 L15 39 L31 40 Z' : 'M31 35 L15 36 L31 39 Z'}
-              fill="#1e293b"
+              d={eatingStage % 2 === 1 || flapPhase > 0 ? 'M31 36 L14 40 L31 41 Z' : 'M31 35 L15 36 L31 39 Z'}
+              fill="#475569"
             />
 
             {crowHasKey && (

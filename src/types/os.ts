@@ -6,6 +6,7 @@ export type AppId =
   | 'music'
   | 'browser'
   | 'snake'
+  | 'pdf'
   | 'terminal'
   | 'dispatch';
 
@@ -34,7 +35,7 @@ export interface NotificationToast {
 export interface FileNode {
   id: string;
   name: string;
-  type: 'folder' | 'text' | 'image' | 'audio' | 'vault' | 'link';
+  type: 'folder' | 'text' | 'pdf' | 'image' | 'audio' | 'vault' | 'link';
   parentId: string | null;
   size?: string;
   modified?: string;

@@ -2,15 +2,18 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   BatteryCharging,
   Bell,
+  Bluetooth,
   ChevronUp,
+  Cloud,
   CloudSun,
-  Maximize2,
-  Minimize2,
+  HardDrive,
   Search,
+  ShieldCheck,
   Sun,
   Volume2,
   VolumeX,
   Wifi,
+  WifiOff,
 } from 'lucide-react';
 import type { AppId, NotificationToast, WindowState } from '../../types/os';
 import type { AppCatalogItem } from './StartMenu';
@@ -21,14 +24,14 @@ interface TaskbarProps {
   windows: WindowState[];
   activeWindowId: string | null;
   startOpen: boolean;
-  muted: boolean;
-  isFullscreen: boolean;
+  wifiConnected: boolean;
+  volume: number;
   screenBrightness: number;
   notifications: NotificationToast[];
   onToggleStart: () => void;
   onAppClick: (appId: AppId) => void;
-  onToggleMute: () => void;
-  onToggleFullscreen: () => void;
+  onToggleWifi: () => void;
+  onChangeVolume: (val: number) => void;
   onChangeBrightness: (val: number) => void;
   onShowDesktop: () => void;
   onClearNotifications: () => void;
@@ -40,14 +43,14 @@ export const Taskbar: React.FC<TaskbarProps> = ({
   windows,
   activeWindowId,
   startOpen,
-  muted,
-  isFullscreen,
+  wifiConnected,
+  volume,
   screenBrightness,
   notifications,
   onToggleStart,
   onAppClick,
-  onToggleMute,
-  onToggleFullscreen,
+  onToggleWifi,
+  onChangeVolume,
   onChangeBrightness,
   onShowDesktop,
   onClearNotifications,
@@ -56,8 +59,10 @@ export const Taskbar: React.FC<TaskbarProps> = ({
   const [now, setNow] = useState(() => new Date());
   const [quickOpen, setQuickOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
+  const [trayOpen, setTrayOpen] = useState(false);
   const quickRef = useRef<HTMLDivElement | null>(null);
   const notifRef = useRef<HTMLDivElement | null>(null);
+  const trayRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const id = window.setInterval(() => setNow(new Date()), 1000);
@@ -73,10 +78,13 @@ export const Taskbar: React.FC<TaskbarProps> = ({
       if (notifOpen && notifRef.current && !notifRef.current.contains(target)) {
         setNotifOpen(false);
       }
+      if (trayOpen && trayRef.current && !trayRef.current.contains(target)) {
+        setTrayOpen(false);
+      }
     };
     document.addEventListener('pointerdown', onPointerDown);
     return () => document.removeEventListener('pointerdown', onPointerDown);
-  }, [quickOpen, notifOpen]);
+  }, [quickOpen, notifOpen, trayOpen]);
 
   const timeStr = now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
   const dateStr = now.toLocaleDateString([], {
@@ -84,6 +92,8 @@ export const Taskbar: React.FC<TaskbarProps> = ({
     day: 'numeric',
     year: 'numeric',
   });
+
+  const isMuted = volume === 0;
 
   return (
     <div
@@ -109,6 +119,7 @@ export const Taskbar: React.FC<TaskbarProps> = ({
             sound.playClick();
             setQuickOpen(false);
             setNotifOpen(false);
+            setTrayOpen(false);
             onToggleStart();
           }}
           className={`w-10 h-10 rounded-[6px] flex items-center justify-center transition-colors cursor-default ${
@@ -132,6 +143,7 @@ export const Taskbar: React.FC<TaskbarProps> = ({
             sound.playClick();
             setQuickOpen(false);
             setNotifOpen(false);
+            setTrayOpen(false);
             onToggleStart();
           }}
           className="hidden sm:flex items-center gap-2 h-8 px-3 mx-0.5 rounded-full bg-white/10 hover:bg-white/15 border border-white/10 text-xs text-slate-200 transition-colors cursor-default"
@@ -155,6 +167,7 @@ export const Taskbar: React.FC<TaskbarProps> = ({
                 sound.playClick();
                 setQuickOpen(false);
                 setNotifOpen(false);
+                setTrayOpen(false);
                 onAppClick(app.id);
               }}
               title={app.name}
@@ -181,13 +194,57 @@ export const Taskbar: React.FC<TaskbarProps> = ({
 
       {/* Right: Windows 11 System Tray */}
       <div className="flex items-center h-full min-w-[150px] justify-end">
-        <button
-          type="button"
-          className="hidden sm:flex p-1.5 rounded hover:bg-white/10 text-slate-300 cursor-default"
-          title="Show hidden icons"
-        >
-          <ChevronUp className="w-3.5 h-3.5" />
-        </button>
+        {/* Show Hidden Icons (^) */}
+        <div className="relative" ref={trayRef}>
+          <button
+            type="button"
+            onClick={() => {
+              sound.playClick();
+              setQuickOpen(false);
+              setNotifOpen(false);
+              setTrayOpen((v) => !v);
+            }}
+            className={`hidden sm:flex p-1.5 rounded transition-colors cursor-default ${
+              trayOpen ? 'bg-white/15 text-white' : 'hover:bg-white/10 text-slate-300'
+            }`}
+            title="Show hidden icons"
+          >
+            <ChevronUp className={`w-3.5 h-3.5 transition-transform ${trayOpen ? 'rotate-180' : ''}`} />
+          </button>
+
+          {trayOpen && (
+            <div className="absolute bottom-12 right-0 w-36 rounded-lg bg-[#242424]/95 backdrop-blur-2xl border border-white/15 shadow-2xl p-2 grid grid-cols-2 gap-1.5 animate-window-open">
+              <div
+                className="p-2.5 rounded-md hover:bg-white/10 flex flex-col items-center gap-1 cursor-default"
+                title="Windows Security — No actions needed"
+              >
+                <ShieldCheck className="w-4 h-4 text-emerald-400" />
+                <span className="text-[10px] text-slate-300">Security</span>
+              </div>
+              <div
+                className="p-2.5 rounded-md hover:bg-white/10 flex flex-col items-center gap-1 cursor-default"
+                title="OneDrive — Up to date"
+              >
+                <Cloud className="w-4 h-4 text-sky-400" />
+                <span className="text-[10px] text-slate-300">OneDrive</span>
+              </div>
+              <div
+                className="p-2.5 rounded-md hover:bg-white/10 flex flex-col items-center gap-1 cursor-default"
+                title="Bluetooth — On"
+              >
+                <Bluetooth className="w-4 h-4 text-blue-400" />
+                <span className="text-[10px] text-slate-300">Bluetooth</span>
+              </div>
+              <div
+                className="p-2.5 rounded-md hover:bg-white/10 flex flex-col items-center gap-1 cursor-default"
+                title="Safely Remove Hardware"
+              >
+                <HardDrive className="w-4 h-4 text-slate-300" />
+                <span className="text-[10px] text-slate-300">Devices</span>
+              </div>
+            </div>
+          )}
+        </div>
 
         {/* Quick Settings Pill */}
         <div className="relative" ref={quickRef}>
@@ -196,6 +253,7 @@ export const Taskbar: React.FC<TaskbarProps> = ({
             onClick={() => {
               sound.playClick();
               setNotifOpen(false);
+              setTrayOpen(false);
               setQuickOpen((v) => !v);
             }}
             className={`flex items-center gap-2 px-2 py-1.5 rounded-md transition-colors cursor-default ${
@@ -203,8 +261,12 @@ export const Taskbar: React.FC<TaskbarProps> = ({
             }`}
             title="Quick Settings"
           >
-            <Wifi className="w-3.5 h-3.5 text-slate-200" />
-            {muted ? (
+            {wifiConnected ? (
+              <Wifi className="w-3.5 h-3.5 text-slate-200" />
+            ) : (
+              <WifiOff className="w-3.5 h-3.5 text-rose-400" />
+            )}
+            {isMuted ? (
               <VolumeX className="w-3.5 h-3.5 text-rose-400" />
             ) : (
               <Volume2 className="w-3.5 h-3.5 text-slate-200" />
@@ -213,41 +275,75 @@ export const Taskbar: React.FC<TaskbarProps> = ({
           </button>
 
           {quickOpen && (
-            <div className="absolute bottom-12 right-0 w-72 rounded-xl bg-[#242424]/95 backdrop-blur-2xl border border-white/15 shadow-2xl p-4 space-y-4 text-xs text-slate-100 animate-window-open">
-              <div className="grid grid-cols-3 gap-2">
-                <div className="p-2.5 rounded-lg bg-[#0078d4] text-white flex flex-col items-center gap-1">
-                  <Wifi className="w-4 h-4" />
-                  <span className="text-[10px]">Wi-Fi</span>
+            <div className="absolute bottom-12 right-0 w-76 rounded-xl bg-[#242424]/95 backdrop-blur-2xl border border-white/15 shadow-2xl p-4 space-y-4 text-xs text-slate-100 animate-window-open">
+              {/* Wi-Fi Card */}
+              <div className="flex items-center justify-between p-3 rounded-lg bg-white/5 border border-white/10">
+                <div className="flex items-center gap-2.5">
+                  <div
+                    className={`w-8 h-8 rounded-full flex items-center justify-center ${
+                      wifiConnected ? 'bg-[#0078d4] text-white' : 'bg-white/10 text-slate-400'
+                    }`}
+                  >
+                    {wifiConnected ? (
+                      <Wifi className="w-4 h-4" />
+                    ) : (
+                      <WifiOff className="w-4 h-4" />
+                    )}
+                  </div>
+                  <div>
+                    <div className="font-medium text-white">Home_WiFi</div>
+                    <div className="text-[11px] text-slate-400">
+                      {wifiConnected ? 'Connected, secured' : 'Disconnected'}
+                    </div>
+                  </div>
                 </div>
+
                 <button
                   type="button"
-                  onClick={onToggleMute}
-                  className={`p-2.5 rounded-lg flex flex-col items-center gap-1 transition-colors cursor-default ${
-                    !muted ? 'bg-[#0078d4] text-white' : 'bg-white/10 text-slate-300'
+                  onClick={() => {
+                    sound.playClick();
+                    onToggleWifi();
+                  }}
+                  className={`px-3 py-1.5 rounded-md text-[11px] font-medium transition-colors cursor-default ${
+                    wifiConnected
+                      ? 'bg-white/10 hover:bg-white/15 text-slate-200'
+                      : 'bg-[#0078d4] hover:bg-[#106ebe] text-white'
                   }`}
                 >
-                  {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
-                  <span className="text-[10px]">{muted ? 'Muted' : 'Sound'}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={onToggleFullscreen}
-                  className={`p-2.5 rounded-lg flex flex-col items-center gap-1 transition-colors cursor-default ${
-                    isFullscreen
-                      ? 'bg-[#0078d4] text-white'
-                      : 'bg-white/10 text-slate-300 hover:bg-white/15'
-                  }`}
-                >
-                  {isFullscreen ? (
-                    <Minimize2 className="w-4 h-4" />
-                  ) : (
-                    <Maximize2 className="w-4 h-4" />
-                  )}
-                  <span className="text-[10px]">Fullscreen</span>
+                  {wifiConnected ? 'Disconnect' : 'Connect'}
                 </button>
               </div>
 
-              <div className="space-y-1.5 pt-1">
+              {/* Volume Slider */}
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between text-[11px] text-slate-300">
+                  <button
+                    type="button"
+                    onClick={() => onChangeVolume(isMuted ? 80 : 0)}
+                    className="flex items-center gap-1.5 hover:text-white cursor-default"
+                    title="Mute / Unmute"
+                  >
+                    {isMuted ? (
+                      <VolumeX className="w-3.5 h-3.5 text-rose-400" />
+                    ) : (
+                      <Volume2 className="w-3.5 h-3.5 text-sky-400" />
+                    )}
+                    <span>Volume</span>
+                  </button>
+                  <span className="font-mono text-white">{volume}%</span>
+                </div>
+                <input
+                  type="range"
+                  min={0}
+                  max={100}
+                  value={volume}
+                  onChange={(e) => onChangeVolume(Number(e.target.value))}
+                  className="w-full accent-[#60cdff] cursor-pointer"
+                />
+              </div>
+
+              {/* Brightness Slider */}
+              <div className="space-y-1.5">
                 <div className="flex items-center justify-between text-[11px] text-slate-300">
                   <span className="flex items-center gap-1.5">
                     <Sun className="w-3.5 h-3.5 text-amber-300" />
@@ -275,6 +371,7 @@ export const Taskbar: React.FC<TaskbarProps> = ({
             onClick={() => {
               sound.playClick();
               setQuickOpen(false);
+              setTrayOpen(false);
               setNotifOpen((v) => !v);
             }}
             className={`flex items-center gap-2 px-2 py-1 rounded-md transition-colors cursor-default ${

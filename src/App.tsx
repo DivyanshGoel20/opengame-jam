@@ -11,7 +11,8 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import type { AppId, NotificationToast, WindowState } from './types/os';
+import type { AppId, FileNode, NotificationToast, WindowState } from './types/os';
+import { INITIAL_FILES } from './data/caseData';
 import { StartMenu, type AppCatalogItem } from './components/os/StartMenu';
 import { Taskbar } from './components/os/Taskbar';
 import { WindowFrame } from './components/os/WindowFrame';
@@ -23,6 +24,7 @@ import { MessagesApp } from './components/apps/MessagesApp';
 import { NotesApp } from './components/apps/NotesApp';
 import { BrowserApp } from './components/apps/BrowserApp';
 import { SnakeApp } from './components/apps/SnakeApp';
+import { PdfViewerApp } from './components/apps/PdfViewerApp';
 import { sound } from './utils/sound';
 
 const GAME_TITLE = 'UNSENT';
@@ -37,6 +39,8 @@ interface SavedSlotData {
   activeWindowId: string | null;
   topZ: number;
   screenBrightness: number;
+  volume?: number;
+  wifiConnected?: boolean;
 }
 
 function readSlotData(slotId: number): SavedSlotData | null {
@@ -86,7 +90,7 @@ const APP_CATALOG: AppCatalogItem[] = [
   {
     id: 'photos',
     name: 'Photos',
-    subtitle: 'View and edit photos',
+    subtitle: 'View photos',
     icon: <ImageIcon className="w-6 h-6 text-cyan-300" />,
   },
   {
@@ -127,9 +131,10 @@ const DEFAULT_SIZE: Record<string, { w: number; h: number }> = {
   explorer: { w: 780, h: 500 },
   photos: { w: 820, h: 520 },
   messages: { w: 760, h: 520 },
-  notes: { w: 700, h: 460 },
+  notes: { w: 680, h: 460 },
   browser: { w: 860, h: 550 },
   snake: { w: 580, h: 560 },
+  pdf: { w: 760, h: 580 },
 };
 
 export function App() {
@@ -154,14 +159,20 @@ export function App() {
   const [playTimeSec, setPlayTimeSec] = useState(() => initialSave?.playTimeSec || 0);
   const [startOpen, setStartOpen] = useState(false);
   const [selectedIcon, setSelectedIcon] = useState<string | null>(null);
-  const [muted, setMuted] = useState(false);
-  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [volume, setVolume] = useState(() => initialSave?.volume ?? 80);
+  const [wifiConnected, setWifiConnected] = useState(
+    () => initialSave?.wifiConnected ?? true
+  );
   const [screenBrightness, setScreenBrightness] = useState(
     () => initialSave?.screenBrightness ?? 100
   );
   const [notifications, setNotifications] = useState<NotificationToast[]>([]);
   const [contextMenu, setContextMenu] = useState<{ x: number; y: number } | null>(null);
   const [cookieSpawnCount, setCookieSpawnCount] = useState(0);
+
+  useEffect(() => {
+    sound.setVolume(volume);
+  }, [volume]);
 
   useEffect(() => {
     if (activeSlotId === null) return;
@@ -182,13 +193,15 @@ export function App() {
         activeWindowId,
         topZ,
         screenBrightness,
+        volume,
+        wifiConnected,
       };
       localStorage.setItem(slotKey(activeSlotId), JSON.stringify(payload));
       localStorage.setItem(ACTIVE_SLOT_KEY, String(activeSlotId));
     } catch {
       // ignore quota errors
     }
-  }, [activeSlotId, playTimeSec, windows, activeWindowId, topZ, screenBrightness]);
+  }, [activeSlotId, playTimeSec, windows, activeWindowId, topZ, screenBrightness, volume, wifiConnected]);
 
   const handleSelectSlot = useCallback((slotId: number) => {
     const existing = readSlotData(slotId);
@@ -197,6 +210,8 @@ export function App() {
     setTopZ(existing?.topZ || 10);
     setPlayTimeSec(existing?.playTimeSec || 0);
     setScreenBrightness(existing?.screenBrightness ?? 100);
+    setVolume(existing?.volume ?? 80);
+    setWifiConnected(existing?.wifiConnected ?? true);
     setStartOpen(false);
     setSelectedIcon(null);
     setActiveSlotId(slotId);
@@ -227,30 +242,15 @@ export function App() {
     setSlotsMeta(getAllSlotsMeta());
   }, []);
 
-  useEffect(() => {
-    const onFsChange = () => {
-      setIsFullscreen(Boolean(document.fullscreenElement));
-    };
-    document.addEventListener('fullscreenchange', onFsChange);
-    return () => document.removeEventListener('fullscreenchange', onFsChange);
-  }, []);
-
-  const toggleFullscreen = useCallback(async () => {
-    sound.playClick();
-    try {
-      if (!document.fullscreenElement) {
-        await document.documentElement.requestFullscreen();
-      } else {
-        await document.exitFullscreen();
-      }
-    } catch {
-      // Ignore if browser/iframe blocks fullscreen
-    }
-  }, []);
-
   const openApp = useCallback(
-    (appId: AppId, payload?: Record<string, unknown>) => {
-      const existing = windows.find((w) => w.appId === appId);
+    (appId: AppId, payload?: Record<string, unknown>, customTitle?: string) => {
+      const existing =
+        appId === 'pdf'
+          ? windows.find((w) => w.appId === 'pdf' && w.payload?.fileId === payload?.fileId)
+          : appId === 'notes' && payload?.fileId
+          ? windows.find((w) => w.appId === 'notes' && w.payload?.fileId === payload?.fileId)
+          : windows.find((w) => w.appId === appId && !w.payload?.fileId);
+
       const nextZ = topZ + 1;
       setTopZ(nextZ);
 
@@ -258,7 +258,13 @@ export function App() {
         setWindows((prev) =>
           prev.map((w) =>
             w.id === existing.id
-              ? { ...w, isMinimized: false, zIndex: nextZ, payload: payload ?? w.payload }
+              ? {
+                  ...w,
+                  isMinimized: false,
+                  zIndex: nextZ,
+                  payload: payload ?? w.payload,
+                  title: customTitle ?? w.title,
+                }
               : w
           )
         );
@@ -267,7 +273,7 @@ export function App() {
       }
 
       sound.playWindowOpen();
-      const catalog = APP_CATALOG.find((a) => a.id === appId)!;
+      const catalog = APP_CATALOG.find((a) => a.id === appId);
       const size = DEFAULT_SIZE[appId] || { w: 740, h: 480 };
       const offset = (windows.length % 6) * 26;
       const id = `win-${appId}-${Date.now()}`;
@@ -275,7 +281,7 @@ export function App() {
       const newWin: WindowState = {
         id,
         appId,
-        title: catalog.name,
+        title: customTitle || catalog?.name || 'Document',
         x: Math.max(24, Math.min(window.innerWidth - size.w - 24, 120 + offset)),
         y: Math.max(20, Math.min(window.innerHeight - size.h - 70, 48 + offset)),
         width: Math.min(size.w, window.innerWidth - 32),
@@ -290,6 +296,23 @@ export function App() {
       setActiveWindowId(id);
     },
     [topZ, windows]
+  );
+
+  const openFileNode = useCallback(
+    (file: FileNode) => {
+      if (file.type === 'folder') {
+        openApp('explorer', { folderId: file.id });
+      } else if (file.type === 'pdf') {
+        openApp('pdf', { fileId: file.id }, file.name);
+      } else if (file.type === 'text') {
+        openApp('notes', { fileId: file.id }, `${file.name} - Notepad`);
+      } else if (file.type === 'image' && file.photoId) {
+        openApp('photos', { photoId: file.photoId });
+      } else {
+        openApp('explorer', { folderId: file.parentId || 'documents' });
+      }
+    },
+    [openApp]
   );
 
   const handleTaskbarAppClick = (appId: AppId) => {
@@ -331,6 +354,10 @@ export function App() {
           <FileExplorerApp
             initialFolderId={win.payload?.folderId as string | undefined}
             onOpenPhoto={(photoId) => openApp('photos', { photoId })}
+            onOpenPdf={(fileId, name) => openApp('pdf', { fileId }, name)}
+            onOpenTextFile={(fileId, name) =>
+              openApp('notes', { fileId }, `${name} - Notepad`)
+            }
           />
         );
       case 'photos':
@@ -342,10 +369,13 @@ export function App() {
       case 'messages':
         return <MessagesApp />;
       case 'notes':
-        return <NotesApp />;
+        return <NotesApp fileId={win.payload?.fileId as string | undefined} />;
+      case 'pdf':
+        return <PdfViewerApp fileId={win.payload?.fileId as string | undefined} />;
       case 'browser':
         return (
           <BrowserApp
+            wifiConnected={wifiConnected}
             onAcceptCookie={() => setCookieSpawnCount((c) => c + 1)}
           />
         );
@@ -354,6 +384,12 @@ export function App() {
       default:
         return null;
     }
+  };
+
+  const getWindowIcon = (win: WindowState) => {
+    if (win.appId === 'pdf') return <FileText className="w-5 h-5 text-rose-400" />;
+    const catalog = APP_CATALOG.find((a) => a.id === win.appId);
+    return catalog?.icon || <FileText className="w-5 h-5 text-slate-300" />;
   };
 
   const gammaExponent = 1 + ((100 - screenBrightness) / 90) * 26;
@@ -464,22 +500,28 @@ export function App() {
         {/* Realistic Student Desktop Files & Folders */}
         {[
           {
-            id: 'dt-folder-school',
+            id: 'school-notes',
             name: 'School Notes',
             icon: <Folder className="w-7 h-7 text-amber-400 fill-amber-400/20" />,
-            onOpen: () => openApp('explorer', { folderId: 'documents' }),
+            onOpen: () => openApp('explorer', { folderId: 'school-notes' }),
           },
           {
             id: 'dt-bio-pdf',
             name: 'Bio_Lab_Report.pdf',
             icon: <FileText className="w-7 h-7 text-rose-400" />,
-            onOpen: () => openApp('explorer', { folderId: 'desktop' }),
+            onOpen: () => {
+              const f = INITIAL_FILES.find((n) => n.id === 'dt-bio-pdf');
+              if (f) openFileNode(f);
+            },
           },
           {
             id: 'dt-math-pdf',
             name: 'Math_Practice.pdf',
             icon: <FileText className="w-7 h-7 text-rose-400" />,
-            onOpen: () => openApp('explorer', { folderId: 'desktop' }),
+            onOpen: () => {
+              const f = INITIAL_FILES.find((n) => n.id === 'dt-math-pdf');
+              if (f) openFileNode(f);
+            },
           },
           {
             id: 'dt-art-poster',
@@ -491,7 +533,10 @@ export function App() {
             id: 'dt-wishlist',
             name: 'Wishlist_2026.txt',
             icon: <FileText className="w-7 h-7 text-slate-200" />,
-            onOpen: () => openApp('explorer', { folderId: 'desktop' }),
+            onOpen: () => {
+              const f = INITIAL_FILES.find((n) => n.id === 'dt-wishlist');
+              if (f) openFileNode(f);
+            },
           },
           {
             id: 'dt-downloads',
@@ -531,46 +576,43 @@ export function App() {
       </div>
 
       {/* Windows */}
-      {windows.map((win) => {
-        const catalog = APP_CATALOG.find((a) => a.id === win.appId)!;
-        return (
-          <WindowFrame
-            key={win.id}
-            win={win}
-            isActive={activeWindowId === win.id}
-            icon={catalog.icon}
-            onFocus={() => focusWindow(win.id)}
-            onClose={() => {
-              setWindows((prev) => prev.filter((w) => w.id !== win.id));
-              if (activeWindowId === win.id) setActiveWindowId(null);
-            }}
-            onMinimize={() =>
-              setWindows((prev) =>
-                prev.map((w) => (w.id === win.id ? { ...w, isMinimized: true } : w))
+      {windows.map((win) => (
+        <WindowFrame
+          key={win.id}
+          win={win}
+          isActive={activeWindowId === win.id}
+          icon={getWindowIcon(win)}
+          onFocus={() => focusWindow(win.id)}
+          onClose={() => {
+            setWindows((prev) => prev.filter((w) => w.id !== win.id));
+            if (activeWindowId === win.id) setActiveWindowId(null);
+          }}
+          onMinimize={() =>
+            setWindows((prev) =>
+              prev.map((w) => (w.id === win.id ? { ...w, isMinimized: true } : w))
+            )
+          }
+          onMaximizeToggle={() =>
+            setWindows((prev) =>
+              prev.map((w) =>
+                w.id === win.id ? { ...w, isMaximized: !w.isMaximized } : w
               )
-            }
-            onMaximizeToggle={() =>
-              setWindows((prev) =>
-                prev.map((w) =>
-                  w.id === win.id ? { ...w, isMaximized: !w.isMaximized } : w
-                )
-              )
-            }
-            onMove={(x, y) =>
-              setWindows((prev) =>
-                prev.map((w) => (w.id === win.id ? { ...w, x, y } : w))
-              )
-            }
-            onResize={(width, height) =>
-              setWindows((prev) =>
-                prev.map((w) => (w.id === win.id ? { ...w, width, height } : w))
-              )
-            }
-          >
-            {renderAppContent(win)}
-          </WindowFrame>
-        );
-      })}
+            )
+          }
+          onMove={(x, y) =>
+            setWindows((prev) =>
+              prev.map((w) => (w.id === win.id ? { ...w, x, y } : w))
+            )
+          }
+          onResize={(width, height) =>
+            setWindows((prev) =>
+              prev.map((w) => (w.id === win.id ? { ...w, width, height } : w))
+            )
+          }
+        >
+          {renderAppContent(win)}
+        </WindowFrame>
+      ))}
 
       {/* Toast Notifications */}
       <div className="fixed bottom-16 right-3 z-[9997] space-y-2 w-80 max-w-[90vw]">
@@ -639,6 +681,7 @@ export function App() {
         isOpen={startOpen}
         apps={APP_CATALOG}
         onOpenApp={(id) => openApp(id)}
+        onOpenFileNode={openFileNode}
         onShutDown={handleShutDown}
         onClose={() => setStartOpen(false)}
       />
@@ -652,18 +695,14 @@ export function App() {
         windows={windows}
         activeWindowId={activeWindowId}
         startOpen={startOpen}
-        muted={muted}
-        isFullscreen={isFullscreen}
+        wifiConnected={wifiConnected}
+        volume={volume}
         screenBrightness={screenBrightness}
         notifications={notifications}
         onToggleStart={() => setStartOpen((v) => !v)}
         onAppClick={handleTaskbarAppClick}
-        onToggleMute={() => {
-          const next = !muted;
-          setMuted(next);
-          sound.setMuted(next);
-        }}
-        onToggleFullscreen={toggleFullscreen}
+        onToggleWifi={() => setWifiConnected((w) => !w)}
+        onChangeVolume={setVolume}
         onChangeBrightness={setScreenBrightness}
         onShowDesktop={() => {
           setWindows((prev) => prev.map((w) => ({ ...w, isMinimized: true })));

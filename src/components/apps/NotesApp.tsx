@@ -1,16 +1,17 @@
 import React, { useEffect, useState } from 'react';
-import { Lock, NotebookPen, StickyNote } from 'lucide-react';
-import { INITIAL_NOTES } from '../../data/caseData';
-import { sound } from '../../utils/sound';
+import { INITIAL_FILES } from '../../data/caseData';
+
+interface NotesAppProps {
+  fileId?: string;
+}
 
 const STORAGE_KEY = 'maya_notepad_scratch_v1';
 
-export const NotesApp: React.FC = () => {
-  const [selectedId, setSelectedId] = useState<string>('scratchpad');
-  const [unlocked, setUnlocked] = useState<Record<string, boolean>>({});
-  const [pinInput, setPinInput] = useState('');
-  const [pinError, setPinError] = useState(false);
-  const [scratchpad, setScratchpad] = useState<string>(() => {
+export const NotesApp: React.FC<NotesAppProps> = ({ fileId }) => {
+  const fileNode = fileId ? INITIAL_FILES.find((f) => f.id === fileId) : null;
+
+  const [text, setText] = useState<string>(() => {
+    if (fileNode?.content !== undefined) return fileNode.content;
     try {
       return localStorage.getItem(STORAGE_KEY) || '';
     } catch {
@@ -19,132 +20,46 @@ export const NotesApp: React.FC = () => {
   });
 
   useEffect(() => {
+    if (fileNode) {
+      setText(fileNode.content || '');
+    }
+  }, [fileNode]);
+
+  useEffect(() => {
+    if (fileNode) return;
     try {
-      localStorage.setItem(STORAGE_KEY, scratchpad);
+      localStorage.setItem(STORAGE_KEY, text);
     } catch {
-      // ignore storage errors
+      // ignore
     }
-  }, [scratchpad]);
-
-  const activeNote = INITIAL_NOTES.find((n) => n.id === selectedId);
-  const isLocked =
-    activeNote && activeNote.lockedPassword && !unlocked[activeNote.id];
-
-  const handleUnlock = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!activeNote) return;
-    if (pinInput.trim() === activeNote.lockedPassword) {
-      sound.playUnlock();
-      setUnlocked((p) => ({ ...p, [activeNote.id]: true }));
-      setPinError(false);
-    } else {
-      sound.playError();
-      setPinError(true);
-    }
-  };
+  }, [text, fileNode]);
 
   return (
-    <div className="flex h-full text-slate-200">
-      {/* Sidebar */}
-      <div className="w-52 shrink-0 border-r border-white/10 bg-slate-900/70 p-2.5 space-y-1.5">
-        <button
-          type="button"
-          onClick={() => {
-            sound.playClick();
-            setSelectedId('scratchpad');
-          }}
-          className={`w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs text-left transition-colors cursor-pointer ${
-            selectedId === 'scratchpad'
-              ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 font-medium'
-              : 'hover:bg-white/5 text-slate-300 border border-transparent'
-          }`}
-        >
-          <NotebookPen className="w-3.5 h-3.5 shrink-0" />
-          <span>Untitled.txt</span>
-        </button>
-
-        <div className="pt-2 px-2 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-          Saved Notes
+    <div className="flex flex-col h-full bg-[#191919] text-slate-200">
+      {/* Windows 11 Notepad Menu Bar */}
+      <div className="h-8 px-3 bg-[#202020] border-b border-white/10 flex items-center justify-between text-[11px] text-slate-300 shrink-0">
+        <div className="flex items-center gap-4">
+          <span className="hover:text-white cursor-default">File</span>
+          <span className="hover:text-white cursor-default">Edit</span>
+          <span className="hover:text-white cursor-default">View</span>
         </div>
-
-        {INITIAL_NOTES.map((note) => {
-          const active = note.id === selectedId;
-          const locked = note.lockedPassword && !unlocked[note.id];
-          return (
-            <button
-              key={note.id}
-              type="button"
-              onClick={() => {
-                sound.playClick();
-                setSelectedId(note.id);
-                setPinInput('');
-                setPinError(false);
-              }}
-              className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs text-left transition-colors cursor-pointer ${
-                active
-                  ? 'bg-sky-500/20 text-sky-300 border border-sky-400/30'
-                  : 'hover:bg-white/5 text-slate-300 border border-transparent'
-              }`}
-            >
-              <span className="flex items-center gap-2 truncate">
-                <StickyNote className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                <span className="truncate">{note.title}</span>
-              </span>
-              {locked && <Lock className="w-3 h-3 text-rose-400 shrink-0" />}
-            </button>
-          );
-        })}
+        <span className="text-slate-400 truncate">
+          {fileNode ? fileNode.name : 'Untitled.txt'}
+        </span>
       </div>
 
-      {/* Editor / Viewer */}
-      <div className="flex-1 flex flex-col p-5 bg-slate-950/50">
-        {selectedId === 'scratchpad' ? (
-          <>
-            <div className="text-xs font-semibold text-slate-300 mb-2">
-              Untitled.txt
-            </div>
-            <textarea
-              value={scratchpad}
-              onChange={(e) => setScratchpad(e.target.value)}
-              placeholder="Type notes here..."
-              className="flex-1 w-full bg-[#141414] border border-white/10 rounded-lg p-4 text-xs font-mono text-slate-200 leading-relaxed focus:outline-none focus:border-sky-400/50 resize-none"
-            />
-          </>
-        ) : activeNote ? (
-          isLocked ? (
-            <form onSubmit={handleUnlock} className="m-auto w-full max-w-xs space-y-3 text-center">
-              <div className="w-11 h-11 rounded-full bg-rose-500/15 border border-rose-500/30 flex items-center justify-center mx-auto">
-                <Lock className="w-5 h-5 text-rose-400" />
-              </div>
-              <div className="text-sm font-semibold text-white">{activeNote.title}</div>
-              <p className="text-xs text-slate-400">Enter PIN to view this protected note.</p>
-              <input
-                type="password"
-                value={pinInput}
-                onChange={(e) => setPinInput(e.target.value)}
-                placeholder="PIN..."
-                className="w-full px-3 py-2 rounded-lg bg-slate-900 border border-white/15 text-xs text-white text-center focus:outline-none focus:border-sky-400"
-              />
-              {pinError && <p className="text-xs text-rose-400">Incorrect PIN.</p>}
-              <button
-                type="submit"
-                className="w-full py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-xs font-medium text-white cursor-pointer"
-              >
-                Unlock Note
-              </button>
-            </form>
-          ) : (
-            <div className="space-y-3">
-              <div className="border-b border-white/10 pb-2">
-                <h2 className="text-base font-semibold text-white">{activeNote.title}</h2>
-                <p className="text-[11px] text-slate-400">Updated {activeNote.updatedAt}</p>
-              </div>
-              <pre className="text-xs text-slate-200 whitespace-pre-wrap font-mono leading-relaxed">
-                {activeNote.content}
-              </pre>
-            </div>
-          )
-        ) : null}
+      {/* Text Area */}
+      <textarea
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        placeholder="Type something..."
+        className="flex-1 w-full bg-[#191919] p-5 text-sm font-mono text-slate-100 leading-relaxed focus:outline-none resize-none"
+      />
+
+      {/* Windows 11 Notepad Status Bar */}
+      <div className="h-7 px-4 bg-[#202020] border-t border-white/10 flex items-center justify-between text-[11px] text-slate-400 shrink-0">
+        <span>Ln {text.split('\n').length}, Col 1</span>
+        <span>{text.length} characters • UTF-8</span>
       </div>
     </div>
   );

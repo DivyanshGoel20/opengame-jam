@@ -13,6 +13,7 @@ import {
   Search,
   Send,
   Trash2,
+  WifiOff,
   X,
 } from 'lucide-react';
 import { INITIAL_BROWSER_PAGES, INITIAL_EMAILS } from '../../data/caseData';
@@ -43,10 +44,14 @@ const resolveTitle = (url: string) => {
 };
 
 interface BrowserAppProps {
+  wifiConnected: boolean;
   onAcceptCookie?: () => void;
 }
 
-export const BrowserApp: React.FC<BrowserAppProps> = ({ onAcceptCookie }) => {
+export const BrowserApp: React.FC<BrowserAppProps> = ({
+  wifiConnected,
+  onAcceptCookie,
+}) => {
   const [tabs, setTabs] = useState<TabItem[]>([
     { id: 'tab-1', url: HOME_URL, title: 'New Tab' },
   ]);
@@ -359,6 +364,22 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({ onAcceptCookie }) => {
                 className="w-full bg-transparent text-sm text-white placeholder-slate-400 focus:outline-none"
               />
             </form>
+          </div>
+        </div>
+      );
+    }
+
+    if (!wifiConnected) {
+      return (
+        <div className="h-full flex flex-col items-center justify-center p-8 bg-[#141414] text-center">
+          <div className="max-w-md space-y-3">
+            <div className="w-14 h-14 rounded-full bg-white/5 border border-white/10 flex items-center justify-center mx-auto mb-2">
+              <WifiOff className="w-7 h-7 text-slate-400" />
+            </div>
+            <h2 className="text-lg font-semibold text-white">You&apos;re not connected</h2>
+            <p className="text-xs text-slate-400 leading-relaxed">
+              No internet connection. Reconnect to <span className="text-slate-200 font-medium">Home_WiFi</span> in the taskbar to load this page.
+            </p>
           </div>
         </div>
       );
