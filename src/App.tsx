@@ -371,8 +371,8 @@ export function App() {
         appId === 'pdf'
           ? windows.find((w) => w.appId === 'pdf' && w.payload?.fileId === payload?.fileId)
           : appId === 'notes' && payload?.fileId
-          ? windows.find((w) => w.appId === 'notes' && w.payload?.fileId === payload?.fileId)
-          : windows.find((w) => w.appId === appId && !w.payload?.fileId);
+            ? windows.find((w) => w.appId === 'notes' && w.payload?.fileId === payload?.fileId)
+            : windows.find((w) => w.appId === appId && !w.payload?.fileId);
 
       const nextZ = topZ + 1;
       setTopZ(nextZ);
@@ -382,12 +382,12 @@ export function App() {
           prev.map((w) =>
             w.id === existing.id
               ? {
-                  ...w,
-                  isMinimized: false,
-                  zIndex: nextZ,
-                  payload: payload ?? w.payload,
-                  title: customTitle ?? w.title,
-                }
+                ...w,
+                isMinimized: false,
+                zIndex: nextZ,
+                payload: payload ?? w.payload,
+                title: customTitle ?? w.title,
+              }
               : w
           )
         );
@@ -675,9 +675,8 @@ export function App() {
             {dragIcon && (
               <div
                 style={{
-                  transform: `translate3d(${padX + dragIcon.targetCol * cellW}px, ${
-                    padY + dragIcon.targetRow * cellH
-                  }px, 0)`,
+                  transform: `translate3d(${padX + dragIcon.targetCol * cellW}px, ${padY + dragIcon.targetRow * cellH
+                    }px, 0)`,
                 }}
                 className="absolute top-0 left-0 w-24 h-[80px] rounded-[6px] border border-sky-300/60 bg-sky-400/15 pointer-events-none"
               />
@@ -744,13 +743,13 @@ export function App() {
                       if (other.id === item.id) return;
                       const oCell = prev[other.id]
                         ? {
-                            col: Math.max(0, Math.min(maxCols - 1, prev[other.id].col)),
-                            row: Math.max(0, Math.min(rowsPerCol - 1, prev[other.id].row)),
-                          }
+                          col: Math.max(0, Math.min(maxCols - 1, prev[other.id].col)),
+                          row: Math.max(0, Math.min(rowsPerCol - 1, prev[other.id].row)),
+                        }
                         : {
-                            col: Math.floor(oIdx / rowsPerCol),
-                            row: oIdx % rowsPerCol,
-                          };
+                          col: Math.floor(oIdx / rowsPerCol),
+                          row: oIdx % rowsPerCol,
+                        };
                       if (oCell.col === finalCol && oCell.row === finalRow) {
                         occupantId = other.id;
                       }
@@ -782,13 +781,11 @@ export function App() {
                     transform: `translate3d(${posX}px, ${posY}px, 0)`,
                     zIndex: isDraggingThis ? 30 : 1,
                   }}
-                  className={`absolute top-0 left-0 w-24 py-1.5 px-1 rounded-[6px] flex flex-col items-center gap-1 cursor-default pointer-events-auto border ${
-                    isDraggingThis ? 'opacity-90 scale-105' : 'transition-transform duration-150'
-                  } ${
-                    isSelected
+                  className={`absolute top-0 left-0 w-24 py-1.5 px-1 rounded-[6px] flex flex-col items-center gap-1 cursor-default pointer-events-auto border ${isDraggingThis ? 'opacity-90 scale-105' : 'transition-transform duration-150'
+                    } ${isSelected
                       ? 'bg-white/20 border-white/30'
                       : 'hover:bg-white/10 border-transparent'
-                  } ${isLockedDiary && diaryShake ? 'animate-pulse' : ''}`}
+                    } ${isLockedDiary && diaryShake ? 'animate-pulse' : ''}`}
                 >
                   <div className="relative drop-shadow-[0_3px_8px_rgba(0,0,0,0.65)]">
                     {item.icon}
