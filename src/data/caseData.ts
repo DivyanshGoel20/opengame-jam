@@ -175,6 +175,12 @@ export const INITIAL_CHATS: ChatThread[] = [
         time: '10:15 PM',
         dateLabel: 'Today',
       },
+      {
+        id: 'self-5',
+        sender: 'owner',
+        text: '🐍 → 🍎 🍒 🍊 🍌 🍇 🍎',
+        time: '10:22 PM',
+      },
     ],
   },
   {
