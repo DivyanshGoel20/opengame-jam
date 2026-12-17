@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
   FolderOpen,
+  Gamepad2,
   Globe,
   Image as ImageIcon,
   MessageSquare,
@@ -19,6 +20,7 @@ import { PhotosApp } from './components/apps/PhotosApp';
 import { MessagesApp } from './components/apps/MessagesApp';
 import { NotesApp } from './components/apps/NotesApp';
 import { BrowserApp } from './components/apps/BrowserApp';
+import { SnakeApp } from './components/apps/SnakeApp';
 import { sound } from './utils/sound';
 
 const APP_CATALOG: AppCatalogItem[] = [
@@ -52,6 +54,12 @@ const APP_CATALOG: AppCatalogItem[] = [
     subtitle: 'Chat and messaging',
     icon: <MessageSquare className="w-6 h-6 text-indigo-400" />,
   },
+  {
+    id: 'snake',
+    name: 'Snake',
+    subtitle: 'Arcade game',
+    icon: <Gamepad2 className="w-6 h-6 text-emerald-400" />,
+  },
 ];
 
 const DEFAULT_SIZE: Record<string, { w: number; h: number }> = {
@@ -60,6 +68,7 @@ const DEFAULT_SIZE: Record<string, { w: number; h: number }> = {
   messages: { w: 740, h: 500 },
   notes: { w: 700, h: 460 },
   browser: { w: 860, h: 550 },
+  snake: { w: 540, h: 540 },
 };
 
 export function App() {
@@ -197,6 +206,8 @@ export function App() {
             onAcceptCookie={() => setCookieSpawnCount((c) => c + 1)}
           />
         );
+      case 'snake':
+        return <SnakeApp />;
       default:
         return null;
     }

@@ -5,6 +5,7 @@ export type AppId =
   | 'notes'
   | 'music'
   | 'browser'
+  | 'snake'
   | 'terminal'
   | 'dispatch';
 
