@@ -154,43 +154,45 @@ export const Taskbar: React.FC<TaskbarProps> = ({
           <span className="pr-4 text-slate-300">Search</span>
         </button>
 
-        {/* App Icons */}
-        {apps.map((app) => {
-          const openWins = windows.filter((w) => w.appId === app.id);
-          const isOpen = openWins.length > 0;
-          const isFocused = openWins.some((w) => w.id === activeWindowId && !w.isMinimized);
+        {/* Pinned (4) + Currently Running App Icons */}
+        {apps
+          .filter((app) => app.pinned || windows.some((w) => w.appId === app.id))
+          .map((app) => {
+            const openWins = windows.filter((w) => w.appId === app.id);
+            const isOpen = openWins.length > 0;
+            const isFocused = openWins.some((w) => w.id === activeWindowId && !w.isMinimized);
 
-          return (
-            <button
-              key={app.id}
-              type="button"
-              onClick={() => {
-                sound.playClick();
-                setQuickOpen(false);
-                setNotifOpen(false);
-                setTrayOpen(false);
-                onAppClick(app.id);
-              }}
-              title={app.name}
-              className={`relative w-10 h-10 rounded-[6px] flex items-center justify-center transition-all cursor-default ${
-                isFocused
-                  ? 'bg-white/15'
-                  : isOpen
-                  ? 'bg-white/5 hover:bg-white/10'
-                  : 'hover:bg-white/10'
-              }`}
-            >
-              <div className="scale-90">{app.icon}</div>
-              {isOpen && (
-                <span
-                  className={`absolute bottom-0.5 rounded-full transition-all ${
-                    isFocused ? 'w-4 h-[3px] bg-[#60cdff]' : 'w-1.5 h-[3px] bg-slate-400'
-                  }`}
-                />
-              )}
-            </button>
-          );
-        })}
+            return (
+              <button
+                key={app.id}
+                type="button"
+                onClick={() => {
+                  sound.playClick();
+                  setQuickOpen(false);
+                  setNotifOpen(false);
+                  setTrayOpen(false);
+                  onAppClick(app.id);
+                }}
+                title={app.name}
+                className={`relative w-10 h-10 rounded-[6px] flex items-center justify-center transition-all cursor-default ${
+                  isFocused
+                    ? 'bg-white/15'
+                    : isOpen
+                    ? 'bg-white/5 hover:bg-white/10'
+                    : 'hover:bg-white/10'
+                }`}
+              >
+                <div className="scale-75">{app.icon}</div>
+                {isOpen && (
+                  <span
+                    className={`absolute bottom-0.5 rounded-full transition-all ${
+                      isFocused ? 'w-4 h-[3px] bg-[#60cdff]' : 'w-1.5 h-[3px] bg-slate-400'
+                    }`}
+                  />
+                )}
+              </button>
+            );
+          })}
       </div>
 
       {/* Right: Windows 11 System Tray */}

@@ -148,7 +148,9 @@ export const WindowFrame: React.FC<WindowFrameProps> = ({
         }`}
       >
         <div className="flex items-center gap-2 min-w-0">
-          <span className="shrink-0 scale-75">{icon}</span>
+          <span className="shrink-0 w-4 h-4 flex items-center justify-center [&>svg]:w-4 [&>svg]:h-4">
+            {icon}
+          </span>
           <span className="text-xs font-normal text-slate-100 truncate">{win.title}</span>
         </div>
 
