@@ -16,6 +16,7 @@ import { StartMenu, type AppCatalogItem } from './components/os/StartMenu';
 import { Taskbar } from './components/os/Taskbar';
 import { WindowFrame } from './components/os/WindowFrame';
 import { DesktopPhysicsItems } from './components/os/DesktopPhysicsItems';
+import { HomeScreen, type SaveSlotMeta } from './components/os/HomeScreen';
 import { FileExplorerApp } from './components/apps/FileExplorerApp';
 import { PhotosApp } from './components/apps/PhotosApp';
 import { MessagesApp } from './components/apps/MessagesApp';
@@ -23,6 +24,51 @@ import { NotesApp } from './components/apps/NotesApp';
 import { BrowserApp } from './components/apps/BrowserApp';
 import { SnakeApp } from './components/apps/SnakeApp';
 import { sound } from './utils/sound';
+
+const GAME_TITLE = 'UNSENT';
+const ACTIVE_SLOT_KEY = 'desktop_mystery_active_slot_v1';
+const slotKey = (id: number) => `desktop_mystery_slot_${id}_v1`;
+
+interface SavedSlotData {
+  slotId: number;
+  updatedAt: string;
+  playTimeSec: number;
+  windows: WindowState[];
+  activeWindowId: string | null;
+  topZ: number;
+  screenBrightness: number;
+}
+
+function readSlotData(slotId: number): SavedSlotData | null {
+  try {
+    const raw = localStorage.getItem(slotKey(slotId));
+    return raw ? (JSON.parse(raw) as SavedSlotData) : null;
+  } catch {
+    return null;
+  }
+}
+
+function getAllSlotsMeta(): SaveSlotMeta[] {
+  return [1, 2, 3].map((id) => {
+    const data = readSlotData(id);
+    if (!data) {
+      return {
+        slotId: id,
+        occupied: false,
+        updatedAt: '',
+        playTimeSec: 0,
+        openAppsCount: 0,
+      };
+    }
+    return {
+      slotId: id,
+      occupied: true,
+      updatedAt: data.updatedAt,
+      playTimeSec: data.playTimeSec || 0,
+      openAppsCount: data.windows?.length || 0,
+    };
+  });
+}
 
 const APP_CATALOG: AppCatalogItem[] = [
   {
@@ -87,17 +133,99 @@ const DEFAULT_SIZE: Record<string, { w: number; h: number }> = {
 };
 
 export function App() {
-  const [windows, setWindows] = useState<WindowState[]>([]);
-  const [activeWindowId, setActiveWindowId] = useState<string | null>(null);
-  const [topZ, setTopZ] = useState(10);
+  const [activeSlotId, setActiveSlotId] = useState<number | null>(() => {
+    try {
+      const raw = localStorage.getItem(ACTIVE_SLOT_KEY);
+      const parsed = raw ? Number(raw) : null;
+      return parsed && [1, 2, 3].includes(parsed) ? parsed : null;
+    } catch {
+      return null;
+    }
+  });
+
+  const initialSave = activeSlotId ? readSlotData(activeSlotId) : null;
+
+  const [slotsMeta, setSlotsMeta] = useState<SaveSlotMeta[]>(() => getAllSlotsMeta());
+  const [windows, setWindows] = useState<WindowState[]>(() => initialSave?.windows || []);
+  const [activeWindowId, setActiveWindowId] = useState<string | null>(
+    () => initialSave?.activeWindowId || null
+  );
+  const [topZ, setTopZ] = useState(() => initialSave?.topZ || 10);
+  const [playTimeSec, setPlayTimeSec] = useState(() => initialSave?.playTimeSec || 0);
   const [startOpen, setStartOpen] = useState(false);
   const [selectedIcon, setSelectedIcon] = useState<string | null>(null);
   const [muted, setMuted] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const [screenBrightness, setScreenBrightness] = useState(100);
+  const [screenBrightness, setScreenBrightness] = useState(
+    () => initialSave?.screenBrightness ?? 100
+  );
   const [notifications, setNotifications] = useState<NotificationToast[]>([]);
   const [contextMenu, setContextMenu] = useState<{ x: number; y: number } | null>(null);
   const [cookieSpawnCount, setCookieSpawnCount] = useState(0);
+
+  useEffect(() => {
+    if (activeSlotId === null) return;
+    const id = window.setInterval(() => {
+      setPlayTimeSec((s) => s + 1);
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [activeSlotId]);
+
+  useEffect(() => {
+    if (activeSlotId === null) return;
+    try {
+      const payload: SavedSlotData = {
+        slotId: activeSlotId,
+        updatedAt: new Date().toISOString(),
+        playTimeSec,
+        windows,
+        activeWindowId,
+        topZ,
+        screenBrightness,
+      };
+      localStorage.setItem(slotKey(activeSlotId), JSON.stringify(payload));
+      localStorage.setItem(ACTIVE_SLOT_KEY, String(activeSlotId));
+    } catch {
+      // ignore quota errors
+    }
+  }, [activeSlotId, playTimeSec, windows, activeWindowId, topZ, screenBrightness]);
+
+  const handleSelectSlot = useCallback((slotId: number) => {
+    const existing = readSlotData(slotId);
+    setWindows(existing?.windows || []);
+    setActiveWindowId(existing?.activeWindowId || null);
+    setTopZ(existing?.topZ || 10);
+    setPlayTimeSec(existing?.playTimeSec || 0);
+    setScreenBrightness(existing?.screenBrightness ?? 100);
+    setStartOpen(false);
+    setSelectedIcon(null);
+    setActiveSlotId(slotId);
+    try {
+      localStorage.setItem(ACTIVE_SLOT_KEY, String(slotId));
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const handleDeleteSlot = useCallback((slotId: number) => {
+    try {
+      localStorage.removeItem(slotKey(slotId));
+    } catch {
+      // ignore
+    }
+    setSlotsMeta(getAllSlotsMeta());
+  }, []);
+
+  const handleShutDown = useCallback(() => {
+    try {
+      localStorage.removeItem(ACTIVE_SLOT_KEY);
+    } catch {
+      // ignore
+    }
+    setStartOpen(false);
+    setActiveSlotId(null);
+    setSlotsMeta(getAllSlotsMeta());
+  }, []);
 
   useEffect(() => {
     const onFsChange = () => {
@@ -230,6 +358,17 @@ export function App() {
 
   const gammaExponent = 1 + ((100 - screenBrightness) / 90) * 26;
   const gammaAmplitude = 0.45 + (screenBrightness / 100) * 0.55;
+
+  if (activeSlotId === null) {
+    return (
+      <HomeScreen
+        gameTitle={GAME_TITLE}
+        slots={slotsMeta}
+        onSelectSlot={handleSelectSlot}
+        onDeleteSlot={handleDeleteSlot}
+      />
+    );
+  }
 
   return (
     <div
@@ -500,6 +639,7 @@ export function App() {
         isOpen={startOpen}
         apps={APP_CATALOG}
         onOpenApp={(id) => openApp(id)}
+        onShutDown={handleShutDown}
         onClose={() => setStartOpen(false)}
       />
 

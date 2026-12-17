@@ -15,6 +15,7 @@ interface StartMenuProps {
   isOpen: boolean;
   apps: AppCatalogItem[];
   onOpenApp: (appId: AppId) => void;
+  onShutDown: () => void;
   onClose: () => void;
 }
 
@@ -22,9 +23,11 @@ export const StartMenu: React.FC<StartMenuProps> = ({
   isOpen,
   apps,
   onOpenApp,
+  onShutDown,
   onClose,
 }) => {
   const [query, setQuery] = useState('');
+  const [powerMenuOpen, setPowerMenuOpen] = useState(false);
 
   if (!isOpen) return null;
 
@@ -127,17 +130,36 @@ export const StartMenu: React.FC<StartMenuProps> = ({
           <span className="text-xs text-slate-100">{LAPTOP_CONFIG.ownerName}</span>
         </div>
 
-        <button
-          type="button"
-          onClick={() => {
-            sound.playClick();
-            onClose();
-          }}
-          title="Power"
-          className="p-2 rounded-md hover:bg-white/10 text-slate-200 transition-colors cursor-default"
-        >
-          <Power className="w-4 h-4" />
-        </button>
+        <div className="relative">
+          {powerMenuOpen && (
+            <div className="absolute bottom-10 right-0 w-36 rounded-lg bg-[#2b2b2b] border border-white/15 shadow-2xl py-1 text-xs text-slate-100">
+              <button
+                type="button"
+                onClick={() => {
+                  sound.playWindowClose();
+                  setPowerMenuOpen(false);
+                  onClose();
+                  onShutDown();
+                }}
+                className="w-full text-left px-3 py-2 hover:bg-white/10 flex items-center gap-2 cursor-default"
+              >
+                <Power className="w-3.5 h-3.5" />
+                Shut down
+              </button>
+            </div>
+          )}
+          <button
+            type="button"
+            onClick={() => {
+              sound.playClick();
+              setPowerMenuOpen((v) => !v);
+            }}
+            title="Power"
+            className="p-2 rounded-md hover:bg-white/10 text-slate-200 transition-colors cursor-default"
+          >
+            <Power className="w-4 h-4" />
+          </button>
+        </div>
       </div>
     </div>
   );
