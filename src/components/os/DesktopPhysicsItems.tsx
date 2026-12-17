@@ -3,6 +3,8 @@ import { sound } from '../../utils/sound';
 
 interface DesktopPhysicsItemsProps {
   cookieSpawnCount: number;
+  diaryUnlocked: boolean;
+  onUnlockDiary: () => void;
 }
 
 interface VecState {
@@ -27,6 +29,8 @@ const KEY_SIZE = 48;
 
 export const DesktopPhysicsItems: React.FC<DesktopPhysicsItemsProps> = ({
   cookieSpawnCount,
+  diaryUnlocked,
+  onUnlockDiary,
 }) => {
   const [crowHasKey, setCrowHasKey] = useState(true);
   const [eatingStage, setEatingStage] = useState<number>(0); // 0 = not eating, 1..4 = bites
@@ -75,6 +79,16 @@ export const DesktopPhysicsItems: React.FC<DesktopPhysicsItemsProps> = ({
   const crowHasKeyRef = useRef(true);
   const cookieVisibleRef = useRef(false);
   const keyVisibleRef = useRef(false);
+  const diaryUnlockedRef = useRef(diaryUnlocked);
+  const onUnlockDiaryRef = useRef(onUnlockDiary);
+
+  useEffect(() => {
+    diaryUnlockedRef.current = diaryUnlocked;
+  }, [diaryUnlocked]);
+
+  useEffect(() => {
+    onUnlockDiaryRef.current = onUnlockDiary;
+  }, [onUnlockDiary]);
 
   const getCrowBeakPos = () => ({
     x: window.innerWidth - 96,
@@ -249,6 +263,27 @@ export const DesktopPhysicsItems: React.FC<DesktopPhysicsItemsProps> = ({
             }
             k.vx *= 0.88;
             if (Math.abs(k.vx) < 0.12) k.vx = 0;
+          }
+
+          // Check collision with Personal Diary Red Padlock
+          if (!diaryUnlockedRef.current) {
+            const lockEl = document.querySelector('[data-diary-lock="true"]');
+            if (lockEl) {
+              const rect = lockEl.getBoundingClientRect();
+              const kx = k.x + KEY_SIZE / 2;
+              const ky = k.y + KEY_SIZE / 2;
+              if (
+                kx >= rect.left - 16 &&
+                kx <= rect.right + 16 &&
+                ky >= rect.top - 16 &&
+                ky <= rect.bottom + 16
+              ) {
+                sound.playUnlock();
+                keyVisibleRef.current = false;
+                setKeyVisible(false);
+                onUnlockDiaryRef.current();
+              }
+            }
           }
         }
         setKeyPos({ x: k.x, y: k.y, vx: k.vx, vy: k.vy, angle: k.angle });

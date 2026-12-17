@@ -57,6 +57,7 @@ interface SavedSlotData {
   screenBrightness: number;
   volume?: number;
   wifiConnected?: boolean;
+  diaryUnlocked?: boolean;
 }
 
 function readSlotData(slotId: number): SavedSlotData | null {
@@ -95,67 +96,67 @@ const APP_CATALOG: AppCatalogItem[] = [
     id: 'explorer',
     name: 'File Explorer',
     subtitle: 'Files and folders',
-    icon: <ExplorerIcon className="w-7 h-7" />,
+    icon: <ExplorerIcon className="w-12 h-12" />,
   },
   {
     id: 'browser',
     name: 'Browser',
     subtitle: 'Web browser',
-    icon: <BrowserIcon className="w-7 h-7" />,
+    icon: <BrowserIcon className="w-12 h-12" />,
   },
   {
     id: 'photos',
     name: 'Photos',
     subtitle: 'View photos',
-    icon: <PhotosIcon className="w-7 h-7" />,
+    icon: <PhotosIcon className="w-12 h-12" />,
   },
   {
     id: 'notes',
     name: 'Notepad',
     subtitle: 'Text editor',
-    icon: <NotepadIcon className="w-7 h-7" />,
+    icon: <NotepadIcon className="w-12 h-12" />,
   },
   {
     id: 'messages',
     name: 'Messages',
     subtitle: 'Chat and messaging',
-    icon: <MessagesIcon className="w-7 h-7" />,
+    icon: <MessagesIcon className="w-12 h-12" />,
   },
   {
     id: 'diary',
     name: 'Personal Diary',
     subtitle: 'Private journal',
-    icon: <DiaryIcon className="w-7 h-7" />,
+    icon: <DiaryIcon className="w-12 h-12" />,
   },
   {
     id: 'calculator',
     name: 'Calculator',
     subtitle: 'Standard calculator',
-    icon: <CalculatorIcon className="w-7 h-7" />,
+    icon: <CalculatorIcon className="w-12 h-12" />,
   },
   {
     id: 'paint',
     name: 'Paint',
     subtitle: 'Drawing & canvas',
-    icon: <PaintIcon className="w-7 h-7" />,
+    icon: <PaintIcon className="w-12 h-12" />,
   },
   {
     id: 'minesweeper',
     name: 'Minesweeper',
     subtitle: 'Classic puzzle game',
-    icon: <MinesweeperIcon className="w-7 h-7" />,
+    icon: <MinesweeperIcon className="w-12 h-12" />,
   },
   {
     id: 'cards',
     name: 'Card Match',
     subtitle: 'Classic card game',
-    icon: <CardsIcon className="w-7 h-7" />,
+    icon: <CardsIcon className="w-12 h-12" />,
   },
   {
     id: 'snake',
     name: 'Snake',
     subtitle: 'Classic Snake game',
-    icon: <SnakeIcon className="w-7 h-7" />,
+    icon: <SnakeIcon className="w-12 h-12" />,
   },
 ];
 
@@ -200,6 +201,9 @@ export function App() {
   const [wifiConnected, setWifiConnected] = useState(
     () => initialSave?.wifiConnected ?? true
   );
+  const [diaryUnlocked, setDiaryUnlocked] = useState(
+    () => initialSave?.diaryUnlocked ?? false
+  );
   const [screenBrightness, setScreenBrightness] = useState(
     () => initialSave?.screenBrightness ?? 100
   );
@@ -232,13 +236,14 @@ export function App() {
         screenBrightness,
         volume,
         wifiConnected,
+        diaryUnlocked,
       };
       localStorage.setItem(slotKey(activeSlotId), JSON.stringify(payload));
       localStorage.setItem(ACTIVE_SLOT_KEY, String(activeSlotId));
     } catch {
       // ignore quota errors
     }
-  }, [activeSlotId, playTimeSec, windows, activeWindowId, topZ, screenBrightness, volume, wifiConnected]);
+  }, [activeSlotId, playTimeSec, windows, activeWindowId, topZ, screenBrightness, volume, wifiConnected, diaryUnlocked]);
 
   const handleSelectSlot = useCallback((slotId: number) => {
     const existing = readSlotData(slotId);
@@ -249,6 +254,7 @@ export function App() {
     setScreenBrightness(existing?.screenBrightness ?? 100);
     setVolume(existing?.volume ?? 80);
     setWifiConnected(existing?.wifiConnected ?? true);
+    setDiaryUnlocked(existing?.diaryUnlocked ?? false);
     setStartOpen(false);
     setSelectedIcon(null);
     setActiveSlotId(slotId);
@@ -423,7 +429,7 @@ export function App() {
       case 'paint':
         return <PaintApp />;
       case 'diary':
-        return <DiaryApp />;
+        return <DiaryApp unlocked={diaryUnlocked} />;
       case 'minesweeper':
         return <MinesweeperApp />;
       case 'cards':
@@ -488,7 +494,7 @@ export function App() {
       />
 
       {/* Windows Desktop Icons Grid */}
-      <div className="relative z-10 p-2.5 grid grid-flow-col grid-rows-7 gap-1 w-fit">
+      <div className="relative z-10 p-3 grid grid-flow-col grid-rows-6 gap-2 w-fit">
         {/* Recycle Bin */}
         <button
           type="button"
@@ -502,14 +508,14 @@ export function App() {
             e.stopPropagation();
             openApp('explorer', { folderId: 'recycle' });
           }}
-          className={`w-[78px] py-2 px-1 rounded-[4px] flex flex-col items-center gap-1 transition-colors cursor-default border ${
+          className={`w-28 py-2.5 px-2 rounded-[6px] flex flex-col items-center gap-1.5 transition-colors cursor-default border ${
             selectedIcon === 'recycle'
               ? 'bg-white/20 border-white/30'
               : 'hover:bg-white/10 border-transparent'
           }`}
         >
-          <RecycleBinIcon className="w-8 h-8 drop-shadow-[0_2px_4px_rgba(0,0,0,0.7)]" />
-          <span className="text-[11px] text-white text-center leading-tight drop-shadow-[0_1px_2px_rgba(0,0,0,0.95)]">
+          <RecycleBinIcon className="w-12 h-12 drop-shadow-[0_3px_6px_rgba(0,0,0,0.7)]" />
+          <span className="text-xs text-white text-center leading-tight drop-shadow-[0_1px_2px_rgba(0,0,0,0.95)]">
             Recycle Bin
           </span>
         </button>
@@ -530,14 +536,14 @@ export function App() {
                 e.stopPropagation();
                 openApp(app.id);
               }}
-              className={`w-[78px] py-2 px-1 rounded-[4px] flex flex-col items-center gap-1 transition-colors cursor-default border ${
+              className={`w-28 py-2.5 px-2 rounded-[6px] flex flex-col items-center gap-1.5 transition-colors cursor-default border ${
                 isSelected
                   ? 'bg-white/20 border-white/30'
                   : 'hover:bg-white/10 border-transparent'
               }`}
             >
-              <div className="drop-shadow-[0_2px_6px_rgba(0,0,0,0.65)]">{app.icon}</div>
-              <span className="text-[11px] text-white text-center leading-tight drop-shadow-[0_1px_2px_rgba(0,0,0,0.95)]">
+              <div className="drop-shadow-[0_3px_8px_rgba(0,0,0,0.65)]">{app.icon}</div>
+              <span className="text-xs text-white text-center leading-tight drop-shadow-[0_1px_2px_rgba(0,0,0,0.95)]">
                 {app.name}
               </span>
             </button>
@@ -549,13 +555,13 @@ export function App() {
           {
             id: 'school-notes',
             name: 'School Notes',
-            icon: <FolderYellowIcon className="w-7 h-7" />,
+            icon: <FolderYellowIcon className="w-12 h-12" />,
             onOpen: () => openApp('explorer', { folderId: 'school-notes' }),
           },
           {
             id: 'dt-bio-pdf',
             name: 'Bio_Lab_Report.pdf',
-            icon: <PdfDocIcon className="w-7 h-7" />,
+            icon: <PdfDocIcon className="w-12 h-12" />,
             onOpen: () => {
               const f = INITIAL_FILES.find((n) => n.id === 'dt-bio-pdf');
               if (f) openFileNode(f);
@@ -564,7 +570,7 @@ export function App() {
           {
             id: 'dt-math-pdf',
             name: 'Math_Practice.pdf',
-            icon: <PdfDocIcon className="w-7 h-7" />,
+            icon: <PdfDocIcon className="w-12 h-12" />,
             onOpen: () => {
               const f = INITIAL_FILES.find((n) => n.id === 'dt-math-pdf');
               if (f) openFileNode(f);
@@ -573,13 +579,13 @@ export function App() {
           {
             id: 'dt-art-poster',
             name: 'Art_Club_Poster.png',
-            icon: <PhotosIcon className="w-7 h-7" />,
+            icon: <PhotosIcon className="w-12 h-12" />,
             onOpen: () => openApp('photos', { photoId: 'photo-4' }),
           },
           {
             id: 'dt-wishlist',
             name: 'Wishlist_2026.txt',
-            icon: <TextDocIcon className="w-7 h-7" />,
+            icon: <TextDocIcon className="w-12 h-12" />,
             onOpen: () => {
               const f = INITIAL_FILES.find((n) => n.id === 'dt-wishlist');
               if (f) openFileNode(f);
@@ -588,7 +594,7 @@ export function App() {
           {
             id: 'dt-downloads',
             name: 'Downloads',
-            icon: <DownloadsFolderIcon className="w-7 h-7" />,
+            icon: <DownloadsFolderIcon className="w-12 h-12" />,
             onOpen: () => openApp('explorer', { folderId: 'downloads' }),
           },
         ].map((item) => {
@@ -607,14 +613,14 @@ export function App() {
                 e.stopPropagation();
                 item.onOpen();
               }}
-              className={`w-[78px] py-2 px-1 rounded-[4px] flex flex-col items-center gap-1 transition-colors cursor-default border ${
+              className={`w-28 py-2.5 px-2 rounded-[6px] flex flex-col items-center gap-1.5 transition-colors cursor-default border ${
                 isSelected
                   ? 'bg-white/20 border-white/30'
                   : 'hover:bg-white/10 border-transparent'
               }`}
             >
-              <div className="drop-shadow-[0_2px_6px_rgba(0,0,0,0.65)]">{item.icon}</div>
-              <span className="text-[11px] text-white text-center leading-tight break-words w-full drop-shadow-[0_1px_2px_rgba(0,0,0,0.95)]">
+              <div className="drop-shadow-[0_3px_8px_rgba(0,0,0,0.65)]">{item.icon}</div>
+              <span className="text-xs text-white text-center leading-tight break-words w-full drop-shadow-[0_1px_2px_rgba(0,0,0,0.95)]">
                 {item.name}
               </span>
             </button>
@@ -734,7 +740,11 @@ export function App() {
       />
 
       {/* Crow, Cookie & Angry-Birds Red Key Physics */}
-      <DesktopPhysicsItems cookieSpawnCount={cookieSpawnCount} />
+      <DesktopPhysicsItems
+        cookieSpawnCount={cookieSpawnCount}
+        diaryUnlocked={diaryUnlocked}
+        onUnlockDiary={() => setDiaryUnlocked(true)}
+      />
 
       {/* Windows 11 Taskbar */}
       <Taskbar

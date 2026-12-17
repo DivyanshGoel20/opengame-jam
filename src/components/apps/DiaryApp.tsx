@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { BookHeart, Lock } from 'lucide-react';
+import { BookHeart } from 'lucide-react';
 import { sound } from '../../utils/sound';
 
 interface DiaryEntry {
@@ -9,8 +9,6 @@ interface DiaryEntry {
   title: string;
   body: string;
 }
-
-const DIARY_PIN = '1234';
 
 const DIARY_ENTRIES: DiaryEntry[] = [
   {
@@ -78,58 +76,112 @@ const DIARY_ENTRIES: DiaryEntry[] = [
   },
 ];
 
-export const DiaryApp: React.FC = () => {
-  const [unlocked, setUnlocked] = useState(false);
-  const [pin, setPin] = useState('');
-  const [error, setError] = useState(false);
-  const [selectedId, setSelectedId] = useState(DIARY_ENTRIES[0].id);
+interface DiaryAppProps {
+  unlocked: boolean;
+}
 
-  const handleUnlock = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (pin.trim() === DIARY_PIN) {
-      sound.playUnlock();
-      setUnlocked(true);
-      setError(false);
-    } else {
-      sound.playError();
-      setError(true);
-      setPin('');
-    }
-  };
+export const DiaryApp: React.FC<DiaryAppProps> = ({ unlocked }) => {
+  const [selectedId, setSelectedId] = useState(DIARY_ENTRIES[0].id);
 
   if (!unlocked) {
     return (
-      <div className="h-full flex flex-col items-center justify-center bg-[#181818] p-6 text-slate-200">
-        <form onSubmit={handleUnlock} className="w-full max-w-xs space-y-4 text-center">
-          <div className="w-12 h-12 rounded-full bg-rose-500/15 border border-rose-400/30 flex items-center justify-center mx-auto">
-            <Lock className="w-5 h-5 text-rose-400" />
-          </div>
-          <div>
-            <h2 className="text-base font-semibold text-white">Personal Diary</h2>
-            <p className="text-xs text-slate-400 mt-1">Enter PIN to read entries</p>
-          </div>
+      <div className="relative h-full w-full bg-[#121216] overflow-hidden flex items-center justify-center select-none">
+        {/* Blurred diary preview underneath */}
+        <div className="absolute inset-0 opacity-15 blur-sm pointer-events-none p-8 flex gap-6">
+          <div className="w-56 bg-white/10 rounded-xl h-full" />
+          <div className="flex-1 bg-white/5 rounded-xl h-full" />
+        </div>
 
-          <input
-            type="password"
-            value={pin}
-            onChange={(e) => {
-              sound.playKeyTick();
-              setPin(e.target.value);
-            }}
-            placeholder="PIN"
-            autoFocus
-            className="w-full px-3.5 py-2.5 rounded-lg bg-[#111111] border border-white/15 text-sm text-white text-center tracking-widest focus:outline-none focus:border-rose-400"
+        {/* Two Diagonal Metallic Chains */}
+        <svg
+          viewBox="0 0 800 500"
+          preserveAspectRatio="none"
+          className="absolute inset-0 w-full h-full pointer-events-none"
+        >
+          <defs>
+            <linearGradient id="chainMetal" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#94a3b8" />
+              <stop offset="50%" stopColor="#475569" />
+              <stop offset="100%" stopColor="#1e293b" />
+            </linearGradient>
+          </defs>
+          {/* Diagonal Chain 1 (Top-Left to Bottom-Right) */}
+          <line
+            x1="-20"
+            y1="-15"
+            x2="820"
+            y2="515"
+            stroke="#0f172a"
+            strokeWidth="22"
           />
+          <line
+            x1="-20"
+            y1="-15"
+            x2="820"
+            y2="515"
+            stroke="url(#chainMetal)"
+            strokeWidth="14"
+            strokeDasharray="24 8"
+            strokeLinecap="round"
+          />
+          {/* Diagonal Chain 2 (Bottom-Left to Top-Right) */}
+          <line
+            x1="-20"
+            y1="515"
+            x2="820"
+            y2="-15"
+            stroke="#0f172a"
+            strokeWidth="22"
+          />
+          <line
+            x1="-20"
+            y1="515"
+            x2="820"
+            y2="-15"
+            stroke="url(#chainMetal)"
+            strokeWidth="14"
+            strokeDasharray="24 8"
+            strokeLinecap="round"
+          />
+        </svg>
 
-          {error && <p className="text-xs text-rose-400">Incorrect PIN.</p>}
-
-          <button
-            type="submit"
-            className="w-full py-2.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-xs font-semibold text-white transition-colors cursor-default"
-          >
-            Unlock Diary
-          </button>
-        </form>
+        {/* Center Red Padlock (Target for the Red Key!) */}
+        <div
+          data-diary-lock="true"
+          className="relative z-10 flex flex-col items-center justify-center drop-shadow-[0_14px_28px_rgba(220,38,38,0.45)]"
+        >
+          <svg viewBox="0 0 96 112" className="w-24 h-28">
+            <defs>
+              <linearGradient id="redLockBody" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stopColor="#f87171" />
+                <stop offset="50%" stopColor="#dc2626" />
+                <stop offset="100%" stopColor="#7f1d1d" />
+              </linearGradient>
+            </defs>
+            {/* Shackle */}
+            <path
+              d="M28 46 V30 C28 16, 68 16, 68 30 V46"
+              fill="none"
+              stroke="#cbd5e1"
+              strokeWidth="10"
+              strokeLinecap="round"
+            />
+            {/* Red Lock Body */}
+            <rect
+              x="14"
+              y="44"
+              width="68"
+              height="56"
+              rx="10"
+              fill="url(#redLockBody)"
+              stroke="#fca5a5"
+              strokeWidth="2"
+            />
+            {/* Keyhole */}
+            <circle cx="48" cy="67" r="7" fill="#1e0707" />
+            <path d="M44 71 L52 71 L54 86 L42 86 Z" fill="#1e0707" />
+          </svg>
+        </div>
       </div>
     );
   }
@@ -138,7 +190,7 @@ export const DiaryApp: React.FC = () => {
     DIARY_ENTRIES.find((e) => e.id === selectedId) || DIARY_ENTRIES[0];
 
   return (
-    <div className="flex h-full bg-[#191919] text-slate-200">
+    <div className="flex h-full bg-[#191919] text-slate-200 animate-window-open">
       {/* Entries List */}
       <div className="w-64 shrink-0 border-r border-white/10 bg-[#202020] flex flex-col">
         <div className="px-4 py-3 border-b border-white/10 flex items-center gap-2">
