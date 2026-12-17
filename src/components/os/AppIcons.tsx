@@ -33,19 +33,32 @@ export const ExplorerIcon: React.FC<{ className?: string }> = ({ className = 'w-
 export const BrowserIcon: React.FC<{ className?: string }> = ({ className = 'w-8 h-8' }) => (
   <svg viewBox="0 0 48 48" className={className}>
     <defs>
-      <linearGradient id="br1" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stopColor="#38bdf8" />
-        <stop offset="100%" stopColor="#0284c7" />
-      </linearGradient>
-      <linearGradient id="br2" x1="0" y1="1" x2="1" y2="0">
-        <stop offset="0%" stopColor="#34d399" />
-        <stop offset="100%" stopColor="#0ea5e9" />
+      <radialGradient id="brSphere" cx="35%" cy="30%" r="70%">
+        <stop offset="0%" stopColor="#67e8f9" />
+        <stop offset="50%" stopColor="#0284c7" />
+        <stop offset="100%" stopColor="#1e1b4b" />
+      </radialGradient>
+      <linearGradient id="brRing" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stopColor="#f8fafc" />
+        <stop offset="100%" stopColor="#94a3b8" />
       </linearGradient>
     </defs>
-    <circle cx="24" cy="24" r="19" fill="url(#br1)" />
-    <path d="M7 22c3-9 13-15 23-13 6 1 11 5 12 10-4-4-11-5-17-2-6 3-9 9-7 15-7-1-12-5-11-10Z" fill="url(#br2)" />
-    <circle cx="26" cy="26" r="8" fill="#0f172a" opacity="0.25" />
-    <circle cx="26" cy="26" r="6" fill="#e0f2fe" />
+    <circle cx="24" cy="24" r="19" fill="url(#brSphere)" />
+    <ellipse
+      cx="24"
+      cy="24"
+      rx="21"
+      ry="7.5"
+      fill="none"
+      stroke="url(#brRing)"
+      strokeWidth="2.4"
+      transform="rotate(-28 24 24)"
+      opacity="0.9"
+    />
+    {/* Compass needle */}
+    <path d="M31 15 L26 26 L17 33 L22 22 Z" fill="#ffffff" />
+    <path d="M31 15 L26 26 L22 22 Z" fill="#f43f5e" />
+    <circle cx="24" cy="24" r="2.2" fill="#0f172a" />
   </svg>
 );
 

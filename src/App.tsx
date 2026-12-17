@@ -58,6 +58,7 @@ interface SavedSlotData {
   volume?: number;
   wifiConnected?: boolean;
   diaryUnlocked?: boolean;
+  iconPositions?: Record<string, { x: number; y: number }>;
 }
 
 function readSlotData(slotId: number): SavedSlotData | null {
@@ -96,67 +97,67 @@ const APP_CATALOG: AppCatalogItem[] = [
     id: 'explorer',
     name: 'File Explorer',
     subtitle: 'Files and folders',
-    icon: <ExplorerIcon className="w-12 h-12" />,
+    icon: <ExplorerIcon className="w-11 h-11" />,
   },
   {
     id: 'browser',
     name: 'Browser',
     subtitle: 'Web browser',
-    icon: <BrowserIcon className="w-12 h-12" />,
+    icon: <BrowserIcon className="w-11 h-11" />,
   },
   {
     id: 'photos',
     name: 'Photos',
     subtitle: 'View photos',
-    icon: <PhotosIcon className="w-12 h-12" />,
+    icon: <PhotosIcon className="w-11 h-11" />,
   },
   {
     id: 'notes',
     name: 'Notepad',
     subtitle: 'Text editor',
-    icon: <NotepadIcon className="w-12 h-12" />,
+    icon: <NotepadIcon className="w-11 h-11" />,
   },
   {
     id: 'messages',
     name: 'Messages',
     subtitle: 'Chat and messaging',
-    icon: <MessagesIcon className="w-12 h-12" />,
+    icon: <MessagesIcon className="w-11 h-11" />,
   },
   {
     id: 'diary',
     name: 'Personal Diary',
     subtitle: 'Private journal',
-    icon: <DiaryIcon className="w-12 h-12" />,
+    icon: <DiaryIcon className="w-11 h-11" />,
   },
   {
     id: 'calculator',
     name: 'Calculator',
     subtitle: 'Standard calculator',
-    icon: <CalculatorIcon className="w-12 h-12" />,
+    icon: <CalculatorIcon className="w-11 h-11" />,
   },
   {
     id: 'paint',
     name: 'Paint',
     subtitle: 'Drawing & canvas',
-    icon: <PaintIcon className="w-12 h-12" />,
+    icon: <PaintIcon className="w-11 h-11" />,
   },
   {
     id: 'minesweeper',
     name: 'Minesweeper',
     subtitle: 'Classic puzzle game',
-    icon: <MinesweeperIcon className="w-12 h-12" />,
+    icon: <MinesweeperIcon className="w-11 h-11" />,
   },
   {
     id: 'cards',
     name: 'Card Match',
     subtitle: 'Classic card game',
-    icon: <CardsIcon className="w-12 h-12" />,
+    icon: <CardsIcon className="w-11 h-11" />,
   },
   {
     id: 'snake',
     name: 'Snake',
     subtitle: 'Classic Snake game',
-    icon: <SnakeIcon className="w-12 h-12" />,
+    icon: <SnakeIcon className="w-11 h-11" />,
   },
 ];
 
@@ -204,6 +205,10 @@ export function App() {
   const [diaryUnlocked, setDiaryUnlocked] = useState(
     () => initialSave?.diaryUnlocked ?? false
   );
+  const [diaryShake, setDiaryShake] = useState(false);
+  const [iconPositions, setIconPositions] = useState<
+    Record<string, { x: number; y: number }>
+  >(() => initialSave?.iconPositions || {});
   const [screenBrightness, setScreenBrightness] = useState(
     () => initialSave?.screenBrightness ?? 100
   );
@@ -237,13 +242,25 @@ export function App() {
         volume,
         wifiConnected,
         diaryUnlocked,
+        iconPositions,
       };
       localStorage.setItem(slotKey(activeSlotId), JSON.stringify(payload));
       localStorage.setItem(ACTIVE_SLOT_KEY, String(activeSlotId));
     } catch {
       // ignore quota errors
     }
-  }, [activeSlotId, playTimeSec, windows, activeWindowId, topZ, screenBrightness, volume, wifiConnected, diaryUnlocked]);
+  }, [
+    activeSlotId,
+    playTimeSec,
+    windows,
+    activeWindowId,
+    topZ,
+    screenBrightness,
+    volume,
+    wifiConnected,
+    diaryUnlocked,
+    iconPositions,
+  ]);
 
   const handleSelectSlot = useCallback((slotId: number) => {
     const existing = readSlotData(slotId);
@@ -255,6 +272,7 @@ export function App() {
     setVolume(existing?.volume ?? 80);
     setWifiConnected(existing?.wifiConnected ?? true);
     setDiaryUnlocked(existing?.diaryUnlocked ?? false);
+    setIconPositions(existing?.iconPositions || {});
     setStartOpen(false);
     setSelectedIcon(null);
     setActiveSlotId(slotId);
@@ -287,6 +305,13 @@ export function App() {
 
   const openApp = useCallback(
     (appId: AppId, payload?: Record<string, unknown>, customTitle?: string) => {
+      if (appId === 'diary' && !diaryUnlocked) {
+        sound.playError();
+        setDiaryShake(true);
+        window.setTimeout(() => setDiaryShake(false), 450);
+        return;
+      }
+
       const existing =
         appId === 'pdf'
           ? windows.find((w) => w.appId === 'pdf' && w.payload?.fileId === payload?.fileId)
@@ -338,7 +363,7 @@ export function App() {
       setWindows((prev) => [...prev, newWin]);
       setActiveWindowId(id);
     },
-    [topZ, windows]
+    [topZ, windows, diaryUnlocked]
   );
 
   const openFileNode = useCallback(
@@ -429,7 +454,7 @@ export function App() {
       case 'paint':
         return <PaintApp />;
       case 'diary':
-        return <DiaryApp unlocked={diaryUnlocked} />;
+        return <DiaryApp />;
       case 'minesweeper':
         return <MinesweeperApp />;
       case 'cards':
@@ -493,75 +518,31 @@ export function App() {
         className="absolute inset-0 w-full h-full object-cover pointer-events-none select-none"
       />
 
-      {/* Windows Desktop Icons Grid */}
-      <div className="relative z-10 p-3 grid grid-flow-col grid-rows-6 gap-2 w-fit">
-        {/* Recycle Bin */}
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            sound.playClick();
-            setSelectedIcon('recycle');
-            setStartOpen(false);
-          }}
-          onDoubleClick={(e) => {
-            e.stopPropagation();
-            openApp('explorer', { folderId: 'recycle' });
-          }}
-          className={`w-28 py-2.5 px-2 rounded-[6px] flex flex-col items-center gap-1.5 transition-colors cursor-default border ${
-            selectedIcon === 'recycle'
-              ? 'bg-white/20 border-white/30'
-              : 'hover:bg-white/10 border-transparent'
-          }`}
-        >
-          <RecycleBinIcon className="w-12 h-12 drop-shadow-[0_3px_6px_rgba(0,0,0,0.7)]" />
-          <span className="text-xs text-white text-center leading-tight drop-shadow-[0_1px_2px_rgba(0,0,0,0.95)]">
-            Recycle Bin
-          </span>
-        </button>
-
-        {APP_CATALOG.map((app) => {
-          const isSelected = selectedIcon === app.id;
-          return (
-            <button
-              key={app.id}
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                sound.playClick();
-                setSelectedIcon(app.id);
-                setStartOpen(false);
-              }}
-              onDoubleClick={(e) => {
-                e.stopPropagation();
-                openApp(app.id);
-              }}
-              className={`w-28 py-2.5 px-2 rounded-[6px] flex flex-col items-center gap-1.5 transition-colors cursor-default border ${
-                isSelected
-                  ? 'bg-white/20 border-white/30'
-                  : 'hover:bg-white/10 border-transparent'
-              }`}
-            >
-              <div className="drop-shadow-[0_3px_8px_rgba(0,0,0,0.65)]">{app.icon}</div>
-              <span className="text-xs text-white text-center leading-tight drop-shadow-[0_1px_2px_rgba(0,0,0,0.95)]">
-                {app.name}
-              </span>
-            </button>
-          );
-        })}
-
-        {/* Realistic Student Desktop Files & Folders */}
-        {[
+      {/* Draggable Desktop Icons (Column-First Default Layout) */}
+      {(() => {
+        const desktopItems = [
+          {
+            id: 'recycle',
+            name: 'Recycle Bin',
+            icon: <RecycleBinIcon className="w-11 h-11" />,
+            onOpen: () => openApp('explorer', { folderId: 'recycle' }),
+          },
+          ...APP_CATALOG.map((app) => ({
+            id: app.id,
+            name: app.name,
+            icon: app.icon,
+            onOpen: () => openApp(app.id),
+          })),
           {
             id: 'school-notes',
             name: 'School Notes',
-            icon: <FolderYellowIcon className="w-12 h-12" />,
+            icon: <FolderYellowIcon className="w-11 h-11" />,
             onOpen: () => openApp('explorer', { folderId: 'school-notes' }),
           },
           {
             id: 'dt-bio-pdf',
             name: 'Bio_Lab_Report.pdf',
-            icon: <PdfDocIcon className="w-12 h-12" />,
+            icon: <PdfDocIcon className="w-11 h-11" />,
             onOpen: () => {
               const f = INITIAL_FILES.find((n) => n.id === 'dt-bio-pdf');
               if (f) openFileNode(f);
@@ -570,7 +551,7 @@ export function App() {
           {
             id: 'dt-math-pdf',
             name: 'Math_Practice.pdf',
-            icon: <PdfDocIcon className="w-12 h-12" />,
+            icon: <PdfDocIcon className="w-11 h-11" />,
             onOpen: () => {
               const f = INITIAL_FILES.find((n) => n.id === 'dt-math-pdf');
               if (f) openFileNode(f);
@@ -579,13 +560,13 @@ export function App() {
           {
             id: 'dt-art-poster',
             name: 'Art_Club_Poster.png',
-            icon: <PhotosIcon className="w-12 h-12" />,
+            icon: <PhotosIcon className="w-11 h-11" />,
             onOpen: () => openApp('photos', { photoId: 'photo-4' }),
           },
           {
             id: 'dt-wishlist',
             name: 'Wishlist_2026.txt',
-            icon: <TextDocIcon className="w-12 h-12" />,
+            icon: <TextDocIcon className="w-11 h-11" />,
             onOpen: () => {
               const f = INITIAL_FILES.find((n) => n.id === 'dt-wishlist');
               if (f) openFileNode(f);
@@ -594,39 +575,159 @@ export function App() {
           {
             id: 'dt-downloads',
             name: 'Downloads',
-            icon: <DownloadsFolderIcon className="w-12 h-12" />,
+            icon: <DownloadsFolderIcon className="w-11 h-11" />,
             onOpen: () => openApp('explorer', { folderId: 'downloads' }),
           },
-        ].map((item) => {
-          const isSelected = selectedIcon === item.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={(e) => {
+        ];
+
+        const cellW = 102;
+        const cellH = 92;
+        const rowsPerCol = Math.max(4, Math.floor((window.innerHeight - 68) / cellH));
+
+        return (
+          <div className="relative z-10 w-full h-full pointer-events-none">
+            {desktopItems.map((item, idx) => {
+              const col = Math.floor(idx / rowsPerCol);
+              const row = idx % rowsPerCol;
+              const defaultPos = { x: 14 + col * cellW, y: 12 + row * cellH };
+              const pos = iconPositions[item.id] || defaultPos;
+              const isSelected = selectedIcon === item.id;
+              const isLockedDiary = item.id === 'diary' && !diaryUnlocked;
+
+              const handleIconPointerDown = (e: React.PointerEvent) => {
+                if (e.button !== 0) return;
                 e.stopPropagation();
                 sound.playClick();
                 setSelectedIcon(item.id);
                 setStartOpen(false);
-              }}
-              onDoubleClick={(e) => {
-                e.stopPropagation();
-                item.onOpen();
-              }}
-              className={`w-28 py-2.5 px-2 rounded-[6px] flex flex-col items-center gap-1.5 transition-colors cursor-default border ${
-                isSelected
-                  ? 'bg-white/20 border-white/30'
-                  : 'hover:bg-white/10 border-transparent'
-              }`}
-            >
-              <div className="drop-shadow-[0_3px_8px_rgba(0,0,0,0.65)]">{item.icon}</div>
-              <span className="text-xs text-white text-center leading-tight break-words w-full drop-shadow-[0_1px_2px_rgba(0,0,0,0.95)]">
-                {item.name}
-              </span>
-            </button>
-          );
-        })}
-      </div>
+
+                const startX = e.clientX;
+                const startY = e.clientY;
+                const origX = pos.x;
+                const origY = pos.y;
+                let moved = false;
+
+                const onMove = (ev: PointerEvent) => {
+                  const dx = ev.clientX - startX;
+                  const dy = ev.clientY - startY;
+                  if (!moved && Math.hypot(dx, dy) < 5) return;
+                  moved = true;
+                  const nextX = Math.max(6, Math.min(window.innerWidth - 100, origX + dx));
+                  const nextY = Math.max(6, Math.min(window.innerHeight - 138, origY + dy));
+                  setIconPositions((prev) => ({
+                    ...prev,
+                    [item.id]: { x: nextX, y: nextY },
+                  }));
+                };
+
+                const onUp = () => {
+                  window.removeEventListener('pointermove', onMove);
+                  window.removeEventListener('pointerup', onUp);
+                };
+
+                window.addEventListener('pointermove', onMove);
+                window.addEventListener('pointerup', onUp);
+              };
+
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onPointerDown={handleIconPointerDown}
+                  onClick={(e) => e.stopPropagation()}
+                  onDoubleClick={(e) => {
+                    e.stopPropagation();
+                    item.onOpen();
+                  }}
+                  style={{
+                    transform: `translate3d(${pos.x}px, ${pos.y}px, 0)`,
+                  }}
+                  className={`absolute top-0 left-0 w-24 py-2 px-1.5 rounded-[6px] flex flex-col items-center gap-1 transition-colors cursor-default pointer-events-auto border ${
+                    isSelected
+                      ? 'bg-white/20 border-white/30'
+                      : 'hover:bg-white/10 border-transparent'
+                  } ${isLockedDiary && diaryShake ? 'animate-pulse' : ''}`}
+                >
+                  <div className="relative drop-shadow-[0_3px_8px_rgba(0,0,0,0.65)]">
+                    {item.icon}
+
+                    {/* Realistic Diagonal Chains & Red Padlock on Personal Diary Icon */}
+                    {isLockedDiary && (
+                      <div
+                        data-diary-lock="true"
+                        className="absolute -inset-2 pointer-events-none flex items-center justify-center"
+                      >
+                        <svg viewBox="0 0 64 64" className="w-full h-full drop-shadow-[0_2px_6px_rgba(0,0,0,0.85)]">
+                          <defs>
+                            <linearGradient id="iconChain" x1="0" y1="0" x2="1" y2="1">
+                              <stop offset="0%" stopColor="#e2e8f0" />
+                              <stop offset="50%" stopColor="#64748b" />
+                              <stop offset="100%" stopColor="#1e293b" />
+                            </linearGradient>
+                            <linearGradient id="iconRedLock" x1="0" y1="0" x2="1" y2="1">
+                              <stop offset="0%" stopColor="#f87171" />
+                              <stop offset="55%" stopColor="#dc2626" />
+                              <stop offset="100%" stopColor="#7f1d1d" />
+                            </linearGradient>
+                          </defs>
+                          {/* Diagonal Chain 1 */}
+                          <line x1="6" y1="6" x2="58" y2="58" stroke="#0f172a" strokeWidth="7" strokeLinecap="round" />
+                          <line
+                            x1="6"
+                            y1="6"
+                            x2="58"
+                            y2="58"
+                            stroke="url(#iconChain)"
+                            strokeWidth="4.2"
+                            strokeDasharray="6 3"
+                            strokeLinecap="round"
+                          />
+                          {/* Diagonal Chain 2 */}
+                          <line x1="58" y1="6" x2="6" y2="58" stroke="#0f172a" strokeWidth="7" strokeLinecap="round" />
+                          <line
+                            x1="58"
+                            y1="6"
+                            x2="6"
+                            y2="58"
+                            stroke="url(#iconChain)"
+                            strokeWidth="4.2"
+                            strokeDasharray="6 3"
+                            strokeLinecap="round"
+                          />
+                          {/* Center Red Padlock */}
+                          <path
+                            d="M25 27 V21 C25 16, 39 16, 39 21 V27"
+                            fill="none"
+                            stroke="#e2e8f0"
+                            strokeWidth="3.2"
+                            strokeLinecap="round"
+                          />
+                          <rect
+                            x="20"
+                            y="26"
+                            width="24"
+                            height="20"
+                            rx="4"
+                            fill="url(#iconRedLock)"
+                            stroke="#fca5a5"
+                            strokeWidth="1.2"
+                          />
+                          <circle cx="32" cy="34" r="2.3" fill="#1e0707" />
+                          <path d="M30.7 35.5 L33.3 35.5 L34 41 L30 41 Z" fill="#1e0707" />
+                        </svg>
+                      </div>
+                    )}
+                  </div>
+
+                  <span className="text-[11px] text-white text-center leading-tight break-words w-full drop-shadow-[0_1px_2px_rgba(0,0,0,0.95)]">
+                    {item.name}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        );
+      })()}
 
       {/* Windows */}
       {windows.map((win) => (
