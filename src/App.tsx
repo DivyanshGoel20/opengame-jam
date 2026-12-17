@@ -13,6 +13,7 @@ import type { AppId, NotificationToast, WindowState } from './types/os';
 import { StartMenu, type AppCatalogItem } from './components/os/StartMenu';
 import { Taskbar } from './components/os/Taskbar';
 import { WindowFrame } from './components/os/WindowFrame';
+import { DesktopPhysicsItems } from './components/os/DesktopPhysicsItems';
 import { FileExplorerApp } from './components/apps/FileExplorerApp';
 import { PhotosApp } from './components/apps/PhotosApp';
 import { MessagesApp } from './components/apps/MessagesApp';
@@ -72,6 +73,7 @@ export function App() {
   const [screenBrightness, setScreenBrightness] = useState(100);
   const [notifications, setNotifications] = useState<NotificationToast[]>([]);
   const [contextMenu, setContextMenu] = useState<{ x: number; y: number } | null>(null);
+  const [cookieSpawnCount, setCookieSpawnCount] = useState(0);
 
   useEffect(() => {
     const onFsChange = () => {
@@ -190,7 +192,11 @@ export function App() {
       case 'notes':
         return <NotesApp />;
       case 'browser':
-        return <BrowserApp />;
+        return (
+          <BrowserApp
+            onAcceptCookie={() => setCookieSpawnCount((c) => c + 1)}
+          />
+        );
       default:
         return null;
     }
@@ -435,6 +441,9 @@ export function App() {
         onOpenApp={(id) => openApp(id)}
         onClose={() => setStartOpen(false)}
       />
+
+      {/* Crow, Cookie & Angry-Birds Red Key Physics */}
+      <DesktopPhysicsItems cookieSpawnCount={cookieSpawnCount} />
 
       {/* Windows 11 Taskbar */}
       <Taskbar

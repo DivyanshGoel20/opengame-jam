@@ -42,7 +42,11 @@ const resolveTitle = (url: string) => {
   return found ? found.title : '404 Not Found';
 };
 
-export const BrowserApp: React.FC = () => {
+interface BrowserAppProps {
+  onAcceptCookie?: () => void;
+}
+
+export const BrowserApp: React.FC<BrowserAppProps> = ({ onAcceptCookie }) => {
   const [tabs, setTabs] = useState<TabItem[]>([
     { id: 'tab-1', url: HOME_URL, title: 'New Tab' },
   ]);
@@ -50,6 +54,8 @@ export const BrowserApp: React.FC = () => {
   const [urlInput, setUrlInput] = useState<string>('');
   const [mailFolder, setMailFolder] = useState<EmailMessage['folder']>('inbox');
   const [selectedEmailId, setSelectedEmailId] = useState<string | null>(null);
+  const [cookieDismissedTabs, setCookieDismissedTabs] = useState<Record<string, boolean>>({});
+  const [cookieAccepted, setCookieAccepted] = useState(false);
 
   const activeTab = tabs.find((t) => t.id === activeTabId) || tabs[0];
 
@@ -61,6 +67,20 @@ export const BrowserApp: React.FC = () => {
       prev.map((t) => (t.id === activeTab.id ? { ...t, url: normalized, title } : t))
     );
     setUrlInput(normalized === HOME_URL ? '' : normalized);
+    setCookieDismissedTabs((prev) => {
+      const next = { ...prev };
+      delete next[activeTab.id];
+      return next;
+    });
+  };
+
+  const handleRefresh = () => {
+    sound.playClick();
+    setCookieDismissedTabs((prev) => {
+      const next = { ...prev };
+      delete next[activeTab.id];
+      return next;
+    });
   };
 
   const handleNewTab = () => {
@@ -217,9 +237,12 @@ export const BrowserApp: React.FC = () => {
     );
   };
 
+  const showNewsCookieBanner =
+    matchedPage?.kind === 'news' && !cookieAccepted && !cookieDismissedTabs[activeTab.id];
+
   const renderNewsPage = () => (
-    <div className="p-8 overflow-y-auto h-full bg-[#121212]">
-      <div className="max-w-2xl mx-auto space-y-6">
+    <div className="relative p-8 overflow-y-auto h-full bg-[#121212]">
+      <div className="max-w-2xl mx-auto space-y-6 pb-24">
         <div className="border-b border-white/10 pb-4 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <Newspaper className="w-6 h-6 text-sky-400" />
@@ -243,6 +266,39 @@ export const BrowserApp: React.FC = () => {
           </p>
         </article>
       </div>
+
+      {showNewsCookieBanner && (
+        <div className="sticky bottom-0 left-0 right-0 mt-4 rounded-xl bg-[#1f1f1f]/95 backdrop-blur-xl border border-white/15 p-4 shadow-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 animate-window-open">
+          <div className="text-xs text-slate-200 leading-relaxed">
+            <span className="font-semibold text-white">This site uses cookies.</span> Accept
+            cookies to continue with personalized local news preferences.
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                sound.playClick();
+                setCookieDismissedTabs((prev) => ({ ...prev, [activeTab.id]: true }));
+              }}
+              className="px-3 py-1.5 rounded-md bg-white/10 hover:bg-white/15 text-xs text-slate-200 cursor-pointer"
+            >
+              Reject
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                sound.playUnlock();
+                setCookieAccepted(true);
+                setCookieDismissedTabs((prev) => ({ ...prev, [activeTab.id]: true }));
+                onAcceptCookie?.();
+              }}
+              className="px-3.5 py-1.5 rounded-md bg-amber-500 hover:bg-amber-400 text-xs font-semibold text-slate-950 cursor-pointer"
+            >
+              Accept Cookies
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 
@@ -367,7 +423,7 @@ export const BrowserApp: React.FC = () => {
         </button>
         <button
           type="button"
-          onClick={() => sound.playClick()}
+          onClick={handleRefresh}
           className="p-1.5 rounded-md hover:bg-white/10 text-slate-400 cursor-default"
           title="Refresh"
         >
