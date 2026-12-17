@@ -58,7 +58,7 @@ interface SavedSlotData {
   volume?: number;
   wifiConnected?: boolean;
   diaryUnlocked?: boolean;
-  iconPositions?: Record<string, { x: number; y: number }>;
+  iconCells?: Record<string, { col: number; row: number }>;
 }
 
 function readSlotData(slotId: number): SavedSlotData | null {
@@ -206,9 +206,26 @@ export function App() {
     () => initialSave?.diaryUnlocked ?? false
   );
   const [diaryShake, setDiaryShake] = useState(false);
-  const [iconPositions, setIconPositions] = useState<
-    Record<string, { x: number; y: number }>
-  >(() => initialSave?.iconPositions || {});
+  const [iconCells, setIconCells] = useState<
+    Record<string, { col: number; row: number }>
+  >(() => initialSave?.iconCells || {});
+  const [dragIcon, setDragIcon] = useState<{
+    id: string;
+    x: number;
+    y: number;
+    targetCol: number;
+    targetRow: number;
+  } | null>(null);
+  const [viewport, setViewport] = useState(() => ({
+    w: typeof window !== 'undefined' ? window.innerWidth : 1280,
+    h: typeof window !== 'undefined' ? window.innerHeight : 720,
+  }));
+
+  useEffect(() => {
+    const onResize = () => setViewport({ w: window.innerWidth, h: window.innerHeight });
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
   const [screenBrightness, setScreenBrightness] = useState(
     () => initialSave?.screenBrightness ?? 100
   );
@@ -242,7 +259,7 @@ export function App() {
         volume,
         wifiConnected,
         diaryUnlocked,
-        iconPositions,
+        iconCells,
       };
       localStorage.setItem(slotKey(activeSlotId), JSON.stringify(payload));
       localStorage.setItem(ACTIVE_SLOT_KEY, String(activeSlotId));
@@ -259,7 +276,7 @@ export function App() {
     volume,
     wifiConnected,
     diaryUnlocked,
-    iconPositions,
+    iconCells,
   ]);
 
   const handleSelectSlot = useCallback((slotId: number) => {
@@ -272,7 +289,7 @@ export function App() {
     setVolume(existing?.volume ?? 80);
     setWifiConnected(existing?.wifiConnected ?? true);
     setDiaryUnlocked(existing?.diaryUnlocked ?? false);
-    setIconPositions(existing?.iconPositions || {});
+    setIconCells(existing?.iconCells || {});
     setStartOpen(false);
     setSelectedIcon(null);
     setActiveSlotId(slotId);
@@ -518,7 +535,7 @@ export function App() {
         className="absolute inset-0 w-full h-full object-cover pointer-events-none select-none"
       />
 
-      {/* Draggable Desktop Icons (Column-First Default Layout) */}
+      {/* Draggable Grid-Snapped Desktop Icons (Responsive Column-First Layout) */}
       {(() => {
         const desktopItems = [
           {
@@ -580,17 +597,46 @@ export function App() {
           },
         ];
 
-        const cellW = 102;
-        const cellH = 92;
-        const rowsPerCol = Math.max(4, Math.floor((window.innerHeight - 68) / cellH));
+        const padX = 12;
+        const padY = 10;
+        const cellW = 98;
+        const cellH = 84;
+        const rowsPerCol = Math.max(3, Math.floor((viewport.h - 48 - padY * 2) / cellH));
+        const maxCols = Math.max(3, Math.floor((viewport.w - padX * 2) / cellW));
+
+        const getEffectiveCell = (id: string, idx: number) => {
+          const saved = iconCells[id];
+          if (saved) {
+            return {
+              col: Math.max(0, Math.min(maxCols - 1, saved.col)),
+              row: Math.max(0, Math.min(rowsPerCol - 1, saved.row)),
+            };
+          }
+          return {
+            col: Math.floor(idx / rowsPerCol),
+            row: idx % rowsPerCol,
+          };
+        };
 
         return (
           <div className="relative z-10 w-full h-full pointer-events-none">
+            {/* Snap Target Outline while dragging */}
+            {dragIcon && (
+              <div
+                style={{
+                  transform: `translate3d(${padX + dragIcon.targetCol * cellW}px, ${
+                    padY + dragIcon.targetRow * cellH
+                  }px, 0)`,
+                }}
+                className="absolute top-0 left-0 w-24 h-[80px] rounded-[6px] border border-sky-300/60 bg-sky-400/15 pointer-events-none"
+              />
+            )}
+
             {desktopItems.map((item, idx) => {
-              const col = Math.floor(idx / rowsPerCol);
-              const row = idx % rowsPerCol;
-              const defaultPos = { x: 14 + col * cellW, y: 12 + row * cellH };
-              const pos = iconPositions[item.id] || defaultPos;
+              const cell = getEffectiveCell(item.id, idx);
+              const isDraggingThis = dragIcon?.id === item.id;
+              const posX = isDraggingThis ? dragIcon.x : padX + cell.col * cellW;
+              const posY = isDraggingThis ? dragIcon.y : padY + cell.row * cellH;
               const isSelected = selectedIcon === item.id;
               const isLockedDiary = item.id === 'diary' && !diaryUnlocked;
 
@@ -603,26 +649,68 @@ export function App() {
 
                 const startX = e.clientX;
                 const startY = e.clientY;
-                const origX = pos.x;
-                const origY = pos.y;
+                const origX = padX + cell.col * cellW;
+                const origY = padY + cell.row * cellH;
                 let moved = false;
+                let finalCol = cell.col;
+                let finalRow = cell.row;
 
                 const onMove = (ev: PointerEvent) => {
                   const dx = ev.clientX - startX;
                   const dy = ev.clientY - startY;
-                  if (!moved && Math.hypot(dx, dy) < 5) return;
+                  if (!moved && Math.hypot(dx, dy) < 6) return;
                   moved = true;
-                  const nextX = Math.max(6, Math.min(window.innerWidth - 100, origX + dx));
-                  const nextY = Math.max(6, Math.min(window.innerHeight - 138, origY + dy));
-                  setIconPositions((prev) => ({
-                    ...prev,
-                    [item.id]: { x: nextX, y: nextY },
-                  }));
+                  const curX = Math.max(4, Math.min(viewport.w - 100, origX + dx));
+                  const curY = Math.max(4, Math.min(viewport.h - 132, origY + dy));
+                  finalCol = Math.max(
+                    0,
+                    Math.min(maxCols - 1, Math.round((curX - padX) / cellW))
+                  );
+                  finalRow = Math.max(
+                    0,
+                    Math.min(rowsPerCol - 1, Math.round((curY - padY) / cellH))
+                  );
+                  setDragIcon({
+                    id: item.id,
+                    x: curX,
+                    y: curY,
+                    targetCol: finalCol,
+                    targetRow: finalRow,
+                  });
                 };
 
                 const onUp = () => {
                   window.removeEventListener('pointermove', onMove);
                   window.removeEventListener('pointerup', onUp);
+                  if (!moved) return;
+
+                  setDragIcon(null);
+                  setIconCells((prev) => {
+                    // Build current full cell map so we can cleanly swap if target is occupied
+                    const nextMap: Record<string, { col: number; row: number }> = { ...prev };
+                    let occupantId: string | null = null;
+                    desktopItems.forEach((other, oIdx) => {
+                      if (other.id === item.id) return;
+                      const oCell = prev[other.id]
+                        ? {
+                            col: Math.max(0, Math.min(maxCols - 1, prev[other.id].col)),
+                            row: Math.max(0, Math.min(rowsPerCol - 1, prev[other.id].row)),
+                          }
+                        : {
+                            col: Math.floor(oIdx / rowsPerCol),
+                            row: oIdx % rowsPerCol,
+                          };
+                      if (oCell.col === finalCol && oCell.row === finalRow) {
+                        occupantId = other.id;
+                      }
+                    });
+
+                    nextMap[item.id] = { col: finalCol, row: finalRow };
+                    if (occupantId) {
+                      nextMap[occupantId] = { col: cell.col, row: cell.row };
+                    }
+                    return nextMap;
+                  });
                 };
 
                 window.addEventListener('pointermove', onMove);
@@ -640,9 +728,12 @@ export function App() {
                     item.onOpen();
                   }}
                   style={{
-                    transform: `translate3d(${pos.x}px, ${pos.y}px, 0)`,
+                    transform: `translate3d(${posX}px, ${posY}px, 0)`,
+                    zIndex: isDraggingThis ? 30 : 1,
                   }}
-                  className={`absolute top-0 left-0 w-24 py-2 px-1.5 rounded-[6px] flex flex-col items-center gap-1 transition-colors cursor-default pointer-events-auto border ${
+                  className={`absolute top-0 left-0 w-24 py-1.5 px-1 rounded-[6px] flex flex-col items-center gap-1 cursor-default pointer-events-auto border ${
+                    isDraggingThis ? 'opacity-90 scale-105' : 'transition-transform duration-150'
+                  } ${
                     isSelected
                       ? 'bg-white/20 border-white/30'
                       : 'hover:bg-white/10 border-transparent'
@@ -651,18 +742,21 @@ export function App() {
                   <div className="relative drop-shadow-[0_3px_8px_rgba(0,0,0,0.65)]">
                     {item.icon}
 
-                    {/* Realistic Diagonal Chains & Red Padlock on Personal Diary Icon */}
+                    {/* Interlocking Metallic Chains & Red Padlock on Personal Diary Icon */}
                     {isLockedDiary && (
                       <div
                         data-diary-lock="true"
                         className="absolute -inset-2 pointer-events-none flex items-center justify-center"
                       >
-                        <svg viewBox="0 0 64 64" className="w-full h-full drop-shadow-[0_2px_6px_rgba(0,0,0,0.85)]">
+                        <svg
+                          viewBox="0 0 64 64"
+                          className="w-full h-full drop-shadow-[0_3px_6px_rgba(0,0,0,0.9)]"
+                        >
                           <defs>
-                            <linearGradient id="iconChain" x1="0" y1="0" x2="1" y2="1">
-                              <stop offset="0%" stopColor="#e2e8f0" />
-                              <stop offset="50%" stopColor="#64748b" />
-                              <stop offset="100%" stopColor="#1e293b" />
+                            <linearGradient id="linkLight" x1="0" y1="0" x2="1" y2="1">
+                              <stop offset="0%" stopColor="#f8fafc" />
+                              <stop offset="50%" stopColor="#94a3b8" />
+                              <stop offset="100%" stopColor="#334155" />
                             </linearGradient>
                             <linearGradient id="iconRedLock" x1="0" y1="0" x2="1" y2="1">
                               <stop offset="0%" stopColor="#f87171" />
@@ -670,50 +764,59 @@ export function App() {
                               <stop offset="100%" stopColor="#7f1d1d" />
                             </linearGradient>
                           </defs>
-                          {/* Diagonal Chain 1 */}
-                          <line x1="6" y1="6" x2="58" y2="58" stroke="#0f172a" strokeWidth="7" strokeLinecap="round" />
-                          <line
-                            x1="6"
-                            y1="6"
-                            x2="58"
-                            y2="58"
-                            stroke="url(#iconChain)"
-                            strokeWidth="4.2"
-                            strokeDasharray="6 3"
-                            strokeLinecap="round"
-                          />
-                          {/* Diagonal Chain 2 */}
-                          <line x1="58" y1="6" x2="6" y2="58" stroke="#0f172a" strokeWidth="7" strokeLinecap="round" />
-                          <line
-                            x1="58"
-                            y1="6"
-                            x2="6"
-                            y2="58"
-                            stroke="url(#iconChain)"
-                            strokeWidth="4.2"
-                            strokeDasharray="6 3"
-                            strokeLinecap="round"
-                          />
+
+                          {/* Diagonal 1 interlocking links (top-left -> bottom-right) */}
+                          {[10, 19, 28, 37, 46, 54].map((p, i) => (
+                            <rect
+                              key={`c1-${i}`}
+                              x={p - 5}
+                              y={p - 2.6}
+                              width="10"
+                              height="5.2"
+                              rx="2.6"
+                              transform={`rotate(45 ${p} ${p})`}
+                              fill={i % 2 === 0 ? 'none' : '#0f172a'}
+                              stroke="url(#linkLight)"
+                              strokeWidth="2.2"
+                            />
+                          ))}
+
+                          {/* Diagonal 2 interlocking links (top-right -> bottom-left) */}
+                          {[10, 19, 28, 37, 46, 54].map((p, i) => (
+                            <rect
+                              key={`c2-${i}`}
+                              x={64 - p - 5}
+                              y={p - 2.6}
+                              width="10"
+                              height="5.2"
+                              rx="2.6"
+                              transform={`rotate(-45 ${64 - p} ${p})`}
+                              fill={i % 2 === 0 ? 'none' : '#0f172a'}
+                              stroke="url(#linkLight)"
+                              strokeWidth="2.2"
+                            />
+                          ))}
+
                           {/* Center Red Padlock */}
                           <path
-                            d="M25 27 V21 C25 16, 39 16, 39 21 V27"
+                            d="M25.5 27.5 V21.5 C25.5 16.5, 38.5 16.5, 38.5 21.5 V27.5"
                             fill="none"
                             stroke="#e2e8f0"
                             strokeWidth="3.2"
                             strokeLinecap="round"
                           />
                           <rect
-                            x="20"
-                            y="26"
-                            width="24"
-                            height="20"
+                            x="20.5"
+                            y="26.5"
+                            width="23"
+                            height="19.5"
                             rx="4"
                             fill="url(#iconRedLock)"
-                            stroke="#fca5a5"
+                            stroke="#fecaca"
                             strokeWidth="1.2"
                           />
-                          <circle cx="32" cy="34" r="2.3" fill="#1e0707" />
-                          <path d="M30.7 35.5 L33.3 35.5 L34 41 L30 41 Z" fill="#1e0707" />
+                          <circle cx="32" cy="34.5" r="2.2" fill="#1e0707" />
+                          <path d="M30.8 36 L33.2 36 L33.8 41.5 L30.2 41.5 Z" fill="#1e0707" />
                         </svg>
                       </div>
                     )}
