@@ -15,8 +15,8 @@ interface FruitItem extends Point {
 
 const GRID_W = 17;
 const GRID_H = 15;
-const CELL_SIZE = 28;
-const TICK_MS = 125;
+const CELL_SIZE = 30;
+const TICK_MS = 175;
 
 const SECRET_SEQUENCE: FruitType[] = [
   'apple',
@@ -28,19 +28,139 @@ const SECRET_SEQUENCE: FruitType[] = [
 ];
 
 const SECRET_PASSWORD = 'OAK-7391';
-
-const FRUIT_META: Record<
-  FruitType,
-  { label: string; emoji: string; color: string }
-> = {
-  apple: { label: 'Apple', emoji: '🍎', color: '#ef4444' },
-  banana: { label: 'Banana', emoji: '🍌', color: '#facc15' },
-  orange: { label: 'Orange', emoji: '🍊', color: '#f97316' },
-  grapes: { label: 'Grapes', emoji: '🍇', color: '#a855f7' },
-  cherry: { label: 'Cherry', emoji: '🍒', color: '#e11d48' },
-};
-
 const ALL_FRUITS: FruitType[] = ['apple', 'banana', 'orange', 'grapes', 'cherry'];
+
+function drawFruitVector(
+  ctx: CanvasRenderingContext2D,
+  type: FruitType,
+  cx: number,
+  cy: number
+) {
+  ctx.save();
+  // Ground shadow
+  ctx.fillStyle = 'rgba(0,0,0,0.18)';
+  ctx.beginPath();
+  ctx.ellipse(cx, cy + 10, 9, 3.5, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  switch (type) {
+    case 'apple': {
+      // Red glossy apple
+      ctx.fillStyle = '#e11d48';
+      ctx.beginPath();
+      ctx.arc(cx - 2, cy + 1, 7.5, 0, Math.PI * 2);
+      ctx.arc(cx + 2, cy + 1, 7.5, 0, Math.PI * 2);
+      ctx.fill();
+      // Highlight
+      ctx.fillStyle = 'rgba(255,255,255,0.35)';
+      ctx.beginPath();
+      ctx.ellipse(cx - 4, cy - 2, 2.2, 3.5, -0.4, 0, Math.PI * 2);
+      ctx.fill();
+      // Stem & leaf
+      ctx.strokeStyle = '#78350f';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - 6);
+      ctx.lineTo(cx + 1, cy - 11);
+      ctx.stroke();
+      ctx.fillStyle = '#22c55e';
+      ctx.beginPath();
+      ctx.ellipse(cx + 4, cy - 9, 4, 2, -0.5, 0, Math.PI * 2);
+      ctx.fill();
+      break;
+    }
+    case 'banana': {
+      // Curved yellow banana
+      ctx.strokeStyle = '#facc15';
+      ctx.lineWidth = 6;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.arc(cx - 2, cy - 2, 9, 0.25 * Math.PI, 0.85 * Math.PI);
+      ctx.stroke();
+      ctx.strokeStyle = '#fef08a';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(cx - 2, cy - 2, 8, 0.35 * Math.PI, 0.75 * Math.PI);
+      ctx.stroke();
+      // Tips
+      ctx.fillStyle = '#713f12';
+      ctx.beginPath();
+      ctx.arc(cx + 5, cy + 4, 1.5, 0, Math.PI * 2);
+      ctx.arc(cx - 10, cy + 2, 1.5, 0, Math.PI * 2);
+      ctx.fill();
+      break;
+    }
+    case 'orange': {
+      // Bright orange with dimple & leaf
+      ctx.fillStyle = '#f97316';
+      ctx.beginPath();
+      ctx.arc(cx, cy + 1, 9, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fdba74';
+      ctx.beginPath();
+      ctx.arc(cx - 3, cy - 2, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#16a34a';
+      ctx.beginPath();
+      ctx.ellipse(cx + 2, cy - 9, 4, 2, -0.3, 0, Math.PI * 2);
+      ctx.fill();
+      break;
+    }
+    case 'grapes': {
+      // Purple cluster
+      const pts = [
+        [cx - 4, cy - 3],
+        [cx + 4, cy - 3],
+        [cx, cy - 4],
+        [cx - 3, cy + 2],
+        [cx + 3, cy + 2],
+        [cx, cy + 6],
+      ];
+      for (const [gx, gy] of pts) {
+        ctx.fillStyle = '#9333ea';
+        ctx.beginPath();
+        ctx.arc(gx, gy, 3.6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.28)';
+        ctx.beginPath();
+        ctx.arc(gx - 1, gy - 1, 1, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.strokeStyle = '#65a30d';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - 7);
+      ctx.lineTo(cx, cy - 11);
+      ctx.stroke();
+      break;
+    }
+    case 'cherry': {
+      // Twin cherries with stems
+      ctx.strokeStyle = '#15803d';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(cx - 4, cy + 2);
+      ctx.quadraticCurveTo(cx - 2, cy - 7, cx + 1, cy - 10);
+      ctx.moveTo(cx + 5, cy + 3);
+      ctx.quadraticCurveTo(cx + 3, cy - 6, cx + 1, cy - 10);
+      ctx.stroke();
+
+      ctx.fillStyle = '#be123c';
+      ctx.beginPath();
+      ctx.arc(cx - 4, cy + 4, 4.5, 0, Math.PI * 2);
+      ctx.arc(cx + 5, cy + 5, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = 'rgba(255,255,255,0.4)';
+      ctx.beginPath();
+      ctx.arc(cx - 5.5, cy + 2.5, 1.3, 0, Math.PI * 2);
+      ctx.arc(cx + 3.5, cy + 3.5, 1.3, 0, Math.PI * 2);
+      ctx.fill();
+      break;
+    }
+  }
+  ctx.restore();
+}
 
 function randomFreeCell(occupied: Point[]): Point {
   const free: Point[] = [];
@@ -86,7 +206,6 @@ export const SnakeApp: React.FC = () => {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    // Google Snake checkerboard grass
     for (let y = 0; y < GRID_H; y++) {
       for (let x = 0; x < GRID_W; x++) {
         ctx.fillStyle = (x + y) % 2 === 0 ? '#aad751' : '#a2d149';
@@ -94,21 +213,12 @@ export const SnakeApp: React.FC = () => {
       }
     }
 
-    // Draw all 5 fruits
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.font = '20px sans-serif';
     for (const f of fruitsRef.current) {
       const cx = f.x * CELL_SIZE + CELL_SIZE / 2;
-      const cy = f.y * CELL_SIZE + CELL_SIZE / 2 + 1;
-      ctx.fillStyle = 'rgba(0,0,0,0.14)';
-      ctx.beginPath();
-      ctx.ellipse(cx, cy + 9, 8, 3.5, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillText(FRUIT_META[f.type].emoji, cx, cy);
+      const cy = f.y * CELL_SIZE + CELL_SIZE / 2;
+      drawFruitVector(ctx, f.type, cx, cy);
     }
 
-    // Draw snake segments (smooth Google-blue snake)
     const snake = snakeRef.current;
     for (let i = snake.length - 1; i >= 0; i--) {
       const seg = snake[i];
@@ -116,33 +226,32 @@ export const SnakeApp: React.FC = () => {
       const py = seg.y * CELL_SIZE;
       const isHead = i === 0;
 
-      ctx.fillStyle = isHead ? '#3b73e8' : i % 2 === 0 ? '#4674e9' : '#4e7ef0';
+      ctx.fillStyle = isHead ? '#2563eb' : i % 2 === 0 ? '#3b82f6' : '#4f8df7';
       const pad = isHead ? 1.5 : 2.5;
       const size = CELL_SIZE - pad * 2;
-      const radius = isHead ? 8 : 6;
+      const radius = isHead ? 9 : 7;
 
       ctx.beginPath();
       ctx.roundRect(px + pad, py + pad, size, size, radius);
       ctx.fill();
 
-      // Eyes on head
       if (isHead) {
         const d = dirRef.current;
-        const ex1 = px + CELL_SIZE / 2 + d.x * 5 - d.y * 5;
-        const ey1 = py + CELL_SIZE / 2 + d.y * 5 + d.x * 5;
-        const ex2 = px + CELL_SIZE / 2 + d.x * 5 + d.y * 5;
-        const ey2 = py + CELL_SIZE / 2 + d.y * 5 - d.x * 5;
+        const ex1 = px + CELL_SIZE / 2 + d.x * 5 - d.y * 5.5;
+        const ey1 = py + CELL_SIZE / 2 + d.y * 5 + d.x * 5.5;
+        const ex2 = px + CELL_SIZE / 2 + d.x * 5 + d.y * 5.5;
+        const ey2 = py + CELL_SIZE / 2 + d.y * 5 - d.x * 5.5;
 
         ctx.fillStyle = '#ffffff';
         ctx.beginPath();
-        ctx.arc(ex1, ey1, 3.5, 0, Math.PI * 2);
-        ctx.arc(ex2, ey2, 3.5, 0, Math.PI * 2);
+        ctx.arc(ex1, ey1, 3.8, 0, Math.PI * 2);
+        ctx.arc(ex2, ey2, 3.8, 0, Math.PI * 2);
         ctx.fill();
 
         ctx.fillStyle = '#0f172a';
         ctx.beginPath();
-        ctx.arc(ex1 + d.x * 1.2, ey1 + d.y * 1.2, 1.8, 0, Math.PI * 2);
-        ctx.arc(ex2 + d.x * 1.2, ey2 + d.y * 1.2, 1.8, 0, Math.PI * 2);
+        ctx.arc(ex1 + d.x * 1.3, ey1 + d.y * 1.3, 1.9, 0, Math.PI * 2);
+        ctx.arc(ex2 + d.x * 1.3, ey2 + d.y * 1.3, 1.9, 0, Math.PI * 2);
         ctx.fill();
       }
     }
@@ -165,12 +274,10 @@ export const SnakeApp: React.FC = () => {
     drawBoard();
   }, [drawBoard]);
 
-  // Initial draw
   useEffect(() => {
     drawBoard();
   }, [drawBoard]);
 
-  // Keyboard controls (WASD + Arrows)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (status !== 'playing') return;
@@ -208,7 +315,6 @@ export const SnakeApp: React.FC = () => {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [status]);
 
-  // Game tick loop
   useEffect(() => {
     if (status !== 'playing') return;
 
@@ -224,7 +330,6 @@ export const SnakeApp: React.FC = () => {
         y: head.y + dirRef.current.y,
       };
 
-      // Wall collision
       if (
         nextHead.x < 0 ||
         nextHead.x >= GRID_W ||
@@ -241,7 +346,6 @@ export const SnakeApp: React.FC = () => {
       );
       const bodyToCheck = eatenIndex >= 0 ? snake : snake.slice(0, -1);
 
-      // Self collision
       if (bodyToCheck.some((s) => s.x === nextHead.x && s.y === nextHead.y)) {
         sound.playError();
         setStatus('gameover');
@@ -259,14 +363,12 @@ export const SnakeApp: React.FC = () => {
           return next;
         });
 
-        // Respawn eaten fruit type on a free cell so all 5 remain on board
         const occupied = [...nextSnake, ...fruitsRef.current.filter((_, i) => i !== eatenIndex)];
         const newPos = randomFreeCell(occupied);
         fruitsRef.current = fruitsRef.current.map((f, i) =>
           i === eatenIndex ? { ...newPos, type: eatenFruit.type } : f
         );
 
-        // Check secret sequence
         const hist = [...eatenHistoryRef.current, eatenFruit.type].slice(-SECRET_SEQUENCE.length);
         eatenHistoryRef.current = hist;
 
@@ -291,7 +393,6 @@ export const SnakeApp: React.FC = () => {
     return () => window.clearInterval(timer);
   }, [status, drawBoard]);
 
-  // Scramble-decode reveal animation when secret order is completed
   useEffect(() => {
     if (status !== 'secret') return;
     const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-#';
@@ -319,13 +420,12 @@ export const SnakeApp: React.FC = () => {
   }, [status]);
 
   return (
-    <div className="flex flex-col items-center justify-center h-full bg-[#4a752c] select-none overflow-hidden p-3">
+    <div className="flex flex-col items-center justify-center h-full bg-[#4a752c] select-none overflow-hidden p-4">
       <div className="flex flex-col rounded-lg overflow-hidden shadow-2xl border-4 border-[#578a34]">
-        {/* Google Snake Top Bar */}
         <div className="h-12 px-4 bg-[#4a752c] flex items-center justify-between text-white">
           <div className="flex items-center gap-5">
-            <div className="flex items-center gap-1.5 font-semibold text-base">
-              <span>🍎</span>
+            <div className="flex items-center gap-2 font-semibold text-base">
+              <span className="inline-block w-3.5 h-3.5 rounded-full bg-rose-500 border border-rose-300" />
               <span>{score}</span>
             </div>
             <div className="flex items-center gap-1.5 text-sm text-white/85">
@@ -347,7 +447,6 @@ export const SnakeApp: React.FC = () => {
           </button>
         </div>
 
-        {/* Board Container */}
         <div className="relative">
           <canvas
             ref={canvasRef}
@@ -356,7 +455,6 @@ export const SnakeApp: React.FC = () => {
             className="block"
           />
 
-          {/* Idle / Game Over Overlay */}
           {(status === 'idle' || status === 'gameover') && (
             <div className="absolute inset-0 bg-black/55 backdrop-blur-[2px] flex flex-col items-center justify-center gap-4 text-white">
               <div className="text-center">
@@ -382,7 +480,6 @@ export const SnakeApp: React.FC = () => {
             </div>
           )}
 
-          {/* Secret Password Reveal Overlay (Pauses Game!) */}
           {status === 'secret' && (
             <div className="absolute inset-0 bg-slate-950/85 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center animate-window-open">
               <div className="w-full max-w-xs rounded-xl bg-slate-900/95 border border-emerald-400/50 p-6 shadow-[0_0_40px_rgba(16,185,129,0.28)] space-y-4">

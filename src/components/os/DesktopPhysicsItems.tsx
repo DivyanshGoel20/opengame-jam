@@ -379,7 +379,67 @@ export const DesktopPhysicsItems: React.FC<DesktopPhysicsItemsProps> = ({
   }
 
   return (
-    <div className="fixed inset-0 pointer-events-none z-[9996] overflow-hidden">
+    <>
+      {/* Crow perched on Desktop ONLY (sits behind open app windows) */}
+      <div className="fixed inset-0 pointer-events-none z-[5] overflow-hidden">
+        <div
+          className={`absolute top-3 right-5 pointer-events-auto transition-transform duration-200 ${
+            eatingStage % 2 === 1 ? 'rotate-[-4deg] translate-y-0.5' : ''
+          }`}
+        >
+          <svg viewBox="0 0 130 110" className="w-28 h-24 drop-shadow-[0_8px_14px_rgba(0,0,0,0.75)]">
+            <defs>
+              <linearGradient id="crowBody" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stopColor="#334155" />
+                <stop offset="45%" stopColor="#111827" />
+                <stop offset="100%" stopColor="#030712" />
+              </linearGradient>
+              <linearGradient id="crowWing" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stopColor="#1e293b" />
+                <stop offset="100%" stopColor="#020617" />
+              </linearGradient>
+            </defs>
+
+            <path d="M22 92 Q72 86 126 95" stroke="#3f2e21" strokeWidth="6" strokeLinecap="round" fill="none" />
+            <path d="M22 90 Q72 84 126 93" stroke="#5c4433" strokeWidth="2" strokeLinecap="round" fill="none" />
+            <path d="M62 81 L59 90 M66 81 L64 90 M74 80 L73 90 M78 80 L78 90" stroke="#475569" strokeWidth="2.4" strokeLinecap="round" />
+            <path d="M78 62 L116 78 L112 83 L74 68 Z" fill="#090d16" />
+            <path d="M76 66 L111 85 L105 88 L72 70 Z" fill="#030712" />
+            <path d="M40 44 C42 28, 72 32, 86 58 C90 68, 78 82, 60 81 C44 80, 38 62, 40 44 Z" fill="url(#crowBody)" />
+            <path d="M52 44 C70 40, 88 52, 92 72 C74 75, 56 68, 50 56 Z" fill="url(#crowWing)" stroke="#1e293b" strokeWidth="0.8" />
+            <path d="M58 52 L84 64 M56 58 L80 69" stroke="#334155" strokeWidth="1" opacity="0.55" />
+            <circle cx="44" cy="32" r="14" fill="url(#crowBody)" />
+            <circle cx="39" cy="29.5" r="3" fill="#020617" />
+            <circle cx="38" cy="28.5" r="1.1" fill="#ffffff" />
+            <path
+              d={eatingStage % 2 === 1 ? 'M31 28 L12 32 L31 34 Z' : 'M31 29 L12 34 L31 36 Z'}
+              fill="#334155"
+            />
+            <path
+              d={eatingStage % 2 === 1 ? 'M31 36 L15 39 L31 40 Z' : 'M31 35 L15 36 L31 39 Z'}
+              fill="#1e293b"
+            />
+
+            {crowHasKey && (
+              <g transform="translate(0, 34) rotate(-14)">
+                <circle cx="9" cy="8" r="5.5" fill="#7f1d1d" stroke="#ef4444" strokeWidth="2.5" />
+                <path d="M14.5 8 L28 8 M22 8 L22 13 M26 8 L26 12" stroke="#ef4444" strokeWidth="2.6" strokeLinecap="round" />
+              </g>
+            )}
+
+            {eatingStage > 0 && (
+              <g transform={`translate(4, 24) scale(${1 - (eatingStage - 1) * 0.22})`}>
+                <circle cx="12" cy="12" r="10" fill="#b45309" stroke="#78350f" strokeWidth="1.5" />
+                <circle cx="9" cy="9" r="1.8" fill="#451a03" />
+                <circle cx="15" cy="13" r="1.6" fill="#451a03" />
+              </g>
+            )}
+          </svg>
+        </div>
+      </div>
+
+      {/* Interactive Cookie, Crumbs & Red Key layer */}
+      <div className="fixed inset-0 pointer-events-none z-[9996] overflow-hidden">
       {/* Slingshot Line & Arc */}
       {aimState.active && (
         <svg className="absolute inset-0 w-full h-full pointer-events-none">
@@ -417,78 +477,6 @@ export const DesktopPhysicsItems: React.FC<DesktopPhysicsItemsProps> = ({
         />
       ))}
 
-      {/* Realistic Detailed Crow in Top-Right Corner */}
-      <div
-        className={`absolute top-3 right-5 pointer-events-auto transition-transform duration-200 ${
-          eatingStage % 2 === 1 ? 'rotate-[-4deg] translate-y-0.5' : ''
-        }`}
-      >
-        <svg viewBox="0 0 130 110" className="w-28 h-24 drop-shadow-[0_8px_14px_rgba(0,0,0,0.75)]">
-          <defs>
-            <linearGradient id="crowBody" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#334155" />
-              <stop offset="45%" stopColor="#111827" />
-              <stop offset="100%" stopColor="#030712" />
-            </linearGradient>
-            <linearGradient id="crowWing" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stopColor="#1e293b" />
-              <stop offset="100%" stopColor="#020617" />
-            </linearGradient>
-          </defs>
-
-          {/* Branch */}
-          <path d="M22 92 Q72 86 126 95" stroke="#3f2e21" strokeWidth="6" strokeLinecap="round" fill="none" />
-          <path d="M22 90 Q72 84 126 93" stroke="#5c4433" strokeWidth="2" strokeLinecap="round" fill="none" />
-
-          {/* Talons */}
-          <path d="M62 81 L59 90 M66 81 L64 90 M74 80 L73 90 M78 80 L78 90" stroke="#475569" strokeWidth="2.4" strokeLinecap="round" />
-
-          {/* Tail feathers */}
-          <path d="M78 62 L116 78 L112 83 L74 68 Z" fill="#090d16" />
-          <path d="M76 66 L111 85 L105 88 L72 70 Z" fill="#030712" />
-
-          {/* Body & Breast */}
-          <path d="M40 44 C42 28, 72 32, 86 58 C90 68, 78 82, 60 81 C44 80, 38 62, 40 44 Z" fill="url(#crowBody)" />
-
-          {/* Layered Wing */}
-          <path d="M52 44 C70 40, 88 52, 92 72 C74 75, 56 68, 50 56 Z" fill="url(#crowWing)" stroke="#1e293b" strokeWidth="0.8" />
-          <path d="M58 52 L84 64 M56 58 L80 69" stroke="#334155" strokeWidth="1" opacity="0.55" />
-
-          {/* Head & Neck */}
-          <circle cx="44" cy="32" r="14" fill="url(#crowBody)" />
-          {/* Glossy Eye */}
-          <circle cx="39" cy="29.5" r="3" fill="#020617" />
-          <circle cx="38" cy="28.5" r="1.1" fill="#ffffff" />
-
-          {/* Beak (slightly open when eating) */}
-          <path
-            d={eatingStage % 2 === 1 ? 'M31 28 L12 32 L31 34 Z' : 'M31 29 L12 34 L31 36 Z'}
-            fill="#334155"
-          />
-          <path
-            d={eatingStage % 2 === 1 ? 'M31 36 L15 39 L31 40 Z' : 'M31 35 L15 36 L31 39 Z'}
-            fill="#1e293b"
-          />
-
-          {/* Red Key in beak */}
-          {crowHasKey && (
-            <g transform="translate(0, 34) rotate(-14)">
-              <circle cx="9" cy="8" r="5.5" fill="#7f1d1d" stroke="#ef4444" strokeWidth="2.5" />
-              <path d="M14.5 8 L28 8 M22 8 L22 13 M26 8 L26 12" stroke="#ef4444" strokeWidth="2.6" strokeLinecap="round" />
-            </g>
-          )}
-
-          {/* Cookie being eaten slowly in beak */}
-          {eatingStage > 0 && (
-            <g transform={`translate(4, 24) scale(${1 - (eatingStage - 1) * 0.22})`}>
-              <circle cx="12" cy="12" r="10" fill="#b45309" stroke="#78350f" strokeWidth="1.5" />
-              <circle cx="9" cy="9" r="1.8" fill="#451a03" />
-              <circle cx="15" cy="13" r="1.6" fill="#451a03" />
-            </g>
-          )}
-        </svg>
-      </div>
-
       {/* Realistic Chocolate-Chip Cookie */}
       {cookieVisible && (
         <div
@@ -514,7 +502,6 @@ export const DesktopPhysicsItems: React.FC<DesktopPhysicsItemsProps> = ({
               stroke="#713f12"
               strokeWidth="1.5"
             />
-            {/* Chips & texture */}
             <circle cx="16" cy="16" r="3" fill="#3b1806" />
             <circle cx="30" cy="14" r="2.6" fill="#3b1806" />
             <circle cx="24" cy="25" r="3.2" fill="#3b1806" />
@@ -556,6 +543,7 @@ export const DesktopPhysicsItems: React.FC<DesktopPhysicsItemsProps> = ({
           </svg>
         </div>
       )}
-    </div>
+      </div>
+    </>
   );
 };

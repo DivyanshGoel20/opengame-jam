@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
   FolderOpen,
-  Gamepad2,
   Globe,
   Image as ImageIcon,
   MessageSquare,
@@ -57,18 +56,32 @@ const APP_CATALOG: AppCatalogItem[] = [
   {
     id: 'snake',
     name: 'Snake',
-    subtitle: 'Arcade game',
-    icon: <Gamepad2 className="w-6 h-6 text-emerald-400" />,
+    subtitle: 'Classic Snake game',
+    icon: (
+      <svg viewBox="0 0 32 32" className="w-6 h-6">
+        <rect x="2" y="2" width="28" height="28" rx="7" fill="#166534" />
+        <path
+          d="M8 22 C8 16, 16 16, 16 11 C16 7, 22 7, 23 11"
+          fill="none"
+          stroke="#4ade80"
+          strokeWidth="4.5"
+          strokeLinecap="round"
+        />
+        <circle cx="23.5" cy="11.5" r="3.2" fill="#22c55e" />
+        <circle cx="24.5" cy="10.5" r="0.9" fill="#052e16" />
+        <circle cx="9" cy="10" r="2.6" fill="#ef4444" />
+      </svg>
+    ),
   },
 ];
 
 const DEFAULT_SIZE: Record<string, { w: number; h: number }> = {
   explorer: { w: 780, h: 500 },
   photos: { w: 820, h: 520 },
-  messages: { w: 740, h: 500 },
+  messages: { w: 760, h: 520 },
   notes: { w: 700, h: 460 },
   browser: { w: 860, h: 550 },
-  snake: { w: 540, h: 540 },
+  snake: { w: 580, h: 560 },
 };
 
 export function App() {
