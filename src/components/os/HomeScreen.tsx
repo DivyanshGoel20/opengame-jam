@@ -30,12 +30,24 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   onDeleteSlot,
 }) => {
   const [view, setView] = useState<'main' | 'slots'>('main');
+  const [fullPrompt, setFullPrompt] = useState(false);
 
   const latestOccupied = [...slots]
     .filter((s) => s.occupied)
     .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0];
 
   const firstEmpty = slots.find((s) => !s.occupied);
+
+  const handleNewGame = () => {
+    if (firstEmpty) {
+      sound.playUnlock();
+      onSelectSlot(firstEmpty.slotId);
+    } else {
+      sound.playError();
+      setFullPrompt(true);
+      setView('slots');
+    }
+  };
 
   return (
     <div className="relative w-full h-full bg-[#05070c] text-white overflow-hidden select-none">
@@ -93,10 +105,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
               <button
                 type="button"
-                onClick={() => {
-                  sound.playUnlock();
-                  onSelectSlot(firstEmpty ? firstEmpty.slotId : 1);
-                }}
+                onClick={handleNewGame}
                 className="group flex items-center gap-4 py-2 text-left cursor-pointer"
               >
                 <span className="w-0 group-hover:w-6 h-[2px] bg-sky-400 transition-all duration-200" />
@@ -109,6 +118,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 type="button"
                 onClick={() => {
                   sound.playClick();
+                  setFullPrompt(false);
                   setView('slots');
                 }}
                 className="group flex items-center gap-4 py-2 text-left cursor-pointer"
@@ -124,6 +134,12 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
               <div className="text-xs tracking-[0.2em] uppercase text-slate-400 mb-2">
                 Select Save Slot
               </div>
+
+              {fullPrompt && !firstEmpty && (
+                <div className="px-4 py-2.5 rounded-sm bg-rose-500/15 border-l-2 border-rose-400 text-xs text-rose-200">
+                  All 3 save slots are full. Delete an old save first to start a new game.
+                </div>
+              )}
 
               <div className="space-y-2.5">
                 {slots.map((slot) => (
@@ -175,6 +191,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 type="button"
                 onClick={() => {
                   sound.playClick();
+                  setFullPrompt(false);
                   setView('main');
                 }}
                 className="text-xs tracking-[0.18em] uppercase text-slate-400 hover:text-white pt-2 cursor-pointer"

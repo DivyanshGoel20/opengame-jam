@@ -1,31 +1,38 @@
 import React, { useEffect, useState } from 'react';
-import { ChevronRight } from 'lucide-react';
 import { sound } from '../../utils/sound';
 
 interface IntroCutsceneProps {
   onComplete: () => void;
 }
 
-const PANELS = [
+/**
+ * True slanted/diagonal manga comic panels in a 1000x680 coordinate space.
+ * Each panel has an asymmetric polygon cut with clean white manga gutters & bold black ink borders.
+ */
+const MANGA_PANELS = [
   {
+    id: 'p1',
     src: './intro/panel_1.jpg',
-    caption: '10:48 PM — Walking home alone.',
-    gridClass: 'col-span-12 sm:col-span-7 h-44 sm:h-[46%]',
+    points: '18,18 575,18 535,325 18,350',
+    imgBox: { x: 18, y: 18, w: 560, h: 335 },
   },
   {
+    id: 'p2',
     src: './intro/panel_2.jpg',
-    caption: 'Headlights approach from behind.',
-    gridClass: 'col-span-12 sm:col-span-5 h-44 sm:h-[46%]',
+    points: '592,18 982,18 982,295 552,322',
+    imgBox: { x: 550, y: 18, w: 435, h: 308 },
   },
   {
+    id: 'p3',
     src: './intro/panel_3.jpg',
-    caption: 'Grabbed at the curb. The laptop slips.',
-    gridClass: 'col-span-12 sm:col-span-5 h-44 sm:h-[52%]',
+    points: '18,368 485,342 440,662 18,662',
+    imgBox: { x: 18, y: 340, w: 470, h: 325 },
   },
   {
+    id: 'p4',
     src: './intro/panel_4.jpg',
-    caption: 'You pick up what was left behind.',
-    gridClass: 'col-span-12 sm:col-span-7 h-44 sm:h-[52%]',
+    points: '502,340 982,312 982,662 458,662',
+    imgBox: { x: 455, y: 310, w: 530, h: 355 },
   },
 ];
 
@@ -34,19 +41,14 @@ export const IntroCutscene: React.FC<IntroCutsceneProps> = ({ onComplete }) => {
   const [booting, setBooting] = useState(false);
   const [bootProgress, setBootProgress] = useState(0);
 
-  const startBoot = () => {
-    if (booting) return;
-    sound.playUnlock();
-    setBooting(true);
-  };
-
   const advance = () => {
     if (booting) return;
-    sound.playClick();
-    if (visibleCount < PANELS.length) {
+    if (visibleCount < MANGA_PANELS.length) {
+      sound.playClick();
       setVisibleCount((c) => c + 1);
     } else {
-      startBoot();
+      sound.playUnlock();
+      setBooting(true);
     }
   };
 
@@ -80,7 +82,6 @@ export const IntroCutscene: React.FC<IntroCutsceneProps> = ({ onComplete }) => {
   if (booting) {
     return (
       <div className="w-full h-full bg-black flex flex-col items-center justify-center gap-10 select-none animate-window-open">
-        {/* Windows 11 Boot Logo */}
         <svg viewBox="0 0 24 24" className="w-20 h-20">
           <rect x="2" y="2" width="9" height="9" rx="1" fill="#60cdff" />
           <rect x="13" y="2" width="9" height="9" rx="1" fill="#4cc2ff" />
@@ -88,7 +89,6 @@ export const IntroCutscene: React.FC<IntroCutsceneProps> = ({ onComplete }) => {
           <rect x="13" y="13" width="9" height="9" rx="1" fill="#2899f5" />
         </svg>
 
-        {/* Loading Bar */}
         <div className="w-56 space-y-2.5 text-center">
           <div className="h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
             <div
@@ -107,59 +107,53 @@ export const IntroCutscene: React.FC<IntroCutsceneProps> = ({ onComplete }) => {
   return (
     <div
       onClick={advance}
-      className="relative w-full h-full bg-[#09090b] flex flex-col items-center justify-center p-3 sm:p-6 select-none cursor-pointer overflow-hidden"
+      className="relative w-full h-full bg-[#09090b] flex items-center justify-center p-3 sm:p-6 select-none cursor-pointer overflow-hidden"
     >
-      {/* Asymmetric 4-Panel Manga Page */}
-      <div className="w-full max-w-5xl h-[86vh] max-h-[720px] bg-[#f3efe6] p-2.5 sm:p-3.5 rounded-sm shadow-[0_24px_80px_rgba(0,0,0,0.9)] border border-black/40 flex flex-col">
-        <div className="flex-1 grid grid-cols-12 gap-2.5 sm:gap-3 content-stretch overflow-hidden">
-          {PANELS.map((panel, idx) => {
+      {/* Crisp Manga Comic Sheet */}
+      <div className="w-full max-w-5xl aspect-[1000/680] max-h-[90vh] bg-[#f4f1ea] shadow-[0_24px_80px_rgba(0,0,0,0.9)] rounded-sm overflow-hidden">
+        <svg viewBox="0 0 1000 680" className="w-full h-full block">
+          <defs>
+            {MANGA_PANELS.map((p) => (
+              <clipPath key={`clip-${p.id}`} id={`clip-${p.id}`}>
+                <polygon points={p.points} />
+              </clipPath>
+            ))}
+          </defs>
+
+          {MANGA_PANELS.map((p, idx) => {
             const shown = idx < visibleCount;
+            // Zoom slightly (1.18x) to crop out any white margin baked into source images
+            const padX = p.imgBox.w * 0.09;
+            const padY = p.imgBox.h * 0.09;
             return (
-              <div
-                key={panel.src}
-                className={`${panel.gridClass} relative overflow-hidden border-[3px] border-black bg-neutral-900 transition-all duration-500 ${
-                  shown ? 'opacity-100 scale-100' : 'opacity-0 scale-95 pointer-events-none'
-                }`}
+              <g
+                key={p.id}
+                style={{
+                  opacity: shown ? 1 : 0,
+                  transition: 'opacity 380ms ease-out',
+                }}
               >
-                <img
-                  src={panel.src}
-                  alt={panel.caption}
-                  className="w-full h-full object-cover"
+                <g clipPath={`url(#clip-${p.id})`}>
+                  <image
+                    href={p.src}
+                    x={p.imgBox.x - padX}
+                    y={p.imgBox.y - padY}
+                    width={p.imgBox.w + padX * 2}
+                    height={p.imgBox.h + padY * 2}
+                    preserveAspectRatio="xMidYMid slice"
+                  />
+                </g>
+                <polygon
+                  points={p.points}
+                  fill="none"
+                  stroke="#09090b"
+                  strokeWidth="5"
+                  strokeLinejoin="miter"
                 />
-                <div className="absolute bottom-2 left-2 px-2.5 py-1 bg-white/95 border-2 border-black text-[11px] font-bold text-black shadow-md">
-                  {panel.caption}
-                </div>
-              </div>
+              </g>
             );
           })}
-        </div>
-      </div>
-
-      {/* Bottom Controls */}
-      <div className="mt-3 w-full max-w-5xl flex items-center justify-between px-1">
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            sound.playClick();
-            startBoot();
-          }}
-          className="text-[11px] uppercase tracking-[0.2em] text-slate-400 hover:text-white px-3 py-1.5 border border-white/15 rounded-sm bg-white/5 cursor-pointer"
-        >
-          Skip
-        </button>
-
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            advance();
-          }}
-          className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-white bg-[#0078d4] hover:bg-[#1084e0] px-4 py-2 rounded-sm shadow-lg cursor-pointer"
-        >
-          <span>{visibleCount < PANELS.length ? 'Next Panel' : 'Open Laptop'}</span>
-          <ChevronRight className="w-4 h-4" />
-        </button>
+        </svg>
       </div>
     </div>
   );
