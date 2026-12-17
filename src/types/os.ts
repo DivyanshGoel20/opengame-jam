@@ -7,6 +7,9 @@ export type AppId =
   | 'browser'
   | 'snake'
   | 'pdf'
+  | 'calculator'
+  | 'paint'
+  | 'diary'
   | 'terminal'
   | 'dispatch';
 

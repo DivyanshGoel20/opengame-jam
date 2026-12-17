@@ -60,6 +60,7 @@ export const Taskbar: React.FC<TaskbarProps> = ({
   const [quickOpen, setQuickOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [trayOpen, setTrayOpen] = useState(false);
+  const [trayStatus, setTrayStatus] = useState<string | null>(null);
   const quickRef = useRef<HTMLDivElement | null>(null);
   const notifRef = useRef<HTMLDivElement | null>(null);
   const trayRef = useRef<HTMLDivElement | null>(null);
@@ -213,35 +214,49 @@ export const Taskbar: React.FC<TaskbarProps> = ({
           </button>
 
           {trayOpen && (
-            <div className="absolute bottom-12 right-0 w-36 rounded-lg bg-[#242424]/95 backdrop-blur-2xl border border-white/15 shadow-2xl p-2 grid grid-cols-2 gap-1.5 animate-window-open">
-              <div
-                className="p-2.5 rounded-md hover:bg-white/10 flex flex-col items-center gap-1 cursor-default"
-                title="Windows Security — No actions needed"
-              >
-                <ShieldCheck className="w-4 h-4 text-emerald-400" />
-                <span className="text-[10px] text-slate-300">Security</span>
+            <div className="absolute bottom-12 right-0 w-44 rounded-lg bg-[#242424]/95 backdrop-blur-2xl border border-white/15 shadow-2xl p-2 animate-window-open space-y-2">
+              <div className="grid grid-cols-2 gap-1.5">
+                {[
+                  {
+                    label: 'Security',
+                    msg: 'Windows Security: No threats found.',
+                    icon: <ShieldCheck className="w-4 h-4 text-emerald-400" />,
+                  },
+                  {
+                    label: 'OneDrive',
+                    msg: 'OneDrive: Files up to date.',
+                    icon: <Cloud className="w-4 h-4 text-sky-400" />,
+                  },
+                  {
+                    label: 'Bluetooth',
+                    msg: 'Bluetooth: On (No devices paired)',
+                    icon: <Bluetooth className="w-4 h-4 text-blue-400" />,
+                  },
+                  {
+                    label: 'Devices',
+                    msg: 'No removable drives connected.',
+                    icon: <HardDrive className="w-4 h-4 text-slate-300" />,
+                  },
+                ].map((item) => (
+                  <button
+                    key={item.label}
+                    type="button"
+                    onClick={() => {
+                      sound.playClick();
+                      setTrayStatus(item.msg);
+                    }}
+                    className="p-2 rounded-md hover:bg-white/10 flex flex-col items-center gap-1 cursor-default"
+                  >
+                    {item.icon}
+                    <span className="text-[10px] text-slate-300">{item.label}</span>
+                  </button>
+                ))}
               </div>
-              <div
-                className="p-2.5 rounded-md hover:bg-white/10 flex flex-col items-center gap-1 cursor-default"
-                title="OneDrive — Up to date"
-              >
-                <Cloud className="w-4 h-4 text-sky-400" />
-                <span className="text-[10px] text-slate-300">OneDrive</span>
-              </div>
-              <div
-                className="p-2.5 rounded-md hover:bg-white/10 flex flex-col items-center gap-1 cursor-default"
-                title="Bluetooth — On"
-              >
-                <Bluetooth className="w-4 h-4 text-blue-400" />
-                <span className="text-[10px] text-slate-300">Bluetooth</span>
-              </div>
-              <div
-                className="p-2.5 rounded-md hover:bg-white/10 flex flex-col items-center gap-1 cursor-default"
-                title="Safely Remove Hardware"
-              >
-                <HardDrive className="w-4 h-4 text-slate-300" />
-                <span className="text-[10px] text-slate-300">Devices</span>
-              </div>
+              {trayStatus && (
+                <div className="px-2 py-1.5 rounded bg-white/5 text-[10px] text-slate-300 leading-snug border border-white/10">
+                  {trayStatus}
+                </div>
+              )}
             </div>
           )}
         </div>

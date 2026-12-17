@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
+  BookHeart,
+  Calculator,
   FileText,
   Folder,
   FolderOpen,
@@ -7,6 +9,7 @@ import {
   Image as ImageIcon,
   MessageSquare,
   NotebookPen,
+  Paintbrush,
   RefreshCw,
   Trash2,
   X,
@@ -25,6 +28,9 @@ import { NotesApp } from './components/apps/NotesApp';
 import { BrowserApp } from './components/apps/BrowserApp';
 import { SnakeApp } from './components/apps/SnakeApp';
 import { PdfViewerApp } from './components/apps/PdfViewerApp';
+import { CalculatorApp } from './components/apps/CalculatorApp';
+import { PaintApp } from './components/apps/PaintApp';
+import { DiaryApp } from './components/apps/DiaryApp';
 import { sound } from './utils/sound';
 
 const GAME_TITLE = 'UNSENT';
@@ -106,6 +112,24 @@ const APP_CATALOG: AppCatalogItem[] = [
     icon: <MessageSquare className="w-6 h-6 text-indigo-400" />,
   },
   {
+    id: 'diary',
+    name: 'Personal Diary',
+    subtitle: 'Private journal',
+    icon: <BookHeart className="w-6 h-6 text-rose-400" />,
+  },
+  {
+    id: 'calculator',
+    name: 'Calculator',
+    subtitle: 'Standard calculator',
+    icon: <Calculator className="w-6 h-6 text-sky-300" />,
+  },
+  {
+    id: 'paint',
+    name: 'Paint',
+    subtitle: 'Drawing & canvas',
+    icon: <Paintbrush className="w-6 h-6 text-amber-300" />,
+  },
+  {
     id: 'snake',
     name: 'Snake',
     subtitle: 'Classic Snake game',
@@ -135,6 +159,9 @@ const DEFAULT_SIZE: Record<string, { w: number; h: number }> = {
   browser: { w: 860, h: 550 },
   snake: { w: 580, h: 560 },
   pdf: { w: 760, h: 580 },
+  calculator: { w: 420, h: 520 },
+  paint: { w: 820, h: 540 },
+  diary: { w: 760, h: 520 },
 };
 
 export function App() {
@@ -381,6 +408,12 @@ export function App() {
         );
       case 'snake':
         return <SnakeApp />;
+      case 'calculator':
+        return <CalculatorApp />;
+      case 'paint':
+        return <PaintApp />;
+      case 'diary':
+        return <DiaryApp />;
       default:
         return null;
     }

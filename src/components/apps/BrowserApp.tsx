@@ -378,7 +378,7 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
             </div>
             <h2 className="text-lg font-semibold text-white">You&apos;re not connected</h2>
             <p className="text-xs text-slate-400 leading-relaxed">
-              No internet connection. Reconnect to <span className="text-slate-200 font-medium">Home_WiFi</span> in the taskbar to load this page.
+              No internet connection. Reconnect to Wi-Fi in the taskbar to load this page.
             </p>
           </div>
         </div>
