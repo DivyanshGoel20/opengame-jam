@@ -30,6 +30,14 @@ export const PaintApp: React.FC = () => {
     ctx.fillRect(0, 0, canvas.width, canvas.height);
   }, []);
 
+  useEffect(() => {
+    const stopDrawing = () => {
+      drawingRef.current = false;
+    };
+    window.addEventListener('pointerup', stopDrawing);
+    return () => window.removeEventListener('pointerup', stopDrawing);
+  }, []);
+
   const getPos = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const canvas = canvasRef.current!;
     const rect = canvas.getBoundingClientRect();
@@ -50,6 +58,17 @@ export const PaintApp: React.FC = () => {
     ctx.moveTo(x, y);
   };
 
+  const handlePointerEnter = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (!drawingRef.current) return;
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    const { x, y } = getPos(e);
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+  };
+
   const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
     if (!drawingRef.current) return;
     const canvas = canvasRef.current;
@@ -63,10 +82,6 @@ export const PaintApp: React.FC = () => {
     ctx.strokeStyle = tool === 'eraser' ? '#ffffff' : color;
     ctx.lineTo(x, y);
     ctx.stroke();
-  };
-
-  const handlePointerUp = () => {
-    drawingRef.current = false;
   };
 
   const handleClear = () => {
@@ -161,9 +176,8 @@ export const PaintApp: React.FC = () => {
           width={800}
           height={480}
           onPointerDown={handlePointerDown}
+          onPointerEnter={handlePointerEnter}
           onPointerMove={handlePointerMove}
-          onPointerUp={handlePointerUp}
-          onPointerLeave={handlePointerUp}
           className="max-w-full max-h-full bg-white rounded-sm shadow-2xl cursor-crosshair touch-none"
         />
       </div>

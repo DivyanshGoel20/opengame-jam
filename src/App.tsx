@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
+  Bomb,
   BookHeart,
   Calculator,
   FileText,
@@ -11,6 +12,7 @@ import {
   NotebookPen,
   Paintbrush,
   RefreshCw,
+  Spade,
   Trash2,
   X,
 } from 'lucide-react';
@@ -31,6 +33,8 @@ import { PdfViewerApp } from './components/apps/PdfViewerApp';
 import { CalculatorApp } from './components/apps/CalculatorApp';
 import { PaintApp } from './components/apps/PaintApp';
 import { DiaryApp } from './components/apps/DiaryApp';
+import { MinesweeperApp } from './components/apps/MinesweeperApp';
+import { CardGameApp } from './components/apps/CardGameApp';
 import { sound } from './utils/sound';
 
 const GAME_TITLE = 'UNSENT';
@@ -130,6 +134,18 @@ const APP_CATALOG: AppCatalogItem[] = [
     icon: <Paintbrush className="w-6 h-6 text-amber-300" />,
   },
   {
+    id: 'minesweeper',
+    name: 'Minesweeper',
+    subtitle: 'Classic puzzle game',
+    icon: <Bomb className="w-6 h-6 text-rose-400" />,
+  },
+  {
+    id: 'cards',
+    name: 'Card Match',
+    subtitle: 'Classic card game',
+    icon: <Spade className="w-6 h-6 text-emerald-400" />,
+  },
+  {
     id: 'snake',
     name: 'Snake',
     subtitle: 'Classic Snake game',
@@ -162,6 +178,8 @@ const DEFAULT_SIZE: Record<string, { w: number; h: number }> = {
   calculator: { w: 420, h: 520 },
   paint: { w: 820, h: 540 },
   diary: { w: 760, h: 520 },
+  minesweeper: { w: 420, h: 460 },
+  cards: { w: 480, h: 520 },
 };
 
 export function App() {
@@ -414,6 +432,10 @@ export function App() {
         return <PaintApp />;
       case 'diary':
         return <DiaryApp />;
+      case 'minesweeper':
+        return <MinesweeperApp />;
+      case 'cards':
+        return <CardGameApp />;
       default:
         return null;
     }

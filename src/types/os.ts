@@ -10,6 +10,8 @@ export type AppId =
   | 'calculator'
   | 'paint'
   | 'diary'
+  | 'minesweeper'
+  | 'cards'
   | 'terminal'
   | 'dispatch';
 
