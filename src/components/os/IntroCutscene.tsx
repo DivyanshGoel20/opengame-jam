@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { sound } from '../../utils/sound';
 
 interface IntroCutsceneProps {
@@ -40,6 +40,11 @@ export const IntroCutscene: React.FC<IntroCutsceneProps> = ({ onComplete }) => {
   const [visibleCount, setVisibleCount] = useState(1);
   const [booting, setBooting] = useState(false);
   const [bootProgress, setBootProgress] = useState(0);
+  const onCompleteRef = useRef(onComplete);
+
+  useEffect(() => {
+    onCompleteRef.current = onComplete;
+  }, [onComplete]);
 
   const advance = () => {
     if (booting) return;
@@ -73,11 +78,11 @@ export const IntroCutscene: React.FC<IntroCutsceneProps> = ({ onComplete }) => {
       setBootProgress(pct);
       if (pct >= 100) {
         window.clearInterval(timer);
-        window.setTimeout(onComplete, 180);
+        window.setTimeout(() => onCompleteRef.current(), 180);
       }
     }, 30);
     return () => window.clearInterval(timer);
-  }, [booting, onComplete]);
+  }, [booting]);
 
   if (booting) {
     return (

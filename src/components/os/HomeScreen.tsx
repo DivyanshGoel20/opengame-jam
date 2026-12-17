@@ -158,13 +158,13 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                       <div className="text-xs text-slate-400 mt-0.5">
                         {slot.occupied
                           ? `${formatDuration(slot.playTimeSec)}  •  ${new Date(
-                              slot.updatedAt
-                            ).toLocaleString([], {
-                              month: 'short',
-                              day: 'numeric',
-                              hour: '2-digit',
-                              minute: '2-digit',
-                            })}`
+                            slot.updatedAt
+                          ).toLocaleString([], {
+                            month: 'short',
+                            day: 'numeric',
+                            hour: '2-digit',
+                            minute: '2-digit',
+                          })}`
                           : 'Empty'}
                       </div>
                     </div>
