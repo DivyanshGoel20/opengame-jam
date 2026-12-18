@@ -28,6 +28,34 @@ interface Crumb {
 const TASKBAR_HEIGHT = 48;
 const COOKIE_SIZE = 42;
 const KEY_SIZE = 48;
+const KEY_GRAVITY = 0.48;
+const MAX_PULL = 140;
+
+/**
+ * How far the pointer can pull from the anchor towards (dx, dy) before it meets
+ * the edge of the game. In fullscreen the pointer stops at that edge, and the key
+ * rests right beside it, so this distance has to count as a full-strength pull.
+ */
+const pullReach = (anchorX: number, anchorY: number, dx: number, dy: number) => {
+  const dist = Math.hypot(dx, dy);
+  if (dist === 0) return MAX_PULL;
+  const roomX = dx > 0 ? window.innerWidth - 2 - anchorX : anchorX - 2;
+  const roomY = dy > 0 ? window.innerHeight - 2 - anchorY : anchorY - 2;
+  const toEdge = Math.min(
+    dx === 0 ? Infinity : (roomX * dist) / Math.abs(dx),
+    dy === 0 ? Infinity : (roomY * dist) / Math.abs(dy)
+  );
+  return Math.max(20, Math.min(MAX_PULL, toEdge));
+};
+
+/** Launch velocity for a pull. Full strength always clears the top of the screen. */
+const launchVelocity = (anchorX: number, anchorY: number, pullX: number, pullY: number) => {
+  const dx = anchorX - pullX;
+  const dy = anchorY - pullY;
+  const maxSpeed = Math.max(28, Math.sqrt(2 * KEY_GRAVITY * window.innerHeight) * 1.08);
+  const scale = maxSpeed / pullReach(anchorX, anchorY, -dx, -dy);
+  return { vx: dx * scale, vy: dy * scale };
+};
 
 export const DesktopPhysicsItems: React.FC<DesktopPhysicsItemsProps> = ({
   cookieSpawnCount,
@@ -258,7 +286,7 @@ export const DesktopPhysicsItems: React.FC<DesktopPhysicsItemsProps> = ({
       if (keyVisibleRef.current) {
         const k = keyRef.current;
         if (!k.aiming) {
-          k.vy += 0.48;
+          k.vy += KEY_GRAVITY;
           k.vx *= 0.994; // subtle air drag
           k.x += k.vx;
           k.y += k.vy;
@@ -371,12 +399,12 @@ export const DesktopPhysicsItems: React.FC<DesktopPhysicsItemsProps> = ({
 
     const anchorX = k.x + KEY_SIZE / 2;
     const anchorY = k.y + KEY_SIZE / 2;
-    const maxPull = 140;
 
     const clampPull = (px: number, py: number) => {
       const dx = px - anchorX;
       const dy = py - anchorY;
       const dist = Math.hypot(dx, dy);
+      const maxPull = pullReach(anchorX, anchorY, dx, dy);
       if (dist <= maxPull) return { x: px, y: py };
       return {
         x: anchorX + (dx / dist) * maxPull,
@@ -417,8 +445,9 @@ export const DesktopPhysicsItems: React.FC<DesktopPhysicsItemsProps> = ({
       k.y = anchorY - KEY_SIZE / 2;
 
       if (dist > 10) {
-        k.vx = dx * 0.2;
-        k.vy = dy * 0.2;
+        const launch = launchVelocity(anchorX, anchorY, clamped.x, clamped.y);
+        k.vx = launch.vx;
+        k.vy = launch.vy;
         sound.playWindowOpen();
       }
       k.aiming = false;
@@ -435,12 +464,16 @@ export const DesktopPhysicsItems: React.FC<DesktopPhysicsItemsProps> = ({
   // Trajectory preview dots
   const trajectoryDots: { x: number; y: number }[] = [];
   if (aimState.active) {
-    const vx = (aimState.anchorX - aimState.pullX) * 0.2;
-    const vy = (aimState.anchorY - aimState.pullY) * 0.2;
+    const { vx, vy } = launchVelocity(
+      aimState.anchorX,
+      aimState.anchorY,
+      aimState.pullX,
+      aimState.pullY
+    );
     for (let t = 2; t <= 20; t += 3) {
       trajectoryDots.push({
         x: aimState.anchorX + vx * t,
-        y: aimState.anchorY + vy * t + 0.5 * 0.48 * t * t,
+        y: aimState.anchorY + vy * t + 0.5 * KEY_GRAVITY * t * t,
       });
     }
   }
