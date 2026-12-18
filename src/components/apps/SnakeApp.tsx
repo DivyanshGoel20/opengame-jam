@@ -27,7 +27,7 @@ const SECRET_SEQUENCE: FruitType[] = [
   'apple',
 ];
 
-const SECRET_PASSWORD = 'OAK-7391';
+const SECRET_PASSWORD = 'KN5DQ';
 const ALL_FRUITS: FruitType[] = ['apple', 'banana', 'orange', 'grapes', 'cherry'];
 
 function drawFruitVector(
@@ -485,6 +485,10 @@ export const SnakeApp: React.FC = () => {
               <div className="w-full max-w-xs rounded-xl bg-slate-900/95 border border-emerald-400/50 p-6 shadow-[0_0_40px_rgba(16,185,129,0.28)] space-y-4">
                 <div className="text-[11px] font-mono uppercase tracking-[0.22em] text-emerald-400 animate-pulse">
                   Sequence Matched • Paused
+                </div>
+
+                <div className="text-xs font-semibold tracking-wide text-slate-200">
+                  PorchView Access Code
                 </div>
 
                 <div className="py-3 px-4 rounded-lg bg-black/70 border border-emerald-500/30 font-mono text-2xl font-bold tracking-[0.18em] text-emerald-300">

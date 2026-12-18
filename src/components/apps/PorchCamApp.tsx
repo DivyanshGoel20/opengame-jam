@@ -6,6 +6,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Download,
+  Lock,
   Radio,
   Wifi,
 } from 'lucide-react';
@@ -66,6 +67,9 @@ const CAPTURES: CaptureFrame[] = [
 ];
 
 export const PorchCamApp: React.FC<PorchCamAppProps> = ({ onDownloadCapture }) => {
+  const [unlocked, setUnlocked] = useState(false);
+  const [passwordInput, setPasswordInput] = useState('');
+  const [passwordError, setPasswordError] = useState(false);
   const [tab, setTab] = useState<'live' | 'photos'>('live');
   const [frameIndex, setFrameIndex] = useState(0);
   const [now, setNow] = useState(() => new Date());
@@ -91,6 +95,59 @@ export const PorchCamApp: React.FC<PorchCamAppProps> = ({ onDownloadCapture }) =
     setSavedBanner(`Saved to Desktop (${currentFrame.filename})`);
     window.setTimeout(() => setSavedBanner(null), 3000);
   };
+
+  const handleUnlockSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (passwordInput.trim().toUpperCase() === 'KN5DQ') {
+      sound.playUnlock();
+      setPasswordError(false);
+      setUnlocked(true);
+    } else {
+      sound.playClick();
+      setPasswordError(true);
+    }
+  };
+
+  if (!unlocked) {
+    return (
+      <div className="flex flex-col items-center justify-center h-full bg-[#0c0e14] text-slate-200 p-6 select-none">
+        <form
+          onSubmit={handleUnlockSubmit}
+          className="w-full max-w-xs rounded-xl bg-[#161922] border border-white/15 p-6 shadow-2xl space-y-4 text-center"
+        >
+          <div className="w-12 h-12 rounded-full bg-sky-500/15 border border-sky-400/30 flex items-center justify-center mx-auto">
+            <Lock className="w-5 h-5 text-sky-400" />
+          </div>
+          <div>
+            <h2 className="text-base font-semibold text-white">PorchView</h2>
+            <p className="text-xs text-slate-400 mt-1">
+              Enter password to access camera feed
+            </p>
+          </div>
+          <input
+            type="password"
+            value={passwordInput}
+            onChange={(e) => {
+              setPasswordInput(e.target.value);
+              if (passwordError) setPasswordError(false);
+            }}
+            placeholder="Password"
+            autoFocus
+            className="w-full px-3.5 py-2 rounded-lg bg-[#0d1017] border border-white/15 text-center font-mono text-sm tracking-widest text-white placeholder-slate-500 focus:outline-none focus:border-sky-400"
+          />
+          {passwordError && (
+            <div className="text-xs text-rose-400">Incorrect password</div>
+          )}
+          <button
+            type="submit"
+            className="w-full py-2 rounded-lg bg-[#0078d4] hover:bg-[#106ebe] text-xs font-semibold text-white transition-colors cursor-pointer"
+          >
+            Unlock
+          </button>
+        </form>
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col h-full bg-[#111318] text-slate-200 select-none">
