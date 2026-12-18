@@ -72,6 +72,7 @@ export interface ChatMessage {
   text: string;
   time: string;
   dateLabel?: string;
+  imageUrl?: string;
 }
 
 export interface ChatThread {

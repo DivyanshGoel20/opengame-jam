@@ -126,6 +126,11 @@ export const MessagesApp: React.FC<MessagesAppProps> = ({
                         : 'bg-[#262626] text-slate-100 border border-white/10 rounded-bl-sm'
                     }`}
                   >
+                    {msg.imageUrl && (
+                      <div className="mb-2 rounded-lg overflow-hidden border border-white/15 bg-white">
+                        <img src={msg.imageUrl} alt="" className="w-full max-w-[260px] block" />
+                      </div>
+                    )}
                     <div className="whitespace-pre-wrap">{msg.text}</div>
                     <div
                       className={`text-[11px] mt-1 ${
