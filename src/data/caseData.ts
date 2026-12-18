@@ -930,6 +930,7 @@ export const INITIAL_SOCIAL_POSTS: SocialPost[] = [
 ];
 
 export const INITIAL_EMAILS: EmailMessage[] = [
+  // DRAFTS
   {
     id: 'em-draft-1',
     folder: 'drafts',
@@ -949,26 +950,195 @@ Please let me know what I should do.
 - Maya Lin`,
   },
   {
+    id: 'em-draft-2',
+    folder: 'drafts',
+    from: 'maya.lin@harbormail.com',
+    to: 'admissions@pacificarts.edu',
+    subject: 'Winter Portfolio Artist Statement',
+    date: 'Dec 13, 11:20 PM (Draft)',
+    body: `My work explores quiet coastal spaces after dusk—especially how artificial light changes familiar streets and shorelines. In my recent acrylic piece for the Oakridge showcase...
+
+[TODO: finish second paragraph before Friday]`,
+  },
+  {
+    id: 'em-draft-3',
+    folder: 'drafts',
+    from: 'maya.lin@harbormail.com',
+    to: 'helen.lin@harbormail.com',
+    subject: 'Re: Dinner & winter break schedule',
+    date: 'Dec 12, 8:40 PM (Draft)',
+    body: `Hey Mom, I'm staying at the library until 6 on Thursday for Bio review, then walking straight home. Also can we`,
+  },
+  {
+    id: 'em-draft-4',
+    folder: 'drafts',
+    from: 'maya.lin@harbormail.com',
+    to: 'artclub@oakridgehigh.edu',
+    subject: 'Supply reimbursement — canvas & brushes',
+    date: 'Dec 10, 4:15 PM (Draft)',
+    body: `Hi Ms. Alvarez,
+
+Attaching the receipt total for the 18x24 canvases we picked up for the showcase. Total came out to $34.50.`,
+  },
+
+  // INBOX
+  {
     id: 'em-inbox-1',
     folder: 'inbox',
     from: 'announcements@oakridgehigh.edu',
     to: 'maya.lin@harbormail.com',
     subject: 'Winter Break Schedule & Exam Reminders',
-    date: 'Dec 13, 9:00 AM',
+    date: 'Dec 14, 9:00 AM',
     body: `Dear Students,
 
 Please remember to submit all AP Biology and History assignments before Friday at 3:00 PM.
+Library quiet rooms will remain open until 9:00 PM all week.
 
 Have a safe week,
 Oakridge High Administration`,
   },
+  {
+    id: 'em-inbox-2',
+    folder: 'inbox',
+    from: 'chloe.park@harbormail.com',
+    to: 'maya.lin@harbormail.com',
+    subject: 'Math practice sheet + matcha tomorrow?',
+    date: 'Dec 13, 6:42 PM',
+    body: `heyyy did you finish #2 on the pre-calc sheet?? i swear i got two different answers lmao. also let's hit bean & leaf after 5th period tomorrow if you're free`,
+  },
+  {
+    id: 'em-inbox-3',
+    folder: 'inbox',
+    from: 'artclub@oakridgehigh.edu',
+    to: 'maya.lin@harbormail.com',
+    subject: 'Oakridge Winter Art Showcase — Setup Info',
+    date: 'Dec 13, 1:15 PM',
+    body: `Hi Maya,
+
+Your coastal acrylic piece is confirmed for Easel #7 in the main atrium! Drop-off is Thursday between 3:30 PM and 5:00 PM.
+
+Best,
+Ms. Alvarez`,
+  },
+  {
+    id: 'em-inbox-4',
+    folder: 'inbox',
+    from: 'rewards@beanandleaf.co',
+    to: 'maya.lin@harbormail.com',
+    subject: 'You earned a free pastry on your next visit!',
+    date: 'Dec 12, 10:05 AM',
+    body: `Thanks for visiting Bean & Leaf Coffee!
+
+You've reached 150 points on your student rewards card. Show this email at the counter before Dec 24 for a free croissant or muffin with any iced matcha.`,
+  },
+  {
+    id: 'em-inbox-5',
+    folder: 'inbox',
+    from: 'library@oakridgehigh.edu',
+    to: 'maya.lin@harbormail.com',
+    subject: 'Book Due Reminder: The Secret History',
+    date: 'Dec 11, 8:30 AM',
+    body: `Hello Maya Lin,
+
+This is a friendly reminder that "The Secret History" is due back at the Oakridge High Library by December 18. You may renew online or at the front desk.`,
+  },
+  {
+    id: 'em-inbox-6',
+    folder: 'inbox',
+    from: 'events@harborpier.org',
+    to: 'maya.lin@harbormail.com',
+    subject: 'Harbor Pier Night Market — This Weekend',
+    date: 'Dec 10, 3:20 PM',
+    body: `Bundle up and join us at Pier 3 this Friday–Sunday from 5 PM to 10 PM! Hot cider, local vinyl booths, and live acoustic sets.`,
+  },
+
+  // SENT
   {
     id: 'em-sent-1',
     folder: 'sent',
     from: 'maya.lin@harbormail.com',
     to: 'chloe.park@harbormail.com',
     subject: 'Bio slides',
-    date: 'Dec 12, 4:30 PM',
+    date: 'Dec 14, 4:30 PM',
     body: `Hey Chloe, attached the slides from Tuesday's class. See you tomorrow!`,
+  },
+  {
+    id: 'em-sent-2',
+    folder: 'sent',
+    from: 'maya.lin@harbormail.com',
+    to: 'mr.henderson@oakridgehigh.edu',
+    subject: 'AP History Essay Outline — Maya Lin',
+    date: 'Dec 13, 8:12 PM',
+    body: `Hi Mr. Henderson,
+
+Here is my revised outline for the 1920s Pacific Northwest trade essay. Let me know if the primary sources look good before Monday.
+
+Thanks,
+Maya Lin`,
+  },
+  {
+    id: 'em-sent-3',
+    folder: 'sent',
+    from: 'maya.lin@harbormail.com',
+    to: 'artclub@oakridgehigh.edu',
+    subject: 'Re: Oakridge Winter Art Showcase — Setup Info',
+    date: 'Dec 13, 2:04 PM',
+    body: `Thank you Ms. Alvarez! I'll bring my canvas and easel label right after 6th period on Thursday.`,
+  },
+  {
+    id: 'em-sent-4',
+    folder: 'sent',
+    from: 'maya.lin@harbormail.com',
+    to: 'sam.rivera@harbormail.com',
+    subject: 'Bio study group notes',
+    date: 'Dec 11, 9:45 PM',
+    body: `Hey Sam, I cleaned up the cellular respiration chart we made at the library. Let me know if you want to quiz each other on Friday.`,
+  },
+
+  // TRASH (Spam & Promotions)
+  {
+    id: 'em-trash-1',
+    folder: 'trash',
+    from: 'winner-notice@prize-claim-hub.biz',
+    to: 'maya.lin@harbormail.com',
+    subject: 'CONGRATULATIONS! Claim your $500 Gift Card NOW',
+    date: 'Dec 14, 2:11 PM',
+    body: `You have been randomly selected as today's lucky winner! Click below within 15 minutes to verify your address and claim your $500 retail card.`,
+  },
+  {
+    id: 'em-trash-2',
+    folder: 'trash',
+    from: 'deals@harboroutfitter.com',
+    to: 'maya.lin@harbormail.com',
+    subject: '50% OFF Winter Parkas — Midnight Flash Sale!',
+    date: 'Dec 13, 11:02 AM',
+    body: `Beat the coastal chill! Use code FROST50 at checkout for 50% off all outerwear, scarves, and boots through Sunday night.`,
+  },
+  {
+    id: 'em-trash-3',
+    folder: 'trash',
+    from: 'security-alert@cloudvault-verify.net',
+    to: 'maya.lin@harbormail.com',
+    subject: 'URGENT: Your cloud account will be suspended in 24h',
+    date: 'Dec 12, 5:50 PM',
+    body: `Suspicious login detected from unknown device. Sign in immediately at our verification portal to avoid permanent data loss.`,
+  },
+  {
+    id: 'em-trash-4',
+    folder: 'trash',
+    from: 'promo@canvasworld.co',
+    to: 'maya.lin@harbormail.com',
+    subject: 'Buy 2 Get 2 Free on Heavy Body Acrylics 🎨',
+    date: 'Dec 10, 9:18 AM',
+    body: `Stock up before winter break! Student discount stacks with our holiday 2-for-2 paint bundle.`,
+  },
+  {
+    id: 'em-trash-5',
+    folder: 'trash',
+    from: 'digest@studyboostdaily.com',
+    to: 'maya.lin@harbormail.com',
+    subject: '7 Finals Week Hacks Top Students Swear By',
+    date: 'Dec 08, 7:00 AM',
+    body: `Stop cramming the night before! Read our weekly productivity newsletter for flashcards, Pomodoro playlists, and more.`,
   },
 ];
