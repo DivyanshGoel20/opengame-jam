@@ -378,7 +378,7 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
                   <div>Date: {selectedEmail.date}</div>
                 </div>
               </div>
-              <pre className="text-sm text-slate-200 whitespace-pre-wrap font-sans leading-relaxed">
+              <pre className="text-sm text-slate-200 whitespace-pre-wrap font-sans leading-relaxed select-text cursor-text">
                 {selectedEmail.body}
               </pre>
             </div>
@@ -1277,7 +1277,9 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
     e.preventDefault();
     const cleanName = sosName.trim().toLowerCase().replace(/\s+/g, ' ');
     const cleanAddr = sosAddress.trim().toLowerCase().replace(/[^a-z0-9\s]/g, ' ');
-    const nameOk = cleanName.includes('julian') && cleanName.includes('vance');
+    const nameOk =
+      (cleanName.includes('julian') && cleanName.includes('vance')) ||
+      (cleanName.includes('maya') && cleanName.includes('lin'));
     const addrOk =
       cleanAddr.includes('418') &&
       cleanAddr.includes('harbor') &&
@@ -1325,7 +1327,7 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
         >
           <div className="space-y-1.5">
             <label className="block text-xs font-semibold text-slate-300">
-              Suspect / Person of Interest Name
+              Victim or Suspect Name
             </label>
             <input
               type="text"

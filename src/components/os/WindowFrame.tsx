@@ -128,7 +128,13 @@ export const WindowFrame: React.FC<WindowFrameProps> = ({
       style={style}
       onMouseDown={onFocus}
       onContextMenu={(e) => {
-        e.preventDefault();
+        const target = e.target as HTMLElement;
+        const allowNative = Boolean(
+          target.closest('input, textarea, pre, .select-text, .select-all')
+        );
+        if (!allowNative) {
+          e.preventDefault();
+        }
         e.stopPropagation();
       }}
       className={`fixed flex flex-col overflow-hidden animate-window-open transition-shadow ${
