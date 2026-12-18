@@ -15,6 +15,7 @@ import { sound } from '../../utils/sound';
 interface FileExplorerAppProps {
   initialFolderId?: string;
   downloadedCaptures?: PorchCapturePayload[];
+  currentTimeStr?: string;
   onOpenPhoto?: (photoId: string) => void;
   onOpenPdf?: (fileId: string, name: string) => void;
   onOpenTextFile?: (fileId: string, name: string) => void;
@@ -23,6 +24,7 @@ interface FileExplorerAppProps {
 export const FileExplorerApp: React.FC<FileExplorerAppProps> = ({
   initialFolderId,
   downloadedCaptures = [],
+  currentTimeStr = '',
   onOpenPhoto,
   onOpenPdf,
   onOpenTextFile,
@@ -34,6 +36,7 @@ export const FileExplorerApp: React.FC<FileExplorerAppProps> = ({
   const [unlockedIds, setUnlockedIds] = useState<Record<string, boolean>>({});
   const [vaultInput, setVaultInput] = useState('');
   const [vaultError, setVaultError] = useState(false);
+  const [timeLockMsg, setTimeLockMsg] = useState<string | null>(null);
 
   const rootFolders = INITIAL_FILES.filter((f) => f.parentId === null && f.type === 'folder');
   const currentFolder = rootFolders.find((f) => f.id === currentFolderId);
@@ -66,6 +69,11 @@ export const FileExplorerApp: React.FC<FileExplorerAppProps> = ({
   const handleOpenFile = (file: FileNode) => {
     sound.playClick();
     if (file.type === 'folder') {
+      if (file.opensAtTime && currentTimeStr !== file.opensAtTime) {
+        setTimeLockMsg(`This folder opens at ${file.opensAtTime}`);
+        return;
+      }
+      setTimeLockMsg(null);
       setCurrentFolderId(file.id);
       setSelectedFile(null);
       return;
@@ -102,7 +110,29 @@ export const FileExplorerApp: React.FC<FileExplorerAppProps> = ({
     selectedFile && selectedFile.lockedPassword && !unlockedIds[selectedFile.id];
 
   return (
-    <div className="flex h-full text-slate-200 text-sm">
+    <div className="relative flex h-full text-slate-200 text-sm">
+      {timeLockMsg && (
+        <div
+          onClick={() => setTimeLockMsg(null)}
+          className="absolute inset-0 z-30 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-xs rounded-xl bg-[#242424] border border-white/15 p-5 shadow-2xl text-center space-y-3 animate-window-open"
+          >
+            <Lock className="w-6 h-6 text-amber-400 mx-auto" />
+            <div className="text-sm font-semibold text-white">Folder Locked</div>
+            <div className="text-xs text-slate-300">{timeLockMsg}</div>
+            <button
+              type="button"
+              onClick={() => setTimeLockMsg(null)}
+              className="px-4 py-1.5 rounded-md bg-[#0078d4] hover:bg-[#106ebe] text-xs font-medium text-white cursor-pointer"
+            >
+              OK
+            </button>
+          </div>
+        </div>
+      )}
       {/* Sidebar */}
       <div className="w-48 shrink-0 bg-[#202020] border-r border-white/10 p-2.5 flex flex-col">
         <div className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500">

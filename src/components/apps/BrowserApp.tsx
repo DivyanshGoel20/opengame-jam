@@ -82,10 +82,16 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
   const [urlInput, setUrlInput] = useState<string>('');
   const [mailFolder, setMailFolder] = useState<EmailMessage['folder']>('inbox');
   const [selectedEmailId, setSelectedEmailId] = useState<string | null>(null);
+  const [mailUnlocked, setMailUnlocked] = useState(false);
+  const [mailPasswordInput, setMailPasswordInput] = useState('');
+  const [mailPasswordError, setMailPasswordError] = useState(false);
   const [cookieDismissedTabs, setCookieDismissedTabs] = useState<Record<string, boolean>>({});
   const [cookieAccepted, setCookieAccepted] = useState(false);
 
   // PulseFeed state
+  const [socialUnlocked, setSocialUnlocked] = useState(false);
+  const [socialAuthInput, setSocialAuthInput] = useState('');
+  const [socialAuthError, setSocialAuthError] = useState(false);
   const [socialTab, setSocialTab] = useState<'feed' | 'bookmarks' | 'profile'>('feed');
   const [posts, setPosts] = useState<SocialPost[]>(INITIAL_SOCIAL_POSTS);
   const [likedIds, setLikedIds] = useState<Record<string, boolean>>({});
@@ -204,6 +210,73 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
   );
 
   const renderMailApp = () => {
+    if (!mailUnlocked) {
+      return (
+        <div className="h-full flex items-center justify-center bg-[#12151c] p-6">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (mailPasswordInput.trim() === '739204') {
+                sound.playUnlock();
+                setMailPasswordError(false);
+                setMailUnlocked(true);
+              } else {
+                sound.playClick();
+                setMailPasswordError(true);
+              }
+            }}
+            className="w-full max-w-sm rounded-2xl bg-[#1a1f29] border border-white/10 p-7 shadow-2xl space-y-4"
+          >
+            <div className="flex items-center gap-2.5">
+              <div className="w-10 h-10 rounded-xl bg-sky-500/15 border border-sky-400/30 flex items-center justify-center">
+                <Mail className="w-5 h-5 text-sky-400" />
+              </div>
+              <div>
+                <h2 className="text-lg font-bold text-white">HarborMail</h2>
+                <p className="text-xs text-slate-400">Sign in to continue</p>
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="block text-xs text-slate-400">Email</label>
+              <input
+                type="email"
+                value="maya.lin@harbormail.com"
+                readOnly
+                className="w-full px-3.5 py-2.5 rounded-lg bg-[#11141b] border border-white/10 text-sm text-slate-300 focus:outline-none"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="block text-xs text-slate-400">Password</label>
+              <input
+                type="password"
+                value={mailPasswordInput}
+                onChange={(e) => {
+                  setMailPasswordInput(e.target.value);
+                  if (mailPasswordError) setMailPasswordError(false);
+                }}
+                placeholder="Enter password"
+                autoFocus
+                className="w-full px-3.5 py-2.5 rounded-lg bg-[#11141b] border border-white/15 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-400"
+              />
+            </div>
+
+            {mailPasswordError && (
+              <div className="text-xs text-rose-400">Incorrect password.</div>
+            )}
+
+            <button
+              type="submit"
+              className="w-full py-2.5 rounded-lg bg-[#0078d4] hover:bg-[#106ebe] text-xs font-semibold text-white transition-colors cursor-pointer"
+            >
+              Sign In
+            </button>
+          </form>
+        </div>
+      );
+    }
+
     const folderEmails = INITIAL_EMAILS.filter((em) => em.folder === mailFolder);
     const selectedEmail =
       folderEmails.find((em) => em.id === selectedEmailId) || folderEmails[0] || null;
@@ -321,6 +394,69 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
   };
 
   const renderSocialApp = () => {
+    if (!socialUnlocked) {
+      return (
+        <div className="h-full flex items-center justify-center bg-[#0f131a] p-6">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (socialAuthInput.replace(/\s+/g, '') === '482910') {
+                sound.playUnlock();
+                setSocialAuthError(false);
+                setSocialUnlocked(true);
+              } else {
+                sound.playClick();
+                setSocialAuthError(true);
+              }
+            }}
+            className="w-full max-w-sm rounded-2xl bg-[#181d26] border border-white/10 p-7 shadow-2xl space-y-4"
+          >
+            <div className="flex items-center gap-2.5">
+              <div className="w-10 h-10 rounded-xl bg-sky-500/15 border border-sky-400/30 flex items-center justify-center">
+                <Lock className="w-5 h-5 text-sky-400" />
+              </div>
+              <div>
+                <h2 className="text-lg font-bold text-white">PulseFeed</h2>
+                <p className="text-xs text-slate-400">Two-Factor Authentication</p>
+              </div>
+            </div>
+
+            <div className="text-xs text-slate-300 leading-relaxed">
+              Signed in as <span className="font-semibold text-white">@mayalin</span>. Enter the
+              6-digit code from your <span className="text-emerald-400 font-medium">Authenticator</span>{' '}
+              app.
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="block text-xs text-slate-400">Authenticator Code</label>
+              <input
+                type="text"
+                value={socialAuthInput}
+                onChange={(e) => {
+                  setSocialAuthInput(e.target.value);
+                  if (socialAuthError) setSocialAuthError(false);
+                }}
+                placeholder="000 000"
+                autoFocus
+                className="w-full px-3.5 py-2.5 rounded-lg bg-[#10141b] border border-white/15 text-center font-mono text-base tracking-[0.25em] text-white placeholder-slate-500 focus:outline-none focus:border-sky-400"
+              />
+            </div>
+
+            {socialAuthError && (
+              <div className="text-xs text-rose-400">Invalid authenticator code.</div>
+            )}
+
+            <button
+              type="submit"
+              className="w-full py-2.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-xs font-semibold text-white transition-colors cursor-pointer"
+            >
+              Verify &amp; Log In
+            </button>
+          </form>
+        </div>
+      );
+    }
+
     const visiblePosts =
       socialTab === 'bookmarks'
         ? posts.filter((p) => p.bookmarked)

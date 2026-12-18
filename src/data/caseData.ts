@@ -172,6 +172,46 @@ export const INITIAL_FILES: FileNode[] = [
     content: 'Encrypted personal archive.',
   },
 
+  // SECRET nested folder chain (time-locked at 10:30 AM)
+  {
+    id: 'secret-root',
+    name: 'SECRET',
+    type: 'folder',
+    parentId: 'desktop',
+    modified: 'Dec 14, 09:10 PM',
+  },
+  {
+    id: 'secret-sub-1',
+    name: 'Folder_01',
+    type: 'folder',
+    parentId: 'secret-root',
+    modified: 'Dec 14, 09:11 PM',
+  },
+  {
+    id: 'secret-sub-2',
+    name: 'Folder_02',
+    type: 'folder',
+    parentId: 'secret-sub-1',
+    modified: 'Dec 14, 09:12 PM',
+  },
+  {
+    id: 'secret-sub-3',
+    name: 'Locked_Vault',
+    type: 'folder',
+    parentId: 'secret-sub-2',
+    modified: 'Dec 14, 09:13 PM',
+    opensAtTime: '10:30 AM',
+  },
+  {
+    id: 'secret-mail-pw',
+    name: 'Mail Password.txt',
+    type: 'text',
+    parentId: 'secret-sub-3',
+    size: '1 KB',
+    modified: 'Dec 14, 09:14 PM',
+    content: '7 4 8 1 3 5 9 6\n2 0 9 4 6 1 2 8\n5 0 3 8 1 4 7 9',
+  },
+
   // Downloads
   {
     id: 'dl-ticket',

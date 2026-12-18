@@ -1,9 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   BatteryCharging,
-  Bell,
   Bluetooth,
   ChevronUp,
+  Clock,
   Cloud,
   CloudSun,
   HardDrive,
@@ -15,9 +15,15 @@ import {
   Wifi,
   WifiOff,
 } from 'lucide-react';
-import type { AppId, NotificationToast, WindowState } from '../../types/os';
+import type { AppId, WindowState } from '../../types/os';
 import type { AppCatalogItem } from './StartMenu';
 import { sound } from '../../utils/sound';
+
+export interface CustomClockTime {
+  hour: number; // 1-12
+  minute: number; // 0-59
+  ampm: 'AM' | 'PM';
+}
 
 interface TaskbarProps {
   apps: AppCatalogItem[];
@@ -27,15 +33,14 @@ interface TaskbarProps {
   wifiConnected: boolean;
   volume: number;
   screenBrightness: number;
-  notifications: NotificationToast[];
+  customTime: CustomClockTime | null;
   onToggleStart: () => void;
   onAppClick: (appId: AppId) => void;
   onToggleWifi: () => void;
   onChangeVolume: (val: number) => void;
   onChangeBrightness: (val: number) => void;
+  onChangeCustomTime: (time: CustomClockTime | null) => void;
   onShowDesktop: () => void;
-  onClearNotifications: () => void;
-  onOpenNotificationApp: (appId: AppId) => void;
 }
 
 export const Taskbar: React.FC<TaskbarProps> = ({
@@ -46,23 +51,22 @@ export const Taskbar: React.FC<TaskbarProps> = ({
   wifiConnected,
   volume,
   screenBrightness,
-  notifications,
+  customTime,
   onToggleStart,
   onAppClick,
   onToggleWifi,
   onChangeVolume,
   onChangeBrightness,
+  onChangeCustomTime,
   onShowDesktop,
-  onClearNotifications,
-  onOpenNotificationApp,
 }) => {
   const [now, setNow] = useState(() => new Date());
   const [quickOpen, setQuickOpen] = useState(false);
-  const [notifOpen, setNotifOpen] = useState(false);
+  const [clockOpen, setClockOpen] = useState(false);
   const [trayOpen, setTrayOpen] = useState(false);
   const [trayStatus, setTrayStatus] = useState<string | null>(null);
   const quickRef = useRef<HTMLDivElement | null>(null);
-  const notifRef = useRef<HTMLDivElement | null>(null);
+  const clockRef = useRef<HTMLDivElement | null>(null);
   const trayRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -76,8 +80,8 @@ export const Taskbar: React.FC<TaskbarProps> = ({
       if (quickOpen && quickRef.current && !quickRef.current.contains(target)) {
         setQuickOpen(false);
       }
-      if (notifOpen && notifRef.current && !notifRef.current.contains(target)) {
-        setNotifOpen(false);
+      if (clockOpen && clockRef.current && !clockRef.current.contains(target)) {
+        setClockOpen(false);
       }
       if (trayOpen && trayRef.current && !trayRef.current.contains(target)) {
         setTrayOpen(false);
@@ -85,9 +89,20 @@ export const Taskbar: React.FC<TaskbarProps> = ({
     };
     document.addEventListener('pointerdown', onPointerDown);
     return () => document.removeEventListener('pointerdown', onPointerDown);
-  }, [quickOpen, notifOpen, trayOpen]);
+  }, [quickOpen, clockOpen, trayOpen]);
 
-  const timeStr = now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  const liveHour24 = now.getHours();
+  const liveHour12 = liveHour24 % 12 === 0 ? 12 : liveHour24 % 12;
+  const liveMinute = now.getMinutes();
+  const liveAmpm: 'AM' | 'PM' = liveHour24 >= 12 ? 'PM' : 'AM';
+
+  const activeClock: CustomClockTime = customTime ?? {
+    hour: liveHour12,
+    minute: liveMinute,
+    ampm: liveAmpm,
+  };
+
+  const timeStr = `${activeClock.hour}:${String(activeClock.minute).padStart(2, '0')} ${activeClock.ampm}`;
   const dateStr = now.toLocaleDateString([], {
     month: 'numeric',
     day: 'numeric',
@@ -119,7 +134,7 @@ export const Taskbar: React.FC<TaskbarProps> = ({
           onClick={() => {
             sound.playClick();
             setQuickOpen(false);
-            setNotifOpen(false);
+            setClockOpen(false);
             setTrayOpen(false);
             onToggleStart();
           }}
@@ -143,7 +158,7 @@ export const Taskbar: React.FC<TaskbarProps> = ({
           onClick={() => {
             sound.playClick();
             setQuickOpen(false);
-            setNotifOpen(false);
+            setClockOpen(false);
             setTrayOpen(false);
             onToggleStart();
           }}
@@ -169,7 +184,7 @@ export const Taskbar: React.FC<TaskbarProps> = ({
                 onClick={() => {
                   sound.playClick();
                   setQuickOpen(false);
-                  setNotifOpen(false);
+                  setClockOpen(false);
                   setTrayOpen(false);
                   onAppClick(app.id);
                 }}
@@ -204,7 +219,7 @@ export const Taskbar: React.FC<TaskbarProps> = ({
             onClick={() => {
               sound.playClick();
               setQuickOpen(false);
-              setNotifOpen(false);
+              setClockOpen(false);
               setTrayOpen((v) => !v);
             }}
             className={`hidden sm:flex p-1.5 rounded transition-colors cursor-default ${
@@ -269,7 +284,7 @@ export const Taskbar: React.FC<TaskbarProps> = ({
             type="button"
             onClick={() => {
               sound.playClick();
-              setNotifOpen(false);
+              setClockOpen(false);
               setTrayOpen(false);
               setQuickOpen((v) => !v);
             }}
@@ -382,66 +397,108 @@ export const Taskbar: React.FC<TaskbarProps> = ({
         </div>
 
         {/* Clock & Date + Notification Center */}
-        <div className="relative" ref={notifRef}>
+        {/* Date & Editable Clock */}
+        <div className="relative" ref={clockRef}>
           <button
             type="button"
             onClick={() => {
               sound.playClick();
               setQuickOpen(false);
               setTrayOpen(false);
-              setNotifOpen((v) => !v);
+              setClockOpen((v) => !v);
             }}
-            className={`flex items-center gap-2 px-2 py-1 rounded-md transition-colors cursor-default ${
-              notifOpen ? 'bg-white/15' : 'hover:bg-white/10'
+            className={`flex items-center gap-2 px-2.5 py-1 rounded-md transition-colors cursor-default ${
+              clockOpen ? 'bg-white/15' : 'hover:bg-white/10'
             }`}
-            title="Notifications"
+            title="Date and time"
           >
             <div className="text-right leading-tight">
               <div className="text-[11px] text-white">{timeStr}</div>
               <div className="text-[11px] text-white">{dateStr}</div>
             </div>
-            <div className="relative">
-              <Bell className="w-3.5 h-3.5 text-slate-300" />
-              {notifications.length > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-[#60cdff]" />
-              )}
-            </div>
           </button>
 
-          {notifOpen && (
-            <div className="absolute bottom-12 right-2 w-80 rounded-xl bg-[#242424]/95 backdrop-blur-2xl border border-white/15 shadow-2xl p-4 text-xs text-slate-100 animate-window-open">
-              <div className="flex items-center justify-between mb-3">
-                <span className="font-semibold text-white">Notifications</span>
-                {notifications.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={onClearNotifications}
-                    className="text-[11px] text-[#60cdff] hover:underline cursor-default"
-                  >
-                    Clear all
-                  </button>
-                )}
+          {clockOpen && (
+            <div className="absolute bottom-12 right-2 w-72 rounded-xl bg-[#242424]/95 backdrop-blur-2xl border border-white/15 shadow-2xl p-4 text-xs text-slate-100 animate-window-open space-y-3.5">
+              <div className="flex items-center justify-between border-b border-white/10 pb-2.5">
+                <div className="flex items-center gap-2 font-semibold text-white">
+                  <Clock className="w-3.5 h-3.5 text-sky-400" />
+                  <span>Date &amp; Time</span>
+                </div>
+                <span className="text-[11px] text-slate-400">{dateStr}</span>
               </div>
 
-              {notifications.length === 0 ? (
-                <div className="py-8 text-center text-slate-400">No new notifications</div>
-              ) : (
-                <div className="space-y-2 max-h-60 overflow-y-auto">
-                  {notifications.map((n) => (
-                    <button
-                      key={n.id}
-                      type="button"
-                      onClick={() => {
-                        onOpenNotificationApp(n.appId);
-                        setNotifOpen(false);
-                      }}
-                      className="w-full text-left p-2.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 transition-colors cursor-default"
-                    >
-                      <div className="font-semibold text-white">{n.title}</div>
-                      <div className="text-[11px] text-slate-300 mt-0.5">{n.message}</div>
-                    </button>
-                  ))}
+              <div className="text-center py-2 rounded-lg bg-black/35 border border-white/10 font-mono text-2xl font-bold text-white tracking-wide">
+                {timeStr}
+              </div>
+
+              <div className="space-y-2">
+                <div className="text-[11px] text-slate-400 font-medium">Set System Time</div>
+                <div className="grid grid-cols-3 gap-2">
+                  <select
+                    value={activeClock.hour}
+                    onChange={(e) => {
+                      sound.playClick();
+                      onChangeCustomTime({
+                        ...activeClock,
+                        hour: Number(e.target.value),
+                      });
+                    }}
+                    className="px-2 py-1.5 rounded bg-[#161616] border border-white/15 text-xs text-white focus:outline-none focus:border-sky-400"
+                  >
+                    {Array.from({ length: 12 }, (_, i) => i + 1).map((h) => (
+                      <option key={h} value={h}>
+                        {h}
+                      </option>
+                    ))}
+                  </select>
+
+                  <select
+                    value={activeClock.minute}
+                    onChange={(e) => {
+                      sound.playClick();
+                      onChangeCustomTime({
+                        ...activeClock,
+                        minute: Number(e.target.value),
+                      });
+                    }}
+                    className="px-2 py-1.5 rounded bg-[#161616] border border-white/15 text-xs text-white focus:outline-none focus:border-sky-400"
+                  >
+                    {Array.from({ length: 60 }, (_, m) => m).map((m) => (
+                      <option key={m} value={m}>
+                        {String(m).padStart(2, '0')}
+                      </option>
+                    ))}
+                  </select>
+
+                  <select
+                    value={activeClock.ampm}
+                    onChange={(e) => {
+                      sound.playClick();
+                      onChangeCustomTime({
+                        ...activeClock,
+                        ampm: e.target.value as 'AM' | 'PM',
+                      });
+                    }}
+                    className="px-2 py-1.5 rounded bg-[#161616] border border-white/15 text-xs text-white focus:outline-none focus:border-sky-400"
+                  >
+                    <option value="AM">AM</option>
+                    <option value="PM">PM</option>
+                  </select>
                 </div>
+              </div>
+
+              {customTime && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    sound.playClick();
+                    onChangeCustomTime(null);
+                  }}
+                  className="w-full py-1.5 rounded-md bg-white/10 hover:bg-white/15 text-[11px] text-slate-200 cursor-pointer"
+                >
+                  Sync to Automatic Time
+                </button>
               )}
             </div>
           )}

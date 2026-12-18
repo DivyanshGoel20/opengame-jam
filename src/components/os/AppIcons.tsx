@@ -203,3 +203,40 @@ export const PorchCamIcon: React.FC<{ className?: string }> = ({ className = 'w-
     <circle cx="31" cy="10" r="1.6" fill="#ef4444" />
   </svg>
 );
+
+export const AuthenticatorIcon: React.FC<{ className?: string }> = ({ className = 'w-8 h-8' }) => (
+  <svg viewBox="0 0 48 48" className={className}>
+    <defs>
+      <linearGradient id="authShield" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stopColor="#10b981" />
+        <stop offset="100%" stopColor="#047857" />
+      </linearGradient>
+    </defs>
+    <path
+      d="M24 5 9 11v12c0 9.8 6.4 18.6 15 21 8.6-2.4 15-11.2 15-21V11L24 5Z"
+      fill="url(#authShield)"
+      stroke="#6ee7b7"
+      strokeWidth="1.4"
+    />
+    <rect x="17" y="21" width="14" height="11" rx="2.5" fill="#022c22" />
+    <path d="M20 21v-3a4 4 0 0 1 8 0v3" fill="none" stroke="#ecfdf5" strokeWidth="2.2" strokeLinecap="round" />
+    <circle cx="24" cy="26.5" r="1.6" fill="#34d399" />
+  </svg>
+);
+
+export const CheeseIcon: React.FC<{ className?: string }> = ({ className = 'w-8 h-8' }) => (
+  <svg viewBox="0 0 48 48" className={className}>
+    <path
+      d="M6 21 38 9c3.5 2.5 5 6.8 5 11v15a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3V21Z"
+      fill="#facc15"
+      stroke="#ca8a04"
+      strokeWidth="1.8"
+      strokeLinejoin="round"
+    />
+    <path d="M6 21h37v14a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3V21Z" fill="#eab308" opacity="0.5" />
+    <circle cx="16" cy="29" r="3.4" fill="#a16207" />
+    <circle cx="28" cy="26" r="2.6" fill="#a16207" />
+    <circle cx="34" cy="33" r="3" fill="#a16207" />
+    <circle cx="23" cy="34" r="2" fill="#a16207" />
+  </svg>
+);

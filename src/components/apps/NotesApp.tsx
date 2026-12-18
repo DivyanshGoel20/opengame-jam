@@ -45,13 +45,31 @@ export const NotesApp: React.FC<NotesAppProps> = ({ fileId }) => {
         </div>
       </div>
 
-      {/* Text Area */}
-      <textarea
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-        placeholder="Type something..."
-        className="flex-1 w-full bg-[#191919] p-5 text-sm font-mono text-slate-100 leading-relaxed focus:outline-none resize-none"
-      />
+      {/* Text Area / Cheese-Grid Mode for Mail Password.txt */}
+      {fileNode?.id === 'secret-mail-pw' ? (
+        <div className="flex-1 w-full bg-[#191919] pl-8 pt-6 select-text overflow-auto">
+          <div className="inline-grid grid-cols-8">
+            {text
+              .replace(/\s+/g, '')
+              .split('')
+              .map((ch, idx) => (
+                <div
+                  key={idx}
+                  className="w-9 h-[50px] flex items-center justify-center font-mono text-2xl font-bold text-slate-100"
+                >
+                  {ch}
+                </div>
+              ))}
+          </div>
+        </div>
+      ) : (
+        <textarea
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          placeholder="Type something..."
+          className="flex-1 w-full bg-[#191919] p-5 text-sm font-mono text-slate-100 leading-relaxed focus:outline-none resize-none"
+        />
+      )}
 
       {/* Windows 11 Notepad Status Bar */}
       <div className="h-7 px-4 bg-[#202020] border-t border-white/10 flex items-center justify-between text-[11px] text-slate-400 shrink-0">

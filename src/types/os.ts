@@ -13,6 +13,7 @@ export type AppId =
   | 'minesweeper'
   | 'cards'
   | 'porchcam'
+  | 'authenticator'
   | 'terminal'
   | 'dispatch';
 
@@ -49,6 +50,7 @@ export interface FileNode {
   deleted?: boolean;
   lockedPassword?: string;
   passwordHint?: string;
+  opensAtTime?: string;
   content?: string;
   photoId?: string;
   url?: string;

@@ -5,9 +5,11 @@ import {
   X,
 } from 'lucide-react';
 import {
+  AuthenticatorIcon,
   BrowserIcon,
   CalculatorIcon,
   CardsIcon,
+  CheeseIcon,
   DiaryIcon,
   DownloadsFolderIcon,
   ExplorerIcon,
@@ -26,9 +28,10 @@ import {
 import type { AppId, FileNode, NotificationToast, WindowState } from './types/os';
 import { INITIAL_FILES } from './data/caseData';
 import { StartMenu, type AppCatalogItem } from './components/os/StartMenu';
-import { Taskbar } from './components/os/Taskbar';
+import { Taskbar, type CustomClockTime } from './components/os/Taskbar';
 import { WindowFrame } from './components/os/WindowFrame';
 import { DesktopPhysicsItems } from './components/os/DesktopPhysicsItems';
+import { CheeseOverlay } from './components/os/CheeseOverlay';
 import { HomeScreen, type SaveSlotMeta } from './components/os/HomeScreen';
 import { IntroCutscene } from './components/os/IntroCutscene';
 import { FileExplorerApp } from './components/apps/FileExplorerApp';
@@ -44,6 +47,7 @@ import { DiaryApp } from './components/apps/DiaryApp';
 import { MinesweeperApp } from './components/apps/MinesweeperApp';
 import { CardGameApp } from './components/apps/CardGameApp';
 import { PorchCamApp, type PorchCapturePayload } from './components/apps/PorchCamApp';
+import { AuthenticatorApp } from './components/apps/AuthenticatorApp';
 import { sound } from './utils/sound';
 
 const GAME_TITLE = 'UNSENT';
@@ -147,6 +151,13 @@ const APP_CATALOG: AppCatalogItem[] = [
     icon: <PorchCamIcon className="w-11 h-11" />,
   },
   {
+    id: 'authenticator',
+    name: 'Authenticator',
+    subtitle: '2FA verification codes',
+    category: 'Productivity',
+    icon: <AuthenticatorIcon className="w-11 h-11" />,
+  },
+  {
     id: 'notes',
     name: 'Notepad',
     subtitle: 'Text editor',
@@ -204,6 +215,7 @@ const DEFAULT_SIZE: Record<string, { w: number; h: number }> = {
   minesweeper: { w: 420, h: 460 },
   cards: { w: 480, h: 520 },
   porchcam: { w: 780, h: 540 },
+  authenticator: { w: 400, h: 430 },
 };
 
 export function App() {
@@ -274,6 +286,8 @@ export function App() {
   const [notifications, setNotifications] = useState<NotificationToast[]>([]);
   const [contextMenu, setContextMenu] = useState<{ x: number; y: number } | null>(null);
   const [endingTriggered, setEndingTriggered] = useState(false);
+  const [cheeseOpen, setCheeseOpen] = useState(false);
+  const [customTime, setCustomTime] = useState<CustomClockTime | null>(null);
   const [cookieSpawnCount, setCookieSpawnCount] = useState(0);
 
   useEffect(() => {
@@ -488,6 +502,18 @@ export function App() {
     setActiveWindowId(id);
   };
 
+  const currentTimeStr = (() => {
+    if (customTime) {
+      return `${customTime.hour}:${String(customTime.minute).padStart(2, '0')} ${customTime.ampm}`;
+    }
+    const d = new Date();
+    const h24 = d.getHours();
+    const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+    const m = String(d.getMinutes()).padStart(2, '0');
+    const ap = h24 >= 12 ? 'PM' : 'AM';
+    return `${h12}:${m} ${ap}`;
+  })();
+
   const renderAppContent = (win: WindowState) => {
     switch (win.appId) {
       case 'explorer':
@@ -495,6 +521,7 @@ export function App() {
           <FileExplorerApp
             initialFolderId={win.payload?.folderId as string | undefined}
             downloadedCaptures={downloadedCaptures}
+            currentTimeStr={currentTimeStr}
             onOpenPhoto={(photoId) => openApp('photos', { photoId })}
             onOpenPdf={(fileId, name) => openApp('pdf', { fileId }, name)}
             onOpenTextFile={(fileId, name) =>
@@ -553,6 +580,8 @@ export function App() {
             }
           />
         );
+      case 'authenticator':
+        return <AuthenticatorApp />;
       default:
         return null;
     }
@@ -626,9 +655,15 @@ export function App() {
             onOpen: () => openApp('explorer', { folderId: 'recycle' }),
           },
           ...APP_CATALOG.filter((app) =>
-            ['explorer', 'browser', 'messages', 'photos', 'diary', 'porchcam'].includes(
-              app.id
-            )
+            [
+              'explorer',
+              'browser',
+              'messages',
+              'photos',
+              'diary',
+              'porchcam',
+              'authenticator',
+            ].includes(app.id)
           ).map((app) => ({
             id: app.id,
             name: app.name,
@@ -679,6 +714,21 @@ export function App() {
             name: 'Downloads',
             icon: <DownloadsFolderIcon className="w-11 h-11" />,
             onOpen: () => openApp('explorer', { folderId: 'downloads' }),
+          },
+          {
+            id: 'dt-secret',
+            name: 'SECRET',
+            icon: <FolderYellowIcon className="w-11 h-11" />,
+            onOpen: () => openApp('explorer', { folderId: 'secret-root' }),
+          },
+          {
+            id: 'dt-cheese-exe',
+            name: 'Cheese.exe',
+            icon: <CheeseIcon className="w-11 h-11" />,
+            onOpen: () => {
+              sound.playClick();
+              setCheeseOpen(true);
+            },
           },
           ...downloadedCaptures.map((cap) => ({
             id: `dt-cap-${cap.id}`,
@@ -1040,6 +1090,9 @@ export function App() {
         onUnlockDiary={() => setDiaryUnlocked(true)}
       />
 
+      {/* Draggable Translucent Cheese.exe */}
+      {cheeseOpen && <CheeseOverlay onClose={() => setCheeseOpen(false)} />}
+
       {/* Windows 11 Taskbar */}
       <Taskbar
         apps={APP_CATALOG}
@@ -1049,18 +1102,17 @@ export function App() {
         wifiConnected={wifiConnected}
         volume={volume}
         screenBrightness={screenBrightness}
-        notifications={notifications}
+        customTime={customTime}
         onToggleStart={() => setStartOpen((v) => !v)}
         onAppClick={handleTaskbarAppClick}
         onToggleWifi={() => setWifiConnected((w) => !w)}
         onChangeVolume={setVolume}
         onChangeBrightness={setScreenBrightness}
+        onChangeCustomTime={setCustomTime}
         onShowDesktop={() => {
           setWindows((prev) => prev.map((w) => ({ ...w, isMinimized: true })));
           setActiveWindowId(null);
         }}
-        onClearNotifications={() => setNotifications([])}
-        onOpenNotificationApp={(appId) => openApp(appId)}
       />
 
       {/* Ending Cutscene Trigger Placeholder */}
