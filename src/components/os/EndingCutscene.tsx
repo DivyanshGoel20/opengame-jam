@@ -71,14 +71,35 @@ export const EndingCutscene: React.FC<EndingCutsceneProps> = ({ onMainMenu }) =>
     return (
       <div
         onClick={() => onMainMenuRef.current()}
-        className="fixed inset-0 z-[10000] bg-black flex flex-col items-center justify-center p-6 select-none cursor-pointer animate-window-open"
+        className="fixed inset-0 z-[10000] bg-black flex flex-col items-center justify-center p-6 select-none cursor-pointer overflow-hidden animate-window-open"
       >
-        <div className="text-center space-y-3">
-          <div className="text-xs font-mono tracking-[0.35em] uppercase text-slate-500">
+        {/* Subtle cinematic ambient vignette glow */}
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background:
+              'radial-gradient(circle at 50% 48%, rgba(56, 189, 248, 0.08) 0%, rgba(0, 0, 0, 0) 58%)',
+          }}
+        />
+
+        <div className="relative text-center space-y-6 max-w-md">
+          <div className="text-3xl sm:text-4xl font-bold tracking-[0.42em] uppercase text-white/95 pl-[0.42em]">
             UNSENT
           </div>
-          <div className="text-xl sm:text-2xl font-light tracking-wide text-white">
-            A game by Divyansh Goel
+
+          <div className="w-24 h-px mx-auto bg-gradient-to-r from-transparent via-white/35 to-transparent" />
+
+          <div className="space-y-1.5">
+            <div className="text-[10px] font-mono tracking-[0.38em] uppercase text-slate-400">
+              A Game By
+            </div>
+            <div className="text-2xl sm:text-3xl font-light tracking-[0.14em] text-slate-100">
+              Divyansh Goel
+            </div>
+          </div>
+
+          <div className="pt-4 text-[11px] tracking-[0.25em] uppercase text-slate-500">
+            Thank you for playing
           </div>
         </div>
       </div>

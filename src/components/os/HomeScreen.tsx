@@ -202,9 +202,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           )}
         </div>
 
-        <div className="text-[11px] tracking-[0.2em] uppercase text-slate-500">
-          v1.0
-        </div>
+        <div />
       </div>
     </div>
   );
