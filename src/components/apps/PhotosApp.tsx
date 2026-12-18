@@ -1,27 +1,49 @@
 import React, { useState } from 'react';
 import { Calendar, Camera, MapPin } from 'lucide-react';
 import { INITIAL_PHOTOS } from '../../data/caseData';
+import type { PorchCapturePayload } from './PorchCamApp';
 import { sound } from '../../utils/sound';
 
 interface PhotosAppProps {
   initialPhotoId?: string;
+  downloadedCaptures?: PorchCapturePayload[];
 }
 
-export const PhotosApp: React.FC<PhotosAppProps> = ({ initialPhotoId }) => {
+export const PhotosApp: React.FC<PhotosAppProps> = ({
+  initialPhotoId,
+  downloadedCaptures = [],
+}) => {
+  const allPhotos = [
+    ...INITIAL_PHOTOS,
+    ...downloadedCaptures.map((cap) => ({
+      id: cap.id,
+      title: cap.title,
+      filename: cap.filename,
+      dateTaken: cap.dateTaken,
+      location: 'Front Porch',
+      device: 'PorchCam',
+      resolution: '800 × 450',
+      imageUrl: cap.imageUrl,
+      qrData: cap.qrData,
+      sceneLabel: cap.title,
+      accentColor: '#38bdf8',
+    })),
+  ];
+
   const [selectedId, setSelectedId] = useState<string>(
-    initialPhotoId || INITIAL_PHOTOS[0].id
+    initialPhotoId || allPhotos[0].id
   );
 
-  const photo = INITIAL_PHOTOS.find((p) => p.id === selectedId) || INITIAL_PHOTOS[0];
+  const photo = allPhotos.find((p) => p.id === selectedId) || allPhotos[0];
 
   return (
     <div className="flex h-full text-slate-200 bg-[#191919]">
       {/* Left Gallery Strip */}
       <div className="w-44 shrink-0 border-r border-white/10 bg-[#202020] p-2.5 overflow-y-auto space-y-2">
         <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 px-1">
-          Photos ({INITIAL_PHOTOS.length})
+          Photos ({allPhotos.length})
         </div>
-        {INITIAL_PHOTOS.map((item) => {
+        {allPhotos.map((item) => {
           const active = item.id === photo.id;
           return (
             <button

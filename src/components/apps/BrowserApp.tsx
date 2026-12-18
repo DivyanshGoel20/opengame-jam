@@ -32,7 +32,8 @@ import {
   INITIAL_PHOTOS,
   INITIAL_SOCIAL_POSTS,
 } from '../../data/caseData';
-import type { EmailMessage, FileNode, SocialPost } from '../../types/os';
+import type { EmailMessage, FileNode, PhotoItem, SocialPost } from '../../types/os';
+import type { PorchCapturePayload } from './PorchCamApp';
 import { sound } from '../../utils/sound';
 
 interface TabItem {
@@ -60,11 +61,13 @@ const resolveTitle = (url: string) => {
 
 interface BrowserAppProps {
   wifiConnected: boolean;
+  downloadedCaptures?: PorchCapturePayload[];
   onAcceptCookie?: () => void;
 }
 
 export const BrowserApp: React.FC<BrowserAppProps> = ({
   wifiConnected,
+  downloadedCaptures = [],
   onAcceptCookie,
 }) => {
   const [tabs, setTabs] = useState<TabItem[]>([
@@ -517,7 +520,7 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
     );
   };
 
-  const handleSelectQrImage = (file: FileNode) => {
+  const handleSelectQrImage = (file: FileNode, extraPhoto?: PhotoItem) => {
     sound.playClick();
     setQrPickerOpen(false);
     setQrPickedFile(file);
@@ -525,7 +528,8 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
     setQrScanning(true);
 
     window.setTimeout(() => {
-      const photo = INITIAL_PHOTOS.find((p) => p.id === file.photoId);
+      const photo =
+        extraPhoto || INITIAL_PHOTOS.find((p) => p.id === file.photoId);
       setQrScanning(false);
       if (photo?.qrData) {
         sound.playUnlock();
@@ -537,16 +541,129 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
     }, 650);
   };
 
+  const renderPortfolioPage = () => (
+    <div className="h-full overflow-y-auto bg-[#0f1115] text-slate-200 p-6 sm:p-10">
+      <div className="max-w-4xl mx-auto space-y-10">
+        {/* Header */}
+        <header className="border-b border-white/10 pb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <div className="text-xs uppercase tracking-[0.2em] text-sky-400 font-semibold">
+              Portfolio
+            </div>
+            <h1 className="text-3xl font-bold text-white mt-1">Julian Vance</h1>
+            <p className="text-sm text-slate-400 mt-1">
+              Freelance Visual Designer &amp; Web Developer • Harbor City
+            </p>
+          </div>
+          <span className="text-xs text-slate-400">Available for select projects</span>
+        </header>
+
+        {/* Works Grid */}
+        <section className="space-y-4">
+          <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+            Selected Works
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            {[
+              {
+                title: 'Harbor Transit Rebrand',
+                tag: 'Identity • 2025',
+                desc: 'Signage, route maps, and digital display system for North Harbor.',
+                grad: 'from-sky-900/60 to-slate-900',
+              },
+              {
+                title: 'Nocturne Gallery',
+                tag: 'Web Design • 2025',
+                desc: 'Minimalist dark-mode exhibition site for local night photography.',
+                grad: 'from-indigo-900/60 to-slate-900',
+              },
+              {
+                title: 'Pulse UI Kit',
+                tag: 'Product • 2026',
+                desc: 'Component library and micro-interaction system for web apps.',
+                grad: 'from-emerald-900/50 to-slate-900',
+              },
+            ].map((work) => (
+              <div
+                key={work.title}
+                className={`rounded-xl bg-gradient-to-br ${work.grad} border border-white/10 p-5 space-y-2`}
+              >
+                <div className="text-[11px] text-sky-300 font-medium">{work.tag}</div>
+                <div className="text-base font-semibold text-white">{work.title}</div>
+                <p className="text-xs text-slate-400 leading-relaxed">{work.desc}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Contact Section */}
+        <section className="rounded-xl bg-white/[0.04] border border-white/10 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 className="text-base font-semibold text-white">Contact Me</h2>
+            <p className="text-xs text-slate-400 mt-1">
+              For commissions, inquiries, or collaborations, reach me on this mail:
+            </p>
+          </div>
+          <div className="px-4 py-2.5 rounded-lg bg-black/50 border border-sky-400/30 font-mono text-sm text-sky-300 select-all">
+            j.vance@oakridge.edu
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+
   const renderQrApp = () => {
     const pickerFolders = INITIAL_FILES.filter(
       (f) => f.parentId === null && f.type === 'folder' && f.id !== 'recycle'
     );
-    const pickerFiles = INITIAL_FILES.filter(
+    const baseFiles = INITIAL_FILES.filter(
       (f) => f.parentId === qrPickerFolderId && f.type === 'image'
     );
-    const pickedPhoto = qrPickedFile
-      ? INITIAL_PHOTOS.find((p) => p.id === qrPickedFile.photoId)
-      : null;
+    const extraDesktopFiles: { file: FileNode; photo: PhotoItem }[] =
+      qrPickerFolderId === 'desktop'
+        ? downloadedCaptures.map((cap) => ({
+            file: {
+              id: cap.id,
+              name: cap.filename,
+              type: 'image',
+              parentId: 'desktop',
+              size: '1.2 MB',
+              modified: cap.dateTaken,
+              photoId: cap.id,
+            },
+            photo: {
+              id: cap.id,
+              title: cap.title,
+              filename: cap.filename,
+              dateTaken: cap.dateTaken,
+              location: 'Front Porch',
+              device: 'PorchCam',
+              resolution: '800 × 450',
+              imageUrl: cap.imageUrl,
+              qrData: cap.qrData,
+              sceneLabel: cap.title,
+              accentColor: '#38bdf8',
+            },
+          }))
+        : [];
+
+    const pickedPhoto =
+      downloadedCaptures
+        .map((cap) => ({
+          id: cap.id,
+          title: cap.title,
+          filename: cap.filename,
+          dateTaken: cap.dateTaken,
+          location: 'Front Porch',
+          device: 'PorchCam',
+          resolution: '800 × 450',
+          imageUrl: cap.imageUrl,
+          qrData: cap.qrData,
+          sceneLabel: cap.title,
+          accentColor: '#38bdf8',
+        }))
+        .find((p) => p.id === qrPickedFile?.photoId) ||
+      (qrPickedFile ? INITIAL_PHOTOS.find((p) => p.id === qrPickedFile.photoId) : null);
 
     return (
       <div className="relative h-full overflow-y-auto bg-[#111827] text-slate-100 p-6 sm:p-10 flex items-center justify-center">
@@ -602,7 +719,26 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
                   : 'bg-white/5 border-white/10 text-slate-300'
               }`}
             >
-              {qrResult.text}
+              {qrResult.ok && qrResult.text.startsWith('http') ? (
+                <div className="flex items-center justify-between gap-2">
+                  <span>QR Found:</span>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      if (e.ctrlKey || e.metaKey) {
+                        openInNewTab(qrResult.text);
+                      } else {
+                        navigateTab(qrResult.text);
+                      }
+                    }}
+                    className="text-sky-300 hover:underline font-semibold cursor-pointer"
+                  >
+                    {qrResult.text}
+                  </button>
+                </div>
+              ) : (
+                qrResult.text
+              )}
             </div>
           )}
         </div>
@@ -651,17 +787,31 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
                 </div>
 
                 <div className="flex-1 p-3 overflow-y-auto bg-[#161616]">
-                  {pickerFiles.length === 0 ? (
+                  {baseFiles.length === 0 && extraDesktopFiles.length === 0 ? (
                     <div className="h-full flex items-center justify-center text-xs text-slate-500">
                       No images in this folder
                     </div>
                   ) : (
                     <div className="space-y-1">
-                      {pickerFiles.map((file) => (
+                      {baseFiles.map((file) => (
                         <button
                           key={file.id}
                           type="button"
                           onClick={() => handleSelectQrImage(file)}
+                          className="w-full flex items-center justify-between px-3 py-2 rounded hover:bg-white/10 text-left cursor-default"
+                        >
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <ImageIcon className="w-4 h-4 text-sky-400 shrink-0" />
+                            <span className="text-xs text-slate-100 truncate">{file.name}</span>
+                          </div>
+                          <span className="text-[10px] text-slate-400">{file.size}</span>
+                        </button>
+                      ))}
+                      {extraDesktopFiles.map(({ file, photo }) => (
+                        <button
+                          key={file.id}
+                          type="button"
+                          onClick={() => handleSelectQrImage(file, photo)}
                           className="w-full flex items-center justify-between px-3 py-2 rounded hover:bg-white/10 text-left cursor-default"
                         >
                           <div className="flex items-center gap-2.5 min-w-0">
@@ -829,6 +979,7 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
     if (matchedPage?.kind === 'mail') return renderMailApp();
     if (matchedPage?.kind === 'social') return renderSocialApp();
     if (matchedPage?.kind === 'qr') return renderQrApp();
+    if (matchedPage?.kind === 'portfolio') return renderPortfolioPage();
 
     // 404 Page for any unknown URL
     return (

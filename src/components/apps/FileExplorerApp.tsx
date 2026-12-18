@@ -9,10 +9,12 @@ import {
 } from 'lucide-react';
 import type { FileNode } from '../../types/os';
 import { INITIAL_FILES } from '../../data/caseData';
+import type { PorchCapturePayload } from './PorchCamApp';
 import { sound } from '../../utils/sound';
 
 interface FileExplorerAppProps {
   initialFolderId?: string;
+  downloadedCaptures?: PorchCapturePayload[];
   onOpenPhoto?: (photoId: string) => void;
   onOpenPdf?: (fileId: string, name: string) => void;
   onOpenTextFile?: (fileId: string, name: string) => void;
@@ -20,6 +22,7 @@ interface FileExplorerAppProps {
 
 export const FileExplorerApp: React.FC<FileExplorerAppProps> = ({
   initialFolderId,
+  downloadedCaptures = [],
   onOpenPhoto,
   onOpenPdf,
   onOpenTextFile,
@@ -35,9 +38,23 @@ export const FileExplorerApp: React.FC<FileExplorerAppProps> = ({
   const rootFolders = INITIAL_FILES.filter((f) => f.parentId === null && f.type === 'folder');
   const currentFolder = rootFolders.find((f) => f.id === currentFolderId);
 
-  const filesInFolder = INITIAL_FILES.filter(
-    (f) => f.parentId === currentFolderId && !f.hidden
-  );
+  const extraDesktopFiles: FileNode[] =
+    currentFolderId === 'desktop'
+      ? downloadedCaptures.map((cap) => ({
+          id: cap.id,
+          name: cap.filename,
+          type: 'image',
+          parentId: 'desktop',
+          size: '1.2 MB',
+          modified: cap.dateTaken,
+          photoId: cap.id,
+        }))
+      : [];
+
+  const filesInFolder = [
+    ...INITIAL_FILES.filter((f) => f.parentId === currentFolderId && !f.hidden),
+    ...extraDesktopFiles,
+  ];
 
   const handleSelectFile = (file: FileNode) => {
     sound.playClick();

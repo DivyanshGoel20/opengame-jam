@@ -774,6 +774,11 @@ export const INITIAL_BROWSER_PAGES: BrowserPage[] = [
     title: 'QuickQR — Online QR Scanner',
     kind: 'qr',
   },
+  {
+    url: 'https://julianvance.design',
+    title: 'Julian Vance — Portfolio',
+    kind: 'portfolio',
+  },
 ];
 
 export const INITIAL_SOCIAL_POSTS: SocialPost[] = [

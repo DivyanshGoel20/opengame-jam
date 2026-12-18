@@ -18,6 +18,7 @@ import {
   PaintIcon,
   PdfDocIcon,
   PhotosIcon,
+  PorchCamIcon,
   RecycleBinIcon,
   SnakeIcon,
   TextDocIcon,
@@ -42,6 +43,7 @@ import { PaintApp } from './components/apps/PaintApp';
 import { DiaryApp } from './components/apps/DiaryApp';
 import { MinesweeperApp } from './components/apps/MinesweeperApp';
 import { CardGameApp } from './components/apps/CardGameApp';
+import { PorchCamApp, type PorchCapturePayload } from './components/apps/PorchCamApp';
 import { sound } from './utils/sound';
 
 const GAME_TITLE = 'UNSENT';
@@ -63,6 +65,7 @@ interface SavedSlotData {
   introSeen?: boolean;
   readThreadIds?: string[];
   iconCells?: Record<string, { col: number; row: number }>;
+  downloadedCaptures?: PorchCapturePayload[];
 }
 
 function readSlotData(slotId: number): SavedSlotData | null {
@@ -137,6 +140,13 @@ const APP_CATALOG: AppCatalogItem[] = [
     icon: <DiaryIcon className="w-11 h-11" />,
   },
   {
+    id: 'porchcam',
+    name: 'PorchView',
+    subtitle: 'Front door camera',
+    category: 'Media & Personal',
+    icon: <PorchCamIcon className="w-11 h-11" />,
+  },
+  {
     id: 'notes',
     name: 'Notepad',
     subtitle: 'Text editor',
@@ -193,6 +203,7 @@ const DEFAULT_SIZE: Record<string, { w: number; h: number }> = {
   diary: { w: 760, h: 520 },
   minesweeper: { w: 420, h: 460 },
   cards: { w: 480, h: 520 },
+  porchcam: { w: 780, h: 540 },
 };
 
 export function App() {
@@ -237,6 +248,9 @@ export function App() {
   const [iconCells, setIconCells] = useState<
     Record<string, { col: number; row: number }>
   >(() => initialSave?.iconCells || {});
+  const [downloadedCaptures, setDownloadedCaptures] = useState<PorchCapturePayload[]>(
+    () => initialSave?.downloadedCaptures || []
+  );
   const [dragIcon, setDragIcon] = useState<{
     id: string;
     x: number;
@@ -291,6 +305,7 @@ export function App() {
         introSeen,
         readThreadIds,
         iconCells,
+        downloadedCaptures,
       };
       localStorage.setItem(slotKey(activeSlotId), JSON.stringify(payload));
       localStorage.setItem(ACTIVE_SLOT_KEY, String(activeSlotId));
@@ -311,6 +326,7 @@ export function App() {
     introSeen,
     readThreadIds,
     iconCells,
+    downloadedCaptures,
   ]);
 
   const handleSelectSlot = useCallback((slotId: number) => {
@@ -328,6 +344,7 @@ export function App() {
     setIntroSeen(existing?.introSeen ?? Boolean(existing));
     setReadThreadIds(existing?.readThreadIds || []);
     setIconCells(existing?.iconCells || {});
+    setDownloadedCaptures(existing?.downloadedCaptures || []);
     setStartOpen(false);
     setSelectedIcon(null);
     setActiveSlotId(slotId);
@@ -476,6 +493,7 @@ export function App() {
         return (
           <FileExplorerApp
             initialFolderId={win.payload?.folderId as string | undefined}
+            downloadedCaptures={downloadedCaptures}
             onOpenPhoto={(photoId) => openApp('photos', { photoId })}
             onOpenPdf={(fileId, name) => openApp('pdf', { fileId }, name)}
             onOpenTextFile={(fileId, name) =>
@@ -487,6 +505,7 @@ export function App() {
         return (
           <PhotosApp
             initialPhotoId={win.payload?.photoId as string | undefined}
+            downloadedCaptures={downloadedCaptures}
           />
         );
       case 'messages':
@@ -506,6 +525,7 @@ export function App() {
         return (
           <BrowserApp
             wifiConnected={wifiConnected}
+            downloadedCaptures={downloadedCaptures}
             onAcceptCookie={() => setCookieSpawnCount((c) => c + 1)}
           />
         );
@@ -521,6 +541,16 @@ export function App() {
         return <MinesweeperApp />;
       case 'cards':
         return <CardGameApp />;
+      case 'porchcam':
+        return (
+          <PorchCamApp
+            onDownloadCapture={(cap) =>
+              setDownloadedCaptures((prev) =>
+                prev.some((p) => p.id === cap.id) ? prev : [...prev, cap]
+              )
+            }
+          />
+        );
       default:
         return null;
     }
@@ -594,7 +624,9 @@ export function App() {
             onOpen: () => openApp('explorer', { folderId: 'recycle' }),
           },
           ...APP_CATALOG.filter((app) =>
-            ['explorer', 'browser', 'messages', 'photos', 'diary'].includes(app.id)
+            ['explorer', 'browser', 'messages', 'photos', 'diary', 'porchcam'].includes(
+              app.id
+            )
           ).map((app) => ({
             id: app.id,
             name: app.name,
@@ -646,6 +678,12 @@ export function App() {
             icon: <DownloadsFolderIcon className="w-11 h-11" />,
             onOpen: () => openApp('explorer', { folderId: 'downloads' }),
           },
+          ...downloadedCaptures.map((cap) => ({
+            id: `dt-cap-${cap.id}`,
+            name: cap.filename,
+            icon: <PhotosIcon className="w-11 h-11" />,
+            onOpen: () => openApp('photos', { photoId: cap.id }),
+          })),
         ];
 
         const padX = 12;

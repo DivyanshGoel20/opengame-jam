@@ -12,6 +12,7 @@ export type AppId =
   | 'diary'
   | 'minesweeper'
   | 'cards'
+  | 'porchcam'
   | 'terminal'
   | 'dispatch';
 
@@ -110,7 +111,7 @@ export interface MusicTrack {
 export interface BrowserPage {
   url: string;
   title: string;
-  kind: 'news' | 'mail' | 'social' | 'qr';
+  kind: 'news' | 'mail' | 'social' | 'qr' | 'portfolio';
 }
 
 export interface SocialComment {

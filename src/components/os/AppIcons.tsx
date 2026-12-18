@@ -186,3 +186,20 @@ export const DownloadsFolderIcon: React.FC<{ className?: string }> = ({ classNam
     <path d="M24 22v10m0 0-4-4m4 4 4-4" stroke="#ffffff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
   </svg>
 );
+
+export const PorchCamIcon: React.FC<{ className?: string }> = ({ className = 'w-8 h-8' }) => (
+  <svg viewBox="0 0 48 48" className={className}>
+    <defs>
+      <linearGradient id="camBody" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stopColor="#334155" />
+        <stop offset="100%" stopColor="#0f172a" />
+      </linearGradient>
+    </defs>
+    <rect x="11" y="5" width="26" height="38" rx="6" fill="url(#camBody)" stroke="#475569" strokeWidth="1.4" />
+    <circle cx="24" cy="18" r="8.5" fill="#020617" stroke="#38bdf8" strokeWidth="1.6" />
+    <circle cx="24" cy="18" r="4.5" fill="#0ea5e9" opacity="0.75" />
+    <circle cx="22.5" cy="16.5" r="1.5" fill="#e0f2fe" />
+    <circle cx="24" cy="34" r="3.5" fill="#020617" stroke="#94a3b8" strokeWidth="1.2" />
+    <circle cx="31" cy="10" r="1.6" fill="#ef4444" />
+  </svg>
+);
