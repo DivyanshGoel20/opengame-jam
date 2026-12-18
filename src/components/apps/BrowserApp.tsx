@@ -113,7 +113,8 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
   const [historyOpen, setHistoryOpen] = useState(false);
 
   // SOS Report state
-  const [sosName, setSosName] = useState('');
+  const [sosVictimName, setSosVictimName] = useState('');
+  const [sosSuspectName, setSosSuspectName] = useState('');
   const [sosAddress, setSosAddress] = useState('');
   const [sosType, setSosType] = useState('');
   const [sosUrgency, setSosUrgency] = useState('');
@@ -1275,11 +1276,11 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
 
   const handleSosSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const cleanName = sosName.trim().toLowerCase().replace(/\s+/g, ' ');
+    const cleanVictim = sosVictimName.trim().toLowerCase().replace(/\s+/g, ' ');
+    const cleanSuspect = sosSuspectName.trim().toLowerCase().replace(/\s+/g, ' ');
     const cleanAddr = sosAddress.trim().toLowerCase().replace(/[^a-z0-9\s]/g, ' ');
-    const nameOk =
-      (cleanName.includes('julian') && cleanName.includes('vance')) ||
-      (cleanName.includes('maya') && cleanName.includes('lin'));
+    const victimOk = cleanVictim.includes('maya') && cleanVictim.includes('lin');
+    const suspectOk = cleanSuspect.includes('julian') && cleanSuspect.includes('vance');
     const addrOk =
       cleanAddr.includes('418') &&
       cleanAddr.includes('harbor') &&
@@ -1287,7 +1288,7 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
     const typeOk = sosType === 'kidnapping' || sosType === 'missing';
     const urgencyOk = sosUrgency === 'critical' || sosUrgency === 'high';
 
-    if (nameOk && addrOk && typeOk && urgencyOk) {
+    if (victimOk && suspectOk && addrOk && typeOk && urgencyOk) {
       sound.playUnlock();
       setSosFeedback(null);
       onTriggerEnding?.();
@@ -1325,17 +1326,32 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
           onSubmit={handleSosSubmit}
           className="rounded-xl bg-white/[0.04] border border-white/10 p-6 space-y-4 shadow-xl"
         >
-          <div className="space-y-1.5">
-            <label className="block text-xs font-semibold text-slate-300">
-              Victim or Suspect Name
-            </label>
-            <input
-              type="text"
-              value={sosName}
-              onChange={(e) => setSosName(e.target.value)}
-              placeholder="Enter full name..."
-              className="w-full px-3.5 py-2.5 rounded-lg bg-[#161922] border border-white/15 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-rose-400"
-            />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <label className="block text-xs font-semibold text-slate-300">
+                Victim Name
+              </label>
+              <input
+                type="text"
+                value={sosVictimName}
+                onChange={(e) => setSosVictimName(e.target.value)}
+                placeholder="Missing person's full name..."
+                className="w-full px-3.5 py-2.5 rounded-lg bg-[#161922] border border-white/15 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-rose-400"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="block text-xs font-semibold text-slate-300">
+                Suspect Name
+              </label>
+              <input
+                type="text"
+                value={sosSuspectName}
+                onChange={(e) => setSosSuspectName(e.target.value)}
+                placeholder="Suspect's full name..."
+                className="w-full px-3.5 py-2.5 rounded-lg bg-[#161922] border border-white/15 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-rose-400"
+              />
+            </div>
           </div>
 
           <div className="space-y-1.5">
