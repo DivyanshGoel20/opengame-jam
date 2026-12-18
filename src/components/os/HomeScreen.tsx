@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
-import { Trash2 } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { og } from '@opengamehq/sdk';
+import { Maximize, Trash2 } from 'lucide-react';
 import { sound } from '../../utils/sound';
 
 export interface SaveSlotMeta {
@@ -31,6 +32,26 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 }) => {
   const [view, setView] = useState<'main' | 'slots'>('main');
   const [fullPrompt, setFullPrompt] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+
+  useEffect(() => {
+    const update = () =>
+      setIsFullscreen(og.fullscreen.active || !!document.fullscreenElement);
+    const stop = og.fullscreen.onChange(update);
+    document.addEventListener('fullscreenchange', update);
+    og.ready();
+    return () => {
+      stop();
+      document.removeEventListener('fullscreenchange', update);
+    };
+  }, []);
+
+  // On OpenGame only the page around the game can go fullscreen, so ask it.
+  const goFullscreen = () => {
+    sound.playClick();
+    if (og.env.connected) og.fullscreen.request();
+    else document.documentElement.requestFullscreen?.().catch(() => {});
+  };
 
   const latestOccupied = [...slots]
     .filter((s) => s.occupied)
@@ -202,7 +223,18 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           )}
         </div>
 
-        <div />
+        <div className="h-5">
+          {!isFullscreen && (
+            <button
+              type="button"
+              onClick={goFullscreen}
+              className="flex items-center gap-2.5 text-xs tracking-[0.18em] uppercase text-slate-400 hover:text-white transition-colors cursor-pointer"
+            >
+              <Maximize className="w-4 h-4 text-sky-400" />
+              Best played in fullscreen
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );
