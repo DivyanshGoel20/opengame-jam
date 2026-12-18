@@ -11,6 +11,7 @@ import {
   Wifi,
 } from 'lucide-react';
 import { sound } from '../../utils/sound';
+import { fnv1aHex } from '../../utils/hash';
 
 export interface PorchCapturePayload {
   id: string;
@@ -98,7 +99,7 @@ export const PorchCamApp: React.FC<PorchCamAppProps> = ({ onDownloadCapture }) =
 
   const handleUnlockSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (passwordInput.trim().toUpperCase() === 'KN5DQ') {
+    if (fnv1aHex(passwordInput.trim().toUpperCase()) === '45c69f4') {
       sound.playUnlock();
       setPasswordError(false);
       setUnlocked(true);

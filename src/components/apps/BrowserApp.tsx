@@ -39,6 +39,7 @@ import type { EmailMessage, FileNode, PhotoItem, SocialPost } from '../../types/
 import type { PorchCapturePayload } from './PorchCamApp';
 import { sound } from '../../utils/sound';
 import { getPulseFeedTotp } from '../../utils/totp';
+import { fnv1aHex } from '../../utils/hash';
 
 interface TabItem {
   id: string;
@@ -218,7 +219,7 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              if (mailPasswordInput.trim() === '739204') {
+              if (fnv1aHex(mailPasswordInput.trim()) === '6a3afdcc') {
                 sound.playUnlock();
                 setMailPasswordError(false);
                 setMailUnlocked(true);

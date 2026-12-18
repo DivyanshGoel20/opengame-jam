@@ -2,8 +2,9 @@ import React, { useEffect, useState } from 'react';
 import { Check, Copy, Lock, ShieldCheck } from 'lucide-react';
 import { sound } from '../../utils/sound';
 import { getPulseFeedTotp } from '../../utils/totp';
+import { fnv1aHex } from '../../utils/hash';
 
-const AUTH_PASSWORD = '256056';
+const AUTH_PASS_HASH = 'c56cba3d';
 
 export const AuthenticatorApp: React.FC = () => {
   const [unlocked, setUnlocked] = useState(false);
@@ -21,7 +22,7 @@ export const AuthenticatorApp: React.FC = () => {
 
   const handleUnlock = (e: React.FormEvent) => {
     e.preventDefault();
-    if (pinInput.trim() === AUTH_PASSWORD) {
+    if (fnv1aHex(pinInput.trim()) === AUTH_PASS_HASH) {
       sound.playUnlock();
       setPinError(false);
       setUnlocked(true);
