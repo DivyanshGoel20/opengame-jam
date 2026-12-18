@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { sound } from '../../utils/sound';
+import { LaptopLogo } from './LaptopLogo';
+import { TearFilter } from './TearFilter';
 
 interface EndingCutsceneProps {
   onMainMenu: () => void;
@@ -63,7 +65,7 @@ export const EndingCutscene: React.FC<EndingCutsceneProps> = ({ onMainMenu }) =>
     if (!finished) return;
     const timer = window.setTimeout(() => {
       onMainMenuRef.current();
-    }, 3500);
+    }, 9000);
     return () => window.clearTimeout(timer);
   }, [finished]);
 
@@ -73,32 +75,51 @@ export const EndingCutscene: React.FC<EndingCutsceneProps> = ({ onMainMenu }) =>
         onClick={() => onMainMenuRef.current()}
         className="fixed inset-0 z-[10000] bg-black flex flex-col items-center justify-center p-6 select-none cursor-pointer overflow-hidden animate-window-open"
       >
-        {/* Subtle cinematic ambient vignette glow */}
+        {/* The reunion, held behind the credits */}
+        <img
+          src="./ending/panel_3.webp"
+          alt=""
+          className="credits-backdrop absolute top-0 h-full w-auto max-w-none pointer-events-none"
+        />
         <div
           className="absolute inset-0 pointer-events-none"
           style={{
             background:
-              'radial-gradient(circle at 50% 48%, rgba(56, 189, 248, 0.08) 0%, rgba(0, 0, 0, 0) 58%)',
+              'linear-gradient(0deg, rgba(0,0,0,0.75) 0%, transparent 25%, transparent 80%, rgba(0,0,0,0.6) 100%)',
           }}
         />
 
-        <div className="relative text-center space-y-6 max-w-md">
-          <div className="text-3xl sm:text-4xl font-bold tracking-[0.42em] uppercase text-white/95 pl-[0.42em]">
-            UNSENT
+        <TearFilter />
+
+        <div className="credits-text absolute inset-y-0 flex flex-col items-center justify-center text-center">
+          <div className="credits-in menu-type credits-title text-white">Unsent</div>
+
+          <div
+            className="credits-in menu-type menu-type-small credits-label text-slate-300"
+            style={{ animationDelay: '0.7s' }}
+          >
+            A game by
           </div>
 
-          <div className="w-24 h-px mx-auto bg-gradient-to-r from-transparent via-white/35 to-transparent" />
+          <div className="credits-name">Divyansh Goel</div>
 
-          <div className="space-y-1.5">
-            <div className="text-[10px] font-mono tracking-[0.38em] uppercase text-slate-400">
-              A Game By
-            </div>
-            <div className="text-2xl sm:text-3xl font-light tracking-[0.14em] text-slate-100">
-              Divyansh Goel
-            </div>
-          </div>
+          {/* The message finally leaves */}
+          <svg viewBox="0 0 420 70" className="credits-flight" aria-hidden="true">
+            <path
+              d="M10 44 C 110 70, 230 66, 366 26"
+              fill="none"
+              stroke="#7dd3fc"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeDasharray="2 10"
+            />
+            <LaptopLogo x={370} y={0} width={38} height={38} />
+          </svg>
 
-          <div className="pt-4 text-[11px] tracking-[0.25em] uppercase text-slate-500">
+          <div
+            className="credits-in menu-type menu-type-small credits-thanks text-slate-200"
+            style={{ animationDelay: '2.9s' }}
+          >
             Thank you for playing
           </div>
         </div>
