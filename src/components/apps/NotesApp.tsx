@@ -45,17 +45,17 @@ export const NotesApp: React.FC<NotesAppProps> = ({ fileId }) => {
         </div>
       </div>
 
-      {/* Text Area / Cheese-Grid Mode for Mail Password.txt */}
+      {/* Text Area / Vertical Cheese-Grid Mode for Mail Password.txt */}
       {fileNode?.id === 'secret-mail-pw' ? (
         <div className="flex-1 w-full bg-[#191919] pl-8 pt-6 select-text overflow-auto">
-          <div className="inline-grid grid-cols-8">
+          <div className="inline-grid grid-cols-4">
             {text
               .replace(/\s+/g, '')
               .split('')
               .map((ch, idx) => (
                 <div
                   key={idx}
-                  className="w-9 h-[50px] flex items-center justify-center font-mono text-2xl font-bold text-slate-100"
+                  className="w-10 h-11 flex items-center justify-center font-mono text-2xl font-bold text-slate-100"
                 >
                   {ch}
                 </div>

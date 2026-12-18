@@ -38,6 +38,7 @@ import {
 import type { EmailMessage, FileNode, PhotoItem, SocialPost } from '../../types/os';
 import type { PorchCapturePayload } from './PorchCamApp';
 import { sound } from '../../utils/sound';
+import { getPulseFeedTotp } from '../../utils/totp';
 
 interface TabItem {
   id: string;
@@ -311,11 +312,10 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
                 setMailFolder(f.id);
                 setSelectedEmailId(null);
               }}
-              className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs cursor-pointer ${
-                mailFolder === f.id
-                  ? 'bg-sky-500/20 text-sky-300 font-medium'
-                  : 'hover:bg-white/5 text-slate-300'
-              }`}
+              className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs cursor-pointer ${mailFolder === f.id
+                ? 'bg-sky-500/20 text-sky-300 font-medium'
+                : 'hover:bg-white/5 text-slate-300'
+                }`}
             >
               <span className="flex items-center gap-2">
                 {f.icon}
@@ -345,9 +345,8 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
                     sound.playClick();
                     setSelectedEmailId(em.id);
                   }}
-                  className={`w-full text-left p-3.5 transition-colors cursor-pointer ${
-                    active ? 'bg-sky-500/15' : 'hover:bg-white/5'
-                  }`}
+                  className={`w-full text-left p-3.5 transition-colors cursor-pointer ${active ? 'bg-sky-500/15' : 'hover:bg-white/5'
+                    }`}
                 >
                   <div className="flex items-center justify-between text-[11px] text-slate-400 mb-0.5">
                     <span className="truncate font-medium text-slate-200">
@@ -400,7 +399,10 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              if (socialAuthInput.replace(/\s+/g, '') === '482910') {
+              const entered = socialAuthInput.replace(/\s+/g, '');
+              const current = getPulseFeedTotp().code;
+              const prevWindow = getPulseFeedTotp(Date.now() - 5000).code;
+              if (entered === current || entered === prevWindow) {
                 sound.playUnlock();
                 setSocialAuthError(false);
                 setSocialUnlocked(true);
@@ -461,8 +463,8 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
       socialTab === 'bookmarks'
         ? posts.filter((p) => p.bookmarked)
         : socialTab === 'profile'
-        ? posts.filter((p) => p.handle === '@mayalin')
-        : posts;
+          ? posts.filter((p) => p.handle === '@mayalin')
+          : posts;
 
     const toggleLike = (id: string) => {
       sound.playClick();
@@ -523,11 +525,10 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
                   sound.playClick();
                   setSocialTab(nav.id as 'feed' | 'bookmarks' | 'profile');
                 }}
-                className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-full text-sm transition-colors cursor-pointer ${
-                  socialTab === nav.id
-                    ? 'bg-sky-500/15 text-sky-300 font-semibold'
-                    : 'text-slate-300 hover:bg-white/5'
-                }`}
+                className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-full text-sm transition-colors cursor-pointer ${socialTab === nav.id
+                  ? 'bg-sky-500/15 text-sky-300 font-semibold'
+                  : 'text-slate-300 hover:bg-white/5'
+                  }`}
               >
                 {nav.icon}
                 <span>{nav.label}</span>
@@ -541,8 +542,8 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
               {socialTab === 'bookmarks'
                 ? 'Saved Bookmarks'
                 : socialTab === 'profile'
-                ? 'Maya Lin (@mayalin)'
-                : 'For You'}
+                  ? 'Maya Lin (@mayalin)'
+                  : 'For You'}
             </div>
 
             {socialTab === 'profile' && (
@@ -606,9 +607,8 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
                           <button
                             type="button"
                             onClick={() => toggleLike(post.id)}
-                            className={`flex items-center gap-1.5 transition-colors cursor-pointer ${
-                              liked ? 'text-rose-400' : 'hover:text-rose-400'
-                            }`}
+                            className={`flex items-center gap-1.5 transition-colors cursor-pointer ${liked ? 'text-rose-400' : 'hover:text-rose-400'
+                              }`}
                           >
                             <Heart className={`w-4 h-4 ${liked ? 'fill-current' : ''}`} />
                             <span>{post.likes + (liked ? 1 : 0)}</span>
@@ -632,9 +632,8 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
                           <button
                             type="button"
                             onClick={() => toggleBookmark(post.id)}
-                            className={`flex items-center gap-1.5 transition-colors cursor-pointer ${
-                              post.bookmarked ? 'text-amber-300' : 'hover:text-amber-300'
-                            }`}
+                            className={`flex items-center gap-1.5 transition-colors cursor-pointer ${post.bookmarked ? 'text-amber-300' : 'hover:text-amber-300'
+                              }`}
                             title="Bookmark"
                           >
                             <Bookmark
@@ -795,29 +794,29 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
     const extraDesktopFiles: { file: FileNode; photo: PhotoItem }[] =
       qrPickerFolderId === 'desktop'
         ? downloadedCaptures.map((cap) => ({
-            file: {
-              id: cap.id,
-              name: cap.filename,
-              type: 'image',
-              parentId: 'desktop',
-              size: '1.2 MB',
-              modified: cap.dateTaken,
-              photoId: cap.id,
-            },
-            photo: {
-              id: cap.id,
-              title: cap.title,
-              filename: cap.filename,
-              dateTaken: cap.dateTaken,
-              location: 'Front Porch',
-              device: 'PorchCam',
-              resolution: '800 × 450',
-              imageUrl: cap.imageUrl,
-              qrData: cap.qrData,
-              sceneLabel: cap.title,
-              accentColor: '#38bdf8',
-            },
-          }))
+          file: {
+            id: cap.id,
+            name: cap.filename,
+            type: 'image',
+            parentId: 'desktop',
+            size: '1.2 MB',
+            modified: cap.dateTaken,
+            photoId: cap.id,
+          },
+          photo: {
+            id: cap.id,
+            title: cap.title,
+            filename: cap.filename,
+            dateTaken: cap.dateTaken,
+            location: 'Front Porch',
+            device: 'PorchCam',
+            resolution: '800 × 450',
+            imageUrl: cap.imageUrl,
+            qrData: cap.qrData,
+            sceneLabel: cap.title,
+            accentColor: '#38bdf8',
+          },
+        }))
         : [];
 
     const pickedPhoto =
@@ -886,11 +885,10 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
 
           {qrResult && !qrScanning && (
             <div
-              className={`p-3.5 rounded-lg border text-xs font-mono ${
-                qrResult.ok
-                  ? 'bg-emerald-500/15 border-emerald-400/40 text-emerald-200'
-                  : 'bg-white/5 border-white/10 text-slate-300'
-              }`}
+              className={`p-3.5 rounded-lg border text-xs font-mono ${qrResult.ok
+                ? 'bg-emerald-500/15 border-emerald-400/40 text-emerald-200'
+                : 'bg-white/5 border-white/10 text-slate-300'
+                }`}
             >
               {qrResult.ok && qrResult.text.startsWith('http') ? (
                 <div className="flex items-center justify-between gap-2">
@@ -948,11 +946,10 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
                         setQrPickerFolderId(folder.id);
                         setQrStagedFile(null);
                       }}
-                      className={`w-full flex items-center gap-2 px-2.5 py-1.5 rounded text-xs text-left cursor-default ${
-                        qrPickerFolderId === folder.id
-                          ? 'bg-white/12 text-white'
-                          : 'text-slate-300 hover:bg-white/5'
-                      }`}
+                      className={`w-full flex items-center gap-2 px-2.5 py-1.5 rounded text-xs text-left cursor-default ${qrPickerFolderId === folder.id
+                        ? 'bg-white/12 text-white'
+                        : 'text-slate-300 hover:bg-white/5'
+                        }`}
                     >
                       <Folder className="w-3.5 h-3.5 text-amber-400 shrink-0" />
                       <span className="truncate">{folder.name}</span>
@@ -981,11 +978,10 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
                               setQrStagedFile(null);
                               handleSelectQrImage(file);
                             }}
-                            className={`w-full flex items-center justify-between px-3 py-2 rounded text-left cursor-default border ${
-                              isSelected
-                                ? 'bg-sky-500/20 border-sky-400/50'
-                                : 'border-transparent hover:bg-white/10'
-                            }`}
+                            className={`w-full flex items-center justify-between px-3 py-2 rounded text-left cursor-default border ${isSelected
+                              ? 'bg-sky-500/20 border-sky-400/50'
+                              : 'border-transparent hover:bg-white/10'
+                              }`}
                           >
                             <div className="flex items-center gap-2.5 min-w-0">
                               <ImageIcon className="w-4 h-4 text-sky-400 shrink-0" />
@@ -1009,11 +1005,10 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
                               setQrStagedFile(null);
                               handleSelectQrImage(file, photo);
                             }}
-                            className={`w-full flex items-center justify-between px-3 py-2 rounded text-left cursor-default border ${
-                              isSelected
-                                ? 'bg-sky-500/20 border-sky-400/50'
-                                : 'border-transparent hover:bg-white/10'
-                            }`}
+                            className={`w-full flex items-center justify-between px-3 py-2 rounded text-left cursor-default border ${isSelected
+                              ? 'bg-sky-500/20 border-sky-400/50'
+                              : 'border-transparent hover:bg-white/10'
+                              }`}
                           >
                             <div className="flex items-center gap-2.5 min-w-0">
                               <ImageIcon className="w-4 h-4 text-sky-400 shrink-0" />
@@ -1509,11 +1504,10 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
             <div
               key={tab.id}
               onClick={() => handleSelectTab(tab)}
-              className={`group flex items-center justify-between gap-2 px-3 py-1.5 rounded-t-lg text-xs min-w-[120px] max-w-[190px] transition-colors cursor-default ${
-                active
-                  ? 'bg-[#202020] text-white border-t border-x border-white/10'
-                  : 'text-slate-400 hover:bg-white/5'
-              }`}
+              className={`group flex items-center justify-between gap-2 px-3 py-1.5 rounded-t-lg text-xs min-w-[120px] max-w-[190px] transition-colors cursor-default ${active
+                ? 'bg-[#202020] text-white border-t border-x border-white/10'
+                : 'text-slate-400 hover:bg-white/5'
+                }`}
             >
               <span className="truncate">{tab.title}</span>
               <button
@@ -1589,9 +1583,8 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
               sound.playClick();
               setHistoryOpen((o) => !o);
             }}
-            className={`p-1.5 rounded-md hover:bg-white/10 cursor-default ${
-              historyOpen ? 'bg-white/10 text-sky-400' : 'text-slate-400'
-            }`}
+            className={`p-1.5 rounded-md hover:bg-white/10 cursor-default ${historyOpen ? 'bg-white/10 text-sky-400' : 'text-slate-400'
+              }`}
             title="History"
           >
             <History className="w-3.5 h-3.5" />

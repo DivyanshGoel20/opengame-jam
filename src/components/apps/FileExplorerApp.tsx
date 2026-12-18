@@ -39,7 +39,7 @@ export const FileExplorerApp: React.FC<FileExplorerAppProps> = ({
   const [timeLockMsg, setTimeLockMsg] = useState<string | null>(null);
 
   const rootFolders = INITIAL_FILES.filter((f) => f.parentId === null && f.type === 'folder');
-  const currentFolder = rootFolders.find((f) => f.id === currentFolderId);
+  const currentFolder = INITIAL_FILES.find((f) => f.id === currentFolderId);
 
   const extraDesktopFiles: FileNode[] =
     currentFolderId === 'desktop'
@@ -204,7 +204,9 @@ export const FileExplorerApp: React.FC<FileExplorerAppProps> = ({
                     }`}
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
-                      {file.type === 'vault' ? (
+                      {file.type === 'folder' ? (
+                        <Folder className="w-4 h-4 text-amber-400 shrink-0" />
+                      ) : file.type === 'vault' ? (
                         locked ? (
                           <Lock className="w-4 h-4 text-rose-400 shrink-0" />
                         ) : (

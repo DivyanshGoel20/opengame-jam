@@ -1,21 +1,21 @@
 import React, { useEffect, useState } from 'react';
 import { Check, Copy, Lock, ShieldCheck } from 'lucide-react';
 import { sound } from '../../utils/sound';
+import { getPulseFeedTotp } from '../../utils/totp';
 
 const AUTH_PASSWORD = '256056';
-const PULSEFEED_CODE = '482910';
 
 export const AuthenticatorApp: React.FC = () => {
   const [unlocked, setUnlocked] = useState(false);
   const [pinInput, setPinInput] = useState('');
   const [pinError, setPinError] = useState(false);
-  const [secondsLeft, setSecondsLeft] = useState(30);
+  const [totp, setTotp] = useState(() => getPulseFeedTotp());
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     const id = window.setInterval(() => {
-      setSecondsLeft((s) => (s <= 1 ? 30 : s - 1));
-    }, 1000);
+      setTotp(getPulseFeedTotp());
+    }, 500);
     return () => window.clearInterval(id);
   }, []);
 
@@ -78,42 +78,50 @@ export const AuthenticatorApp: React.FC = () => {
           <span className="text-sm font-semibold text-white">2FA Accounts</span>
         </div>
         <span className="text-[11px] font-mono text-slate-400">
-          Refreshes in {secondsLeft}s
+          Refreshes in {totp.secondsLeft}s
         </span>
       </div>
 
       <div className="space-y-3">
-        <div className="rounded-xl bg-[#191f2a] border border-white/10 p-4 flex items-center justify-between gap-4">
-          <div className="space-y-1">
-            <div className="text-xs font-semibold text-sky-400">PulseFeed</div>
-            <div className="text-[11px] text-slate-400">maya.lin@harbormail.com</div>
-            <div className="font-mono text-2xl font-bold tracking-[0.18em] text-white pt-1">
-              482 910
+        <div className="rounded-xl bg-[#191f2a] border border-white/10 p-4 space-y-3">
+          <div className="flex items-center justify-between gap-4">
+            <div className="space-y-1">
+              <div className="text-xs font-semibold text-sky-400">PulseFeed</div>
+              <div className="font-mono text-2xl font-bold tracking-[0.18em] text-white pt-0.5">
+                {totp.formatted}
+              </div>
             </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                sound.playClick();
+                navigator.clipboard?.writeText(totp.code).catch(() => {});
+                setCopied(true);
+                window.setTimeout(() => setCopied(false), 1800);
+              }}
+              className="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/15 text-xs text-slate-200 flex items-center gap-1.5 cursor-pointer shrink-0"
+            >
+              {copied ? (
+                <>
+                  <Check className="w-3.5 h-3.5 text-emerald-400" />
+                  <span>Copied</span>
+                </>
+              ) : (
+                <>
+                  <Copy className="w-3.5 h-3.5" />
+                  <span>Copy</span>
+                </>
+              )}
+            </button>
           </div>
 
-          <button
-            type="button"
-            onClick={() => {
-              sound.playClick();
-              navigator.clipboard?.writeText(PULSEFEED_CODE).catch(() => {});
-              setCopied(true);
-              window.setTimeout(() => setCopied(false), 1800);
-            }}
-            className="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/15 text-xs text-slate-200 flex items-center gap-1.5 cursor-pointer shrink-0"
-          >
-            {copied ? (
-              <>
-                <Check className="w-3.5 h-3.5 text-emerald-400" />
-                <span>Copied</span>
-              </>
-            ) : (
-              <>
-                <Copy className="w-3.5 h-3.5" />
-                <span>Copy</span>
-              </>
-            )}
-          </button>
+          <div className="h-1 w-full rounded-full bg-white/10 overflow-hidden">
+            <div
+              className="h-full bg-emerald-400 transition-all duration-500"
+              style={{ width: `${(totp.secondsLeft / 30) * 100}%` }}
+            />
+          </div>
         </div>
       </div>
     </div>

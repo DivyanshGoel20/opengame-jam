@@ -5,19 +5,19 @@ interface CheeseOverlayProps {
   onClose: () => void;
 }
 
-// 320x210 semi-transparent Swiss cheese with 6 transparent circular cutouts
-// aligned to reveal the 6-digit password when placed over Mail Password.txt
+// 220x320 opaque vertical Swiss cheese wedge with 6 transparent circular cutouts
+// aligned to reveal 7 3 9 2 0 4 when placed over Mail Password.txt
 const HOLES = [
-  { cx: 52, cy: 52, r: 17 },
-  { cx: 196, cy: 52, r: 17 },
-  { cx: 124, cy: 102, r: 17 },
-  { cx: 268, cy: 102, r: 17 },
-  { cx: 88, cy: 154, r: 17 },
-  { cx: 232, cy: 154, r: 17 },
+  { cx: 92, cy: 46, r: 17 },
+  { cx: 172, cy: 90, r: 17 },
+  { cx: 52, cy: 134, r: 17 },
+  { cx: 132, cy: 178, r: 17 },
+  { cx: 92, cy: 222, r: 17 },
+  { cx: 172, cy: 266, r: 17 },
 ];
 
 export const CheeseOverlay: React.FC<CheeseOverlayProps> = ({ onClose }) => {
-  const [pos, setPos] = useState({ x: 360, y: 160 });
+  const [pos, setPos] = useState({ x: 380, y: 110 });
   const dragRef = useRef<{ startX: number; startY: number; origX: number; origY: number } | null>(
     null
   );
@@ -53,42 +53,80 @@ export const CheeseOverlay: React.FC<CheeseOverlayProps> = ({ onClose }) => {
           origY: pos.y,
         };
       }}
-      className="fixed z-[9200] w-[320px] h-[210px] select-none cursor-grab active:cursor-grabbing group"
+      className="fixed z-[9200] w-[220px] h-[320px] select-none cursor-grab active:cursor-grabbing group"
       title="Drag Cheese.exe over text"
     >
       <svg
-        viewBox="0 0 320 210"
-        className="w-full h-full drop-shadow-[0_14px_26px_rgba(0,0,0,0.55)]"
+        viewBox="0 0 220 320"
+        className="w-full h-full drop-shadow-[0_18px_32px_rgba(0,0,0,0.65)]"
       >
         <defs>
+          <linearGradient id="swissCheeseBody" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#fde047" />
+            <stop offset="48%" stopColor="#facc15" />
+            <stop offset="100%" stopColor="#ca8a04" />
+          </linearGradient>
+          <linearGradient id="swissCheeseRind" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#eab308" />
+            <stop offset="100%" stopColor="#a16207" />
+          </linearGradient>
           <mask id="swiss-cheese-holes">
-            <rect width="320" height="210" fill="white" />
+            <rect width="220" height="320" fill="white" />
             {HOLES.map((h, i) => (
               <circle key={i} cx={h.cx} cy={h.cy} r={h.r} fill="black" />
             ))}
           </mask>
         </defs>
 
-        {/* Semi-transparent Swiss Cheese Block */}
-        <path
-          d="M14 26 Q160 6 306 24 L314 188 Q160 204 8 188 Z"
-          fill="rgba(250, 204, 21, 0.72)"
-          stroke="#ca8a04"
-          strokeWidth="3.5"
-          mask="url(#swiss-cheese-holes)"
-        />
-
-        {/* Subtle hole rims */}
-        {HOLES.map((h, i) => (
-          <circle
-            key={i}
-            cx={h.cx}
-            cy={h.cy}
-            r={h.r}
-            fill="none"
-            stroke="rgba(161, 98, 7, 0.8)"
-            strokeWidth="2"
+        {/* Opaque Vertical Swiss Cheese Block (masks out everything except the 6 holes) */}
+        <g mask="url(#swiss-cheese-holes)">
+          {/* Main Cheese Face */}
+          <path
+            d="M16 14 Q110 4 204 16 Q212 160 206 304 Q110 314 14 304 Q8 160 16 14 Z"
+            fill="url(#swissCheeseBody)"
+            stroke="url(#swissCheeseRind)"
+            strokeWidth="5"
           />
+          {/* Subtle top-left highlight & bottom-right shading for realistic depth */}
+          <path
+            d="M22 22 Q110 12 198 22 L198 52 Q110 42 22 52 Z"
+            fill="#fef08a"
+            opacity="0.35"
+          />
+          <path
+            d="M20 278 Q110 288 200 278 L202 300 Q110 310 18 300 Z"
+            fill="#854d0e"
+            opacity="0.28"
+          />
+          {/* Decorative surface dimples (non-hole texture) */}
+          <circle cx="42" cy="40" r="6" fill="#d97706" opacity="0.28" />
+          <circle cx="176" cy="142" r="5" fill="#d97706" opacity="0.25" />
+          <circle cx="44" cy="272" r="7" fill="#b45309" opacity="0.26" />
+          <circle cx="148" cy="290" r="4.5" fill="#b45309" opacity="0.24" />
+        </g>
+
+        {/* Realistic 3D inner-rim shading on the 6 cutout holes */}
+        {HOLES.map((h, i) => (
+          <g key={i}>
+            <circle
+              cx={h.cx}
+              cy={h.cy}
+              r={h.r + 1.5}
+              fill="none"
+              stroke="#92400e"
+              strokeWidth="2.5"
+              opacity="0.85"
+            />
+            <circle
+              cx={h.cx}
+              cy={h.cy}
+              r={h.r}
+              fill="none"
+              stroke="#fef08a"
+              strokeWidth="1"
+              opacity="0.45"
+            />
+          </g>
         ))}
       </svg>
 

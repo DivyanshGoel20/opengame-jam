@@ -716,12 +716,6 @@ export function App() {
             onOpen: () => openApp('explorer', { folderId: 'downloads' }),
           },
           {
-            id: 'dt-secret',
-            name: 'SECRET',
-            icon: <FolderYellowIcon className="w-11 h-11" />,
-            onOpen: () => openApp('explorer', { folderId: 'secret-root' }),
-          },
-          {
             id: 'dt-cheese-exe',
             name: 'Cheese.exe',
             icon: <CheeseIcon className="w-11 h-11" />,

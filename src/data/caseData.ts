@@ -160,24 +160,12 @@ export const INITIAL_FILES: FileNode[] = [
     content:
       'TO READ:\n1. The Secret History (finished)\n2. Tomorrow, and Tomorrow, and Tomorrow\n3. Normal People\n4. Piranesi',
   },
-  {
-    id: 'vault-folder',
-    name: 'Private_Backup.vault',
-    type: 'vault',
-    parentId: 'documents',
-    size: '18.4 MB',
-    modified: 'Dec 14, 11:39 PM',
-    lockedPassword: '7391',
-    passwordHint: 'Enter 4-digit PIN',
-    content: 'Encrypted personal archive.',
-  },
-
-  // SECRET nested folder chain (time-locked at 10:30 AM)
+  // SECRET nested folder chain in Documents (time-locked at 10:30 AM)
   {
     id: 'secret-root',
     name: 'SECRET',
     type: 'folder',
-    parentId: 'desktop',
+    parentId: 'documents',
     modified: 'Dec 14, 09:10 PM',
   },
   {
@@ -196,7 +184,7 @@ export const INITIAL_FILES: FileNode[] = [
   },
   {
     id: 'secret-sub-3',
-    name: 'Locked_Vault',
+    name: 'Folder_03',
     type: 'folder',
     parentId: 'secret-sub-2',
     modified: 'Dec 14, 09:13 PM',
@@ -209,7 +197,7 @@ export const INITIAL_FILES: FileNode[] = [
     parentId: 'secret-sub-3',
     size: '1 KB',
     modified: 'Dec 14, 09:14 PM',
-    content: '7 4 8 1 3 5 9 6\n2 0 9 4 6 1 2 8\n5 0 3 8 1 4 7 9',
+    content: '4 7 1 9\n8 2 5 3\n9 6 0 1\n3 5 2 8\n6 0 4 7\n1 9 8 4',
   },
 
   // Downloads
