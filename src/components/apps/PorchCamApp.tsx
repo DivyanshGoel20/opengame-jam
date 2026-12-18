@@ -1,5 +1,14 @@
 import React, { useEffect, useState } from 'react';
-import { Camera, Check, ChevronLeft, ChevronRight, Download, Radio } from 'lucide-react';
+import {
+  BatteryCharging,
+  Camera,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Download,
+  Radio,
+  Wifi,
+} from 'lucide-react';
 import { sound } from '../../utils/sound';
 
 export interface PorchCapturePayload {
@@ -20,143 +29,41 @@ interface CaptureFrame {
   filename: string;
   title: string;
   timestamp: string;
-  pose: 'staring-far' | 'staring-curb' | 'staring-close' | 'turned-qr-1' | 'turned-qr-2';
+  imageUrl: string;
   qrData?: string;
 }
 
 const CAPTURES: CaptureFrame[] = [
   {
     id: 'porch-1',
-    filename: 'Porch_1011PM.png',
-    title: 'Motion Detected — Street',
+    filename: 'Porch_1011PM.jpg',
+    title: 'Motion Detected — Sidewalk',
     timestamp: 'Dec 14 • 10:11:04 PM',
-    pose: 'staring-far',
+    imageUrl: './porch/frame1.jpg',
   },
   {
     id: 'porch-2',
-    filename: 'Porch_1016PM.png',
+    filename: 'Porch_1016PM.jpg',
     title: 'Motion Detected — Curb',
     timestamp: 'Dec 14 • 10:16:38 PM',
-    pose: 'staring-curb',
+    imageUrl: './porch/frame2.jpg',
   },
   {
     id: 'porch-3',
-    filename: 'Porch_1022PM.png',
+    filename: 'Porch_1022PM.jpg',
     title: 'Motion Detected — Walkway',
     timestamp: 'Dec 14 • 10:22:19 PM',
-    pose: 'staring-close',
+    imageUrl: './porch/frame3.jpg',
   },
   {
     id: 'porch-4',
-    filename: 'Porch_1027PM.png',
-    title: 'Motion Detected — Turning',
-    timestamp: 'Dec 14 • 10:27:45 PM',
-    pose: 'turned-qr-1',
-    qrData: 'https://julianvance.design',
-  },
-  {
-    id: 'porch-5',
-    filename: 'Porch_1029PM.png',
+    filename: 'Porch_1027PM.jpg',
     title: 'Motion Detected — Leaving',
-    timestamp: 'Dec 14 • 10:29:12 PM',
-    pose: 'turned-qr-2',
+    timestamp: 'Dec 14 • 10:27:45 PM',
+    imageUrl: './porch/frame4.jpg',
     qrData: 'https://julianvance.design',
   },
 ];
-
-function buildCaptureSvgString(frame: CaptureFrame): string {
-  const isTurned = frame.pose === 'turned-qr-1' || frame.pose === 'turned-qr-2';
-  const figureX =
-    frame.pose === 'staring-far'
-      ? 210
-      : frame.pose === 'staring-curb'
-      ? 310
-      : frame.pose === 'staring-close'
-      ? 395
-      : frame.pose === 'turned-qr-1'
-      ? 370
-      : 270;
-  const scale =
-    frame.pose === 'staring-far'
-      ? 0.72
-      : frame.pose === 'staring-curb'
-      ? 0.88
-      : frame.pose === 'staring-close'
-      ? 1.05
-      : frame.pose === 'turned-qr-1'
-      ? 1.02
-      : 0.82;
-
-  const qrPatch = isTurned
-    ? `
-      <g transform="translate(-14, 46)">
-        <rect x="0" y="0" width="28" height="28" rx="2" fill="#f8fafc" stroke="#0f172a" stroke-width="1.5"/>
-        <rect x="3" y="3" width="7" height="7" fill="#020617"/>
-        <rect x="4.5" y="4.5" width="4" height="4" fill="#f8fafc"/>
-        <rect x="5.5" y="5.5" width="2" height="2" fill="#020617"/>
-        <rect x="18" y="3" width="7" height="7" fill="#020617"/>
-        <rect x="19.5" y="4.5" width="4" height="4" fill="#f8fafc"/>
-        <rect x="20.5" y="5.5" width="2" height="2" fill="#020617"/>
-        <rect x="3" y="18" width="7" height="7" fill="#020617"/>
-        <rect x="4.5" y="19.5" width="4" height="4" fill="#f8fafc"/>
-        <rect x="5.5" y="20.5" width="2" height="2" fill="#020617"/>
-        <rect x="13" y="6" width="3" height="3" fill="#020617"/>
-        <rect x="12" y="12" width="4" height="4" fill="#020617"/>
-        <rect x="18" y="14" width="3" height="3" fill="#020617"/>
-        <rect x="13" y="19" width="4" height="3" fill="#020617"/>
-        <rect x="20" y="20" width="4" height="4" fill="#020617"/>
-      </g>
-    `
-    : `
-      <!-- Eyes faintly reflecting IR while staring at door -->
-      <circle cx="-4" cy="18" r="1.4" fill="#e2e8f0" opacity="0.8"/>
-      <circle cx="4" cy="18" r="1.4" fill="#e2e8f0" opacity="0.8"/>
-    `;
-
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450">
-    <defs>
-      <radialGradient id="irGlow" cx="50%" cy="45%" r="65%">
-        <stop offset="0%" stop-color="#1e293b"/>
-        <stop offset="65%" stop-color="#0b1120"/>
-        <stop offset="100%" stop-color="#020617"/>
-      </radialGradient>
-    </defs>
-    <rect width="800" height="450" fill="url(#irGlow)"/>
-    <!-- Street & Sidewalk Perspective -->
-    <polygon points="0,320 800,295 800,450 0,450" fill="#0f172a"/>
-    <line x1="0" y1="320" x2="800" y2="295" stroke="#334155" stroke-width="2"/>
-    <line x1="0" y1="365" x2="800" y2="345" stroke="#1e293b" stroke-width="2"/>
-    <!-- Distant Streetlight -->
-    <line x1="150" y1="95" x2="150" y2="315" stroke="#1e293b" stroke-width="5"/>
-    <circle cx="150" cy="95" r="26" fill="#94a3b8" opacity="0.16"/>
-    <circle cx="150" cy="95" r="5" fill="#e2e8f0" opacity="0.85"/>
-    <!-- Porch Railing Foreground -->
-    <rect x="0" y="390" width="800" height="12" fill="#090d16"/>
-    <rect x="50" y="402" width="12" height="48" fill="#090d16"/>
-    <rect x="260" y="402" width="12" height="48" fill="#090d16"/>
-    <rect x="530" y="402" width="12" height="48" fill="#090d16"/>
-    <rect x="740" y="402" width="12" height="48" fill="#090d16"/>
-    <!-- Man Figure -->
-    <g transform="translate(${figureX}, ${315 - 140 * scale}) scale(${scale})">
-      <ellipse cx="0" cy="148" rx="28" ry="7" fill="#020617" opacity="0.7"/>
-      <!-- Legs -->
-      <rect x="-15" y="94" width="12" height="52" rx="4" fill="#090d16"/>
-      <rect x="3" y="94" width="12" height="52" rx="4" fill="#090d16"/>
-      <!-- Jacket Torso -->
-      <path d="M-24 38 C-26 30, 26 30, 24 38 L20 98 L-20 98 Z" fill="#1e293b" stroke="#334155" stroke-width="1.5"/>
-      <!-- Hood / Head -->
-      <circle cx="0" cy="18" r="16" fill="#111827" stroke="#334155" stroke-width="1.2"/>
-      ${qrPatch}
-    </g>
-    <!-- Scanlines & Camera OSD -->
-    <text x="24" y="34" fill="#94a3b8" font-family="monospace" font-size="14">CAM 01 • FRONT PORCH</text>
-    <text x="24" y="54" fill="#cbd5e1" font-family="monospace" font-size="13">${frame.timestamp}</text>
-  </svg>`;
-}
-
-function svgToDataUrl(svg: string): string {
-  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
-}
 
 export const PorchCamApp: React.FC<PorchCamAppProps> = ({ onDownloadCapture }) => {
   const [tab, setTab] = useState<'live' | 'photos'>('live');
@@ -173,13 +80,12 @@ export const PorchCamApp: React.FC<PorchCamAppProps> = ({ onDownloadCapture }) =
 
   const handleDownload = () => {
     sound.playUnlock();
-    const svg = buildCaptureSvgString(currentFrame);
     onDownloadCapture({
       id: currentFrame.id,
       filename: currentFrame.filename,
       title: currentFrame.title,
       dateTaken: currentFrame.timestamp,
-      imageUrl: svgToDataUrl(svg),
+      imageUrl: currentFrame.imageUrl,
       qrData: currentFrame.qrData,
     });
     setSavedBanner(`Saved to Desktop (${currentFrame.filename})`);
@@ -224,52 +130,55 @@ export const PorchCamApp: React.FC<PorchCamAppProps> = ({ onDownloadCapture }) =
           </button>
         </div>
 
-        <div className="text-[11px] font-mono text-slate-400">FRONT_DOOR_CAM_01</div>
+        <div className="flex items-center gap-3 text-[11px] font-mono text-slate-400">
+          <span className="hidden sm:inline-flex items-center gap-1 text-emerald-400/90">
+            <Wifi className="w-3 h-3" /> HD IR
+          </span>
+          <span className="hidden sm:inline-flex items-center gap-1">
+            <BatteryCharging className="w-3.5 h-3.5 text-slate-300" /> 94%
+          </span>
+          <span>FRONT_DOOR_CAM_01</span>
+        </div>
       </div>
 
       {/* Main Content */}
       {tab === 'live' ? (
         <div className="flex-1 p-4 sm:p-6 flex items-center justify-center bg-[#090b10] overflow-hidden">
-          <div className="relative w-full max-w-4xl aspect-video rounded-xl overflow-hidden border border-white/15 bg-[#050811] shadow-2xl">
-            {/* Live Porch & Street View */}
-            <svg viewBox="0 0 800 450" className="w-full h-full block">
-              <defs>
-                <radialGradient id="liveGlow" cx="50%" cy="45%" r="65%">
-                  <stop offset="0%" stopColor="#1e293b" />
-                  <stop offset="65%" stopColor="#0b1120" />
-                  <stop offset="100%" stopColor="#020617" />
-                </radialGradient>
-              </defs>
-              <rect width="800" height="450" fill="url(#liveGlow)" />
-              <polygon points="0,320 800,295 800,450 0,450" fill="#0f172a" />
-              <line x1="0" y1="320" x2="800" y2="295" stroke="#334155" strokeWidth="2" />
-              <line x1="150" y1="95" x2="150" y2="315" stroke="#1e293b" strokeWidth="5" />
-              <circle cx="150" cy="95" r="28" fill="#94a3b8" opacity="0.18" />
-              <circle cx="150" cy="95" r="5" fill="#e2e8f0" opacity="0.9" />
-              <rect x="0" y="390" width="800" height="12" fill="#090d16" />
-              <rect x="50" y="402" width="12" height="48" fill="#090d16" />
-              <rect x="260" y="402" width="12" height="48" fill="#090d16" />
-              <rect x="530" y="402" width="12" height="48" fill="#090d16" />
-              <rect x="740" y="402" width="12" height="48" fill="#090d16" />
-            </svg>
+          <div className="relative w-full max-w-4xl aspect-video rounded-xl overflow-hidden border border-white/15 bg-black shadow-2xl">
+            <img
+              src="./porch/live.jpg"
+              alt="Live front porch camera"
+              className="w-full h-full object-cover brightness-95 contrast-105"
+            />
 
-            {/* Scanlines overlay */}
+            {/* Subtle IR Vignette & Scanlines */}
             <div
-              className="absolute inset-0 pointer-events-none opacity-15"
+              className="absolute inset-0 pointer-events-none"
+              style={{
+                background:
+                  'radial-gradient(circle at 50% 50%, transparent 55%, rgba(0,0,0,0.55) 100%)',
+              }}
+            />
+            <div
+              className="absolute inset-0 pointer-events-none opacity-[0.07]"
               style={{
                 backgroundImage:
-                  'repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(255,255,255,0.15) 2px, rgba(255,255,255,0.15) 3px)',
+                  'repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(255,255,255,0.3) 2px, rgba(255,255,255,0.3) 3px)',
               }}
             />
 
             {/* Live HUD */}
-            <div className="absolute top-4 left-4 flex items-center gap-2 px-3 py-1 rounded bg-black/65 border border-white/10 font-mono text-xs">
+            <div className="absolute top-3.5 left-3.5 flex items-center gap-2 px-3 py-1 rounded-md bg-black/70 backdrop-blur-sm border border-white/15 font-mono text-xs">
               <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse" />
-              <span className="text-white font-semibold">LIVE</span>
-              <span className="text-slate-400">• Front Door &amp; Oak St</span>
+              <span className="text-white font-semibold tracking-wide">LIVE</span>
+              <span className="text-slate-300">• Front Porch</span>
             </div>
 
-            <div className="absolute bottom-4 left-4 px-3 py-1 rounded bg-black/65 font-mono text-xs text-slate-300">
+            <div className="absolute top-3.5 right-3.5 px-2.5 py-1 rounded-md bg-black/65 backdrop-blur-sm border border-white/10 font-mono text-[11px] text-slate-300">
+              1080p • NIGHT VISION
+            </div>
+
+            <div className="absolute bottom-3.5 left-3.5 px-3 py-1 rounded-md bg-black/70 backdrop-blur-sm border border-white/10 font-mono text-xs text-slate-200">
               {now.toLocaleDateString()} • {now.toLocaleTimeString()}
             </div>
           </div>
@@ -277,13 +186,31 @@ export const PorchCamApp: React.FC<PorchCamAppProps> = ({ onDownloadCapture }) =
       ) : (
         <div className="flex-1 flex flex-col min-h-0 bg-[#090b10]">
           {/* Photo Viewer */}
-          <div className="flex-1 p-4 sm:p-6 flex items-center justify-center overflow-hidden relative">
-            <div className="relative w-full max-w-4xl aspect-video rounded-xl overflow-hidden border border-white/15 bg-[#050811] shadow-2xl">
+          <div className="flex-1 p-3 sm:p-5 flex items-center justify-center overflow-hidden relative">
+            <div className="relative w-full max-w-4xl aspect-video rounded-xl overflow-hidden border border-white/15 bg-black shadow-2xl">
               <img
-                src={svgToDataUrl(buildCaptureSvgString(currentFrame))}
+                src={currentFrame.imageUrl}
                 alt={currentFrame.title}
-                className="w-full h-full object-contain"
+                className="w-full h-full object-cover"
               />
+
+              {/* Subtle Vignette */}
+              <div
+                className="absolute inset-0 pointer-events-none"
+                style={{
+                  background:
+                    'radial-gradient(circle at 50% 50%, transparent 60%, rgba(0,0,0,0.45) 100%)',
+                }}
+              />
+
+              {/* OSD Timestamp */}
+              <div className="absolute top-3 left-3 flex items-center gap-2 px-2.5 py-1 rounded bg-black/70 backdrop-blur-sm border border-white/10 font-mono text-[11px] text-amber-300">
+                <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
+                MOTION CAPTURE
+              </div>
+              <div className="absolute bottom-3 left-3 px-2.5 py-1 rounded bg-black/70 backdrop-blur-sm border border-white/10 font-mono text-[11px] text-slate-200">
+                CAM 01 • {currentFrame.timestamp}
+              </div>
             </div>
 
             {savedBanner && (
@@ -294,22 +221,52 @@ export const PorchCamApp: React.FC<PorchCamAppProps> = ({ onDownloadCapture }) =
             )}
           </div>
 
-          {/* Scrub Bar + Download */}
-          <div className="px-5 py-3.5 bg-[#191c24] border-t border-white/10 space-y-3 shrink-0">
+          {/* Thumbnail Strip + Scrub Bar + Download */}
+          <div className="px-4 sm:px-5 py-3 bg-[#191c24] border-t border-white/10 space-y-2.5 shrink-0">
             <div className="flex items-center justify-between gap-4">
               <div>
                 <div className="text-xs font-semibold text-white">{currentFrame.title}</div>
-                <div className="text-[11px] text-slate-400 font-mono">{currentFrame.timestamp}</div>
+                <div className="text-[11px] text-slate-400 font-mono">
+                  {currentFrame.timestamp} • {currentFrame.filename}
+                </div>
               </div>
 
               <button
                 type="button"
                 onClick={handleDownload}
-                className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#0078d4] hover:bg-[#106ebe] text-xs font-semibold text-white transition-colors cursor-default"
+                className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#0078d4] hover:bg-[#106ebe] text-xs font-semibold text-white transition-colors cursor-default shrink-0"
               >
                 <Download className="w-3.5 h-3.5" />
                 Download
               </button>
+            </div>
+
+            {/* Thumbnail Strip */}
+            <div className="grid grid-cols-4 gap-2">
+              {CAPTURES.map((cap, idx) => (
+                <button
+                  key={cap.id}
+                  type="button"
+                  onClick={() => {
+                    sound.playClick();
+                    setFrameIndex(idx);
+                  }}
+                  className={`relative aspect-video rounded-md overflow-hidden border transition-all cursor-default ${
+                    idx === frameIndex
+                      ? 'border-sky-400 ring-2 ring-sky-400/35'
+                      : 'border-white/10 opacity-65 hover:opacity-100'
+                  }`}
+                >
+                  <img
+                    src={cap.imageUrl}
+                    alt={cap.title}
+                    className="w-full h-full object-cover"
+                  />
+                  <span className="absolute bottom-1 right-1 px-1 py-0.5 rounded bg-black/75 font-mono text-[9px] text-slate-200">
+                    #{idx + 1}
+                  </span>
+                </button>
+              ))}
             </div>
 
             {/* Scrubber */}
