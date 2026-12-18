@@ -8,6 +8,7 @@ import {
   Folder,
   Globe,
   Heart,
+  History,
   Home,
   Image as ImageIcon,
   Inbox,
@@ -93,9 +94,16 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
   // QuickQR state
   const [qrPickerOpen, setQrPickerOpen] = useState(false);
   const [qrPickerFolderId, setQrPickerFolderId] = useState<string>('pictures');
+  const [qrStagedFile, setQrStagedFile] = useState<{ file: FileNode; photo?: PhotoItem } | null>(null);
   const [qrPickedFile, setQrPickedFile] = useState<FileNode | null>(null);
   const [qrScanning, setQrScanning] = useState(false);
   const [qrResult, setQrResult] = useState<{ ok: boolean; text: string } | null>(null);
+
+  // Browser History state (starts empty, populates as user visits sites)
+  const [history, setHistory] = useState<
+    Array<{ id: string; url: string; title: string; visitedAt: string }>
+  >([]);
+  const [historyOpen, setHistoryOpen] = useState(false);
 
   // SOS Report state
   const [sosName, setSosName] = useState('');
@@ -108,6 +116,18 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
 
   const activeTab = tabs.find((t) => t.id === activeTabId) || tabs[0];
 
+  const recordHistory = (url: string, title: string) => {
+    if (!wifiConnected || url === HOME_URL) return;
+    const visitedAt = new Date().toLocaleTimeString([], {
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+    setHistory((prev) => {
+      if (prev[0]?.url === url) return prev;
+      return [{ id: `hist-${Date.now()}-${Math.random()}`, url, title, visitedAt }, ...prev];
+    });
+  };
+
   const navigateTab = (rawUrl: string) => {
     sound.playClick();
     const normalized = normalizeUrl(rawUrl);
@@ -116,6 +136,8 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
       prev.map((t) => (t.id === activeTab.id ? { ...t, url: normalized, title } : t))
     );
     setUrlInput(normalized === HOME_URL ? '' : normalized);
+    setHistoryOpen(false);
+    recordHistory(normalized, title);
     setCookieDismissedTabs((prev) => {
       const next = { ...prev };
       delete next[activeTab.id];
@@ -140,6 +162,8 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
     setTabs((prev) => [...prev, { id, url: normalized, title }]);
     setActiveTabId(id);
     setUrlInput(normalized === HOME_URL ? '' : normalized);
+    setHistoryOpen(false);
+    recordHistory(normalized, title);
   };
 
   const handleNewTab = () => {
@@ -786,6 +810,7 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
                       onClick={() => {
                         sound.playClick();
                         setQrPickerFolderId(folder.id);
+                        setQrStagedFile(null);
                       }}
                       className={`w-full flex items-center gap-2 px-2.5 py-1.5 rounded text-xs text-left cursor-default ${
                         qrPickerFolderId === folder.id
@@ -806,36 +831,96 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
                     </div>
                   ) : (
                     <div className="space-y-1">
-                      {baseFiles.map((file) => (
-                        <button
-                          key={file.id}
-                          type="button"
-                          onClick={() => handleSelectQrImage(file)}
-                          className="w-full flex items-center justify-between px-3 py-2 rounded hover:bg-white/10 text-left cursor-default"
-                        >
-                          <div className="flex items-center gap-2.5 min-w-0">
-                            <ImageIcon className="w-4 h-4 text-sky-400 shrink-0" />
-                            <span className="text-xs text-slate-100 truncate">{file.name}</span>
-                          </div>
-                          <span className="text-[10px] text-slate-400">{file.size}</span>
-                        </button>
-                      ))}
-                      {extraDesktopFiles.map(({ file, photo }) => (
-                        <button
-                          key={file.id}
-                          type="button"
-                          onClick={() => handleSelectQrImage(file, photo)}
-                          className="w-full flex items-center justify-between px-3 py-2 rounded hover:bg-white/10 text-left cursor-default"
-                        >
-                          <div className="flex items-center gap-2.5 min-w-0">
-                            <ImageIcon className="w-4 h-4 text-sky-400 shrink-0" />
-                            <span className="text-xs text-slate-100 truncate">{file.name}</span>
-                          </div>
-                          <span className="text-[10px] text-slate-400">{file.size}</span>
-                        </button>
-                      ))}
+                      {baseFiles.map((file) => {
+                        const isSelected = qrStagedFile?.file.id === file.id;
+                        return (
+                          <button
+                            key={file.id}
+                            type="button"
+                            onClick={() => {
+                              sound.playClick();
+                              setQrStagedFile({ file });
+                            }}
+                            onDoubleClick={() => {
+                              setQrStagedFile(null);
+                              handleSelectQrImage(file);
+                            }}
+                            className={`w-full flex items-center justify-between px-3 py-2 rounded text-left cursor-default border ${
+                              isSelected
+                                ? 'bg-sky-500/20 border-sky-400/50'
+                                : 'border-transparent hover:bg-white/10'
+                            }`}
+                          >
+                            <div className="flex items-center gap-2.5 min-w-0">
+                              <ImageIcon className="w-4 h-4 text-sky-400 shrink-0" />
+                              <span className="text-xs text-slate-100 truncate">{file.name}</span>
+                            </div>
+                            <span className="text-[10px] text-slate-400">{file.size}</span>
+                          </button>
+                        );
+                      })}
+                      {extraDesktopFiles.map(({ file, photo }) => {
+                        const isSelected = qrStagedFile?.file.id === file.id;
+                        return (
+                          <button
+                            key={file.id}
+                            type="button"
+                            onClick={() => {
+                              sound.playClick();
+                              setQrStagedFile({ file, photo });
+                            }}
+                            onDoubleClick={() => {
+                              setQrStagedFile(null);
+                              handleSelectQrImage(file, photo);
+                            }}
+                            className={`w-full flex items-center justify-between px-3 py-2 rounded text-left cursor-default border ${
+                              isSelected
+                                ? 'bg-sky-500/20 border-sky-400/50'
+                                : 'border-transparent hover:bg-white/10'
+                            }`}
+                          >
+                            <div className="flex items-center gap-2.5 min-w-0">
+                              <ImageIcon className="w-4 h-4 text-sky-400 shrink-0" />
+                              <span className="text-xs text-slate-100 truncate">{file.name}</span>
+                            </div>
+                            <span className="text-[10px] text-slate-400">{file.size}</span>
+                          </button>
+                        );
+                      })}
                     </div>
                   )}
+                </div>
+              </div>
+
+              {/* Windows Open File Dialog Footer */}
+              <div className="h-11 px-3.5 bg-[#242424] border-t border-white/10 flex items-center justify-between gap-3 shrink-0">
+                <div className="text-[11px] text-slate-400 truncate">
+                  {qrStagedFile ? `Selected: ${qrStagedFile.file.name}` : 'Click a file, then click Open'}
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setQrStagedFile(null);
+                      setQrPickerOpen(false);
+                    }}
+                    className="px-3 py-1 rounded bg-white/10 hover:bg-white/15 text-xs text-slate-200 cursor-default"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    disabled={!qrStagedFile}
+                    onClick={() => {
+                      if (!qrStagedFile) return;
+                      const { file, photo } = qrStagedFile;
+                      setQrStagedFile(null);
+                      handleSelectQrImage(file, photo);
+                    }}
+                    className="px-3.5 py-1 rounded bg-sky-600 hover:bg-sky-500 disabled:opacity-40 text-xs font-medium text-white cursor-default"
+                  >
+                    Open
+                  </button>
                 </div>
               </div>
             </div>
@@ -1370,10 +1455,82 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
             className="w-full bg-transparent text-slate-100 placeholder-slate-500 focus:outline-none"
           />
         </div>
+
+        <div className="relative">
+          <button
+            type="button"
+            onClick={() => {
+              sound.playClick();
+              setHistoryOpen((o) => !o);
+            }}
+            className={`p-1.5 rounded-md hover:bg-white/10 cursor-default ${
+              historyOpen ? 'bg-white/10 text-sky-400' : 'text-slate-400'
+            }`}
+            title="History"
+          >
+            <History className="w-3.5 h-3.5" />
+          </button>
+
+          {historyOpen && (
+            <div className="absolute right-0 top-9 w-80 max-h-80 rounded-lg bg-[#242424] border border-white/15 shadow-2xl z-30 flex flex-col overflow-hidden animate-window-open">
+              <div className="px-3.5 py-2.5 border-b border-white/10 flex items-center justify-between">
+                <span className="text-xs font-semibold text-white">History</span>
+                {history.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      sound.playClick();
+                      setHistory([]);
+                    }}
+                    className="text-[11px] text-slate-400 hover:text-white cursor-pointer"
+                  >
+                    Clear
+                  </button>
+                )}
+              </div>
+              <div className="overflow-y-auto flex-1 divide-y divide-white/5">
+                {history.length === 0 ? (
+                  <div className="py-8 text-center text-xs text-slate-500">
+                    No browsing history yet
+                  </div>
+                ) : (
+                  history.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={(e) => {
+                        if (e.ctrlKey || e.metaKey) openInNewTab(item.url);
+                        else navigateTab(item.url);
+                      }}
+                      className="w-full px-3.5 py-2 text-left hover:bg-white/5 flex items-center justify-between gap-2 cursor-pointer"
+                    >
+                      <div className="min-w-0">
+                        <div className="text-xs text-slate-100 truncate">{item.title}</div>
+                        <div className="text-[10px] text-slate-400 truncate font-mono">
+                          {item.url}
+                        </div>
+                      </div>
+                      <span className="text-[10px] text-slate-500 shrink-0">
+                        {item.visitedAt}
+                      </span>
+                    </button>
+                  ))
+                )}
+              </div>
+            </div>
+          )}
+        </div>
       </form>
 
       {/* Page Body */}
-      <div className="flex-1 min-h-0 overflow-hidden">{renderContent()}</div>
+      <div
+        onClick={() => {
+          if (historyOpen) setHistoryOpen(false);
+        }}
+        className="flex-1 min-h-0 overflow-hidden"
+      >
+        {renderContent()}
+      </div>
     </div>
   );
 };
