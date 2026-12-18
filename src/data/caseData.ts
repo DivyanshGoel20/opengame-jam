@@ -532,14 +532,14 @@ export const INITIAL_CHATS: ChatThread[] = [
     avatarColor: '#10b981',
     status: 'Online',
     unread: 0,
-    lastActive: '7:48 PM',
+    lastActive: '8:12 PM',
     messages: [
       {
         id: 'tg-1',
         sender: 'them',
         text: 'yo did you figure out that pre-calc problem #3 yet',
         time: '3:15 PM',
-        dateLabel: '3 days ago',
+        dateLabel: '4 days ago',
       },
       {
         id: 'tg-2',
@@ -562,15 +562,33 @@ export const INITIAL_CHATS: ChatThread[] = [
       {
         id: 'tg-5',
         sender: 'them',
-        text: 'btw I finally launched that quick QR web tool I was telling you about',
-        time: '6:10 PM',
+        text: 'btw did your wifi stop dropping in your room?',
+        time: '5:30 PM',
         dateLabel: '2 days ago',
       },
       {
         id: 'tg-6',
         sender: 'owner',
-        text: 'oh nice!! I saw it on pulsefeed and bookmarked it immediately',
-        time: '6:22 PM',
+        text: 'yeah switching to the 5ghz band actually fixed it',
+        time: '5:41 PM',
+      },
+      {
+        id: 'tg-6b',
+        sender: 'them',
+        text: 'told you lol, never doubt the router reboot',
+        time: '5:43 PM',
+      },
+      {
+        id: 'tg-6c',
+        sender: 'owner',
+        text: 'also why does my laptop battery drain so fast when I leave Paint open',
+        time: '6:12 PM',
+      },
+      {
+        id: 'tg-6d',
+        sender: 'them',
+        text: 'because you have like 40 tabs open behind it 💀',
+        time: '6:15 PM',
       },
       {
         id: 'tg-7',
@@ -597,6 +615,18 @@ export const INITIAL_CHATS: ChatThread[] = [
         sender: 'them',
         text: 'gamma curve magic 😎 works on any screen if you dim it down',
         time: '7:48 PM',
+      },
+      {
+        id: 'tg-11',
+        sender: 'owner',
+        text: 'wait teach me how to do that for my art club poster sometime',
+        time: '8:05 PM',
+      },
+      {
+        id: 'tg-12',
+        sender: 'them',
+        text: 'deal, remind me after finals week',
+        time: '8:12 PM',
       },
     ],
   },
