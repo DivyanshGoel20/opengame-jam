@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { sound } from '../../utils/sound';
+import { LaptopLogo } from './LaptopLogo';
 
 interface IntroCutsceneProps {
   onComplete: () => void;
@@ -87,12 +88,7 @@ export const IntroCutscene: React.FC<IntroCutsceneProps> = ({ onComplete }) => {
   if (booting) {
     return (
       <div className="w-full h-full bg-black flex flex-col items-center justify-center gap-10 select-none animate-window-open">
-        <svg viewBox="0 0 24 24" className="w-20 h-20">
-          <rect x="2" y="2" width="9" height="9" rx="1" fill="#60cdff" />
-          <rect x="13" y="2" width="9" height="9" rx="1" fill="#4cc2ff" />
-          <rect x="2" y="13" width="9" height="9" rx="1" fill="#0078d4" />
-          <rect x="13" y="13" width="9" height="9" rx="1" fill="#2899f5" />
-        </svg>
+        <LaptopLogo className="w-20 h-20" />
 
         <div className="w-56 space-y-2.5 text-center">
           <div className="h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
@@ -102,7 +98,7 @@ export const IntroCutscene: React.FC<IntroCutsceneProps> = ({ onComplete }) => {
             />
           </div>
           <div className="text-[11px] tracking-[0.2em] uppercase text-slate-400">
-            Starting Windows
+            Turning On
           </div>
         </div>
       </div>

@@ -915,7 +915,7 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
           )}
         </div>
 
-        {/* In-OS Windows File Picker Modal */}
+        {/* In-OS File Picker Modal */}
         {qrPickerOpen && (
           <div
             onClick={() => setQrPickerOpen(false)}
@@ -1024,7 +1024,7 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
                 </div>
               </div>
 
-              {/* Windows Open File Dialog Footer */}
+              {/* Open File Dialog Footer */}
               <div className="h-11 px-3.5 bg-[#242424] border-t border-white/10 flex items-center justify-between gap-3 shrink-0">
                 <div className="text-[11px] text-slate-400 truncate">
                   {qrStagedFile ? `Selected: ${qrStagedFile.file.name}` : 'Click a file, then click Open'}

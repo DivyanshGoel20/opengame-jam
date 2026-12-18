@@ -639,7 +639,7 @@ export function App() {
         </defs>
       </svg>
 
-      {/* Windows 11 Bloom Wallpaper */}
+      {/* Bloom Wallpaper */}
       <img
         src="./wallpaper.jpg"
         alt=""
@@ -1034,7 +1034,7 @@ export function App() {
         ))}
       </div>
 
-      {/* Windows 11 Desktop Context Menu */}
+      {/* Desktop Context Menu */}
       {contextMenu && (
         <div
           style={{ top: contextMenu.y, left: contextMenu.x }}
@@ -1088,7 +1088,7 @@ export function App() {
       {/* Draggable Translucent Cheese.exe */}
       {cheeseOpen && <CheeseOverlay onClose={() => setCheeseOpen(false)} />}
 
-      {/* Windows 11 Taskbar */}
+      {/* Taskbar */}
       <Taskbar
         apps={APP_CATALOG}
         windows={windows}

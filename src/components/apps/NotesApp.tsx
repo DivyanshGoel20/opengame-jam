@@ -36,7 +36,7 @@ export const NotesApp: React.FC<NotesAppProps> = ({ fileId }) => {
 
   return (
     <div className="flex flex-col h-full bg-[#191919] text-slate-200">
-      {/* Windows 11 Notepad Menu Bar */}
+      {/* Notepad Menu Bar */}
       <div className="h-8 px-3 bg-[#202020] border-b border-white/10 flex items-center text-[11px] text-slate-300 shrink-0">
         <div className="flex items-center gap-4">
           <span className="hover:text-white cursor-default">File</span>
@@ -71,7 +71,7 @@ export const NotesApp: React.FC<NotesAppProps> = ({ fileId }) => {
         />
       )}
 
-      {/* Windows 11 Notepad Status Bar */}
+      {/* Notepad Status Bar */}
       <div className="h-7 px-4 bg-[#202020] border-t border-white/10 flex items-center justify-between text-[11px] text-slate-400 shrink-0">
         <span>Ln {text.split('\n').length}, Col 1</span>
         <span>{text.length} characters • UTF-8</span>

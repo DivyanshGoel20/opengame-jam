@@ -16,6 +16,7 @@ import {
   WifiOff,
 } from 'lucide-react';
 import type { AppId, WindowState } from '../../types/os';
+import { LaptopLogo } from './LaptopLogo';
 import type { AppCatalogItem } from './StartMenu';
 import { sound } from '../../utils/sound';
 
@@ -116,7 +117,7 @@ export const Taskbar: React.FC<TaskbarProps> = ({
       onClick={(e) => e.stopPropagation()}
       className="fixed bottom-0 left-0 right-0 h-12 pl-3 pr-0 bg-[#1c1c1c]/85 backdrop-blur-2xl border-t border-white/10 flex items-center justify-between z-[9999]"
     >
-      {/* Left: Windows 11 Weather Widget */}
+      {/* Left: Weather Widget */}
       <div className="hidden md:flex items-center gap-2 px-2.5 py-1 rounded-md hover:bg-white/10 transition-colors cursor-default min-w-[150px]">
         <CloudSun className="w-5 h-5 text-amber-300 shrink-0" />
         <div className="leading-tight">
@@ -127,7 +128,7 @@ export const Taskbar: React.FC<TaskbarProps> = ({
 
       {/* Center Dock */}
       <div className="flex items-center gap-1 mx-auto md:mx-0">
-        {/* Authentic Windows 11 Start Button */}
+        {/* Start Button */}
         <button
           type="button"
           data-start-button="true"
@@ -143,15 +144,10 @@ export const Taskbar: React.FC<TaskbarProps> = ({
           }`}
           title="Start"
         >
-          <svg viewBox="0 0 24 24" className="w-5 h-5">
-            <rect x="2" y="2" width="9" height="9" rx="1" fill="#60cdff" />
-            <rect x="13" y="2" width="9" height="9" rx="1" fill="#4cc2ff" />
-            <rect x="2" y="13" width="9" height="9" rx="1" fill="#0078d4" />
-            <rect x="13" y="13" width="9" height="9" rx="1" fill="#2899f5" />
-          </svg>
+          <LaptopLogo className="w-5 h-5" />
         </button>
 
-        {/* Windows 11 Search Pill */}
+        {/* Search Pill */}
         <button
           type="button"
           data-start-button="true"
@@ -210,7 +206,7 @@ export const Taskbar: React.FC<TaskbarProps> = ({
           })}
       </div>
 
-      {/* Right: Windows 11 System Tray */}
+      {/* Right: System Tray */}
       <div className="flex items-center h-full min-w-[150px] justify-end">
         {/* Show Hidden Icons (^) */}
         <div className="relative" ref={trayRef}>
@@ -236,12 +232,12 @@ export const Taskbar: React.FC<TaskbarProps> = ({
                 {[
                   {
                     label: 'Security',
-                    msg: 'Windows Security: No threats found.',
+                    msg: 'Security: No threats found.',
                     icon: <ShieldCheck className="w-4 h-4 text-emerald-400" />,
                   },
                   {
-                    label: 'OneDrive',
-                    msg: 'OneDrive: Files up to date.',
+                    label: 'Cloud',
+                    msg: 'Cloud: Files up to date.',
                     icon: <Cloud className="w-4 h-4 text-sky-400" />,
                   },
                   {

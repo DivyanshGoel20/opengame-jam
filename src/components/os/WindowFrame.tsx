@@ -145,7 +145,7 @@ export const WindowFrame: React.FC<WindowFrameProps> = ({
           : 'border-white/10 shadow-[0_12px_32px_rgba(0,0,0,0.45)]'
       }`}
     >
-      {/* Windows 11 Titlebar */}
+      {/* Titlebar */}
       <div
         onMouseDown={handleTitleMouseDown}
         onDoubleClick={onMaximizeToggle}

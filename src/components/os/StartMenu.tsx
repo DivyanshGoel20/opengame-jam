@@ -99,7 +99,7 @@ export const StartMenu: React.FC<StartMenuProps> = ({
       className="fixed bottom-14 left-1/2 -translate-x-1/2 w-[560px] max-w-[95vw] rounded-xl bg-[#242424]/92 backdrop-blur-2xl border border-white/15 shadow-[0_24px_72px_rgba(0,0,0,0.75)] z-[9998] overflow-hidden animate-window-open"
     >
       <div className="p-6 space-y-5">
-        {/* Windows 11 Search Bar */}
+        {/* Search Bar */}
         <div className="flex items-center gap-2.5 px-3.5 py-2 rounded-full bg-[#1a1a1a]/90 border border-white/10 border-b-[#60cdff]/60 focus-within:border-[#60cdff]">
           <Search className="w-4 h-4 text-slate-400" />
           <input
