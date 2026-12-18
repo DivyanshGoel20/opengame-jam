@@ -119,7 +119,6 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
   const [sosAddress, setSosAddress] = useState('');
   const [sosType, setSosType] = useState('');
   const [sosUrgency, setSosUrgency] = useState('');
-  const [sosNotes, setSosNotes] = useState('');
   const [sosFeedback, setSosFeedback] = useState<string | null>(null);
   const [sosAttempts, setSosAttempts] = useState(0);
 
@@ -1408,19 +1407,6 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
                 <option value="low">Low</option>
               </select>
             </div>
-          </div>
-
-          <div className="space-y-1.5">
-            <label className="block text-xs font-semibold text-slate-300">
-              Additional Details (Optional)
-            </label>
-            <textarea
-              rows={3}
-              value={sosNotes}
-              onChange={(e) => setSosNotes(e.target.value)}
-              placeholder="Any additional context for responders..."
-              className="w-full px-3.5 py-2.5 rounded-lg bg-[#161922] border border-white/15 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-rose-400 resize-none"
-            />
           </div>
 
           {sosFeedback && (
