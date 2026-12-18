@@ -233,7 +233,7 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
                 <Mail className="w-5 h-5 text-sky-400" />
               </div>
               <div>
-                <h2 className="text-lg font-bold text-white">HarborMail</h2>
+                <h2 className="text-lg font-bold text-white">Postline</h2>
                 <p className="text-xs text-slate-400">Sign in to continue</p>
               </div>
             </div>
@@ -242,7 +242,7 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
               <label className="block text-xs text-slate-400">Email</label>
               <input
                 type="email"
-                value="maya.lin@harbormail.com"
+                value="maya.lin@postline.net"
                 readOnly
                 className="w-full px-3.5 py-2.5 rounded-lg bg-[#11141b] border border-white/10 text-sm text-slate-300 focus:outline-none"
               />
@@ -777,7 +777,7 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
             </p>
           </div>
           <div className="px-4 py-2.5 rounded-lg bg-black/50 border border-sky-400/30 font-mono text-sm text-sky-300 select-all">
-            j.vance@harbormail.com
+            j.vance@postline.net
           </div>
         </section>
       </div>
