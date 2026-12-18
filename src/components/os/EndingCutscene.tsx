@@ -1,9 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { sound } from '../../utils/sound';
 
 interface EndingCutsceneProps {
   onMainMenu: () => void;
-  onReturnDesktop: () => void;
+  onReturnDesktop?: () => void;
 }
 
 const ENDING_PANELS = [
@@ -27,12 +27,14 @@ const ENDING_PANELS = [
   },
 ];
 
-export const EndingCutscene: React.FC<EndingCutsceneProps> = ({
-  onMainMenu,
-  onReturnDesktop,
-}) => {
+export const EndingCutscene: React.FC<EndingCutsceneProps> = ({ onMainMenu }) => {
   const [visibleCount, setVisibleCount] = useState(1);
   const [finished, setFinished] = useState(false);
+  const onMainMenuRef = useRef(onMainMenu);
+
+  useEffect(() => {
+    onMainMenuRef.current = onMainMenu;
+  }, [onMainMenu]);
 
   const advance = () => {
     if (finished) return;
@@ -57,33 +59,26 @@ export const EndingCutscene: React.FC<EndingCutsceneProps> = ({
     return () => window.removeEventListener('keydown', onKeyDown);
   });
 
+  useEffect(() => {
+    if (!finished) return;
+    const timer = window.setTimeout(() => {
+      onMainMenuRef.current();
+    }, 3500);
+    return () => window.clearTimeout(timer);
+  }, [finished]);
+
   if (finished) {
     return (
-      <div className="fixed inset-0 z-[10000] bg-black/95 backdrop-blur-md flex items-center justify-center p-6 select-none animate-window-open">
-        <div className="max-w-md w-full rounded-2xl bg-[#14171f] border border-emerald-500/35 p-8 text-center space-y-5 shadow-2xl">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-semibold uppercase tracking-wider">
-            Case Closed
+      <div
+        onClick={() => onMainMenuRef.current()}
+        className="fixed inset-0 z-[10000] bg-black flex flex-col items-center justify-center p-6 select-none cursor-pointer animate-window-open"
+      >
+        <div className="text-center space-y-3">
+          <div className="text-xs font-mono tracking-[0.35em] uppercase text-slate-500">
+            UNSENT
           </div>
-          <h2 className="text-2xl font-bold text-white">Maya Lin Rescued</h2>
-          <p className="text-sm text-slate-300 leading-relaxed">
-            Harbor Police arrested Julian Vance at 418 North Harbor Rd, Apt 3B and reunited
-            Maya safely with her family.
-          </p>
-          <div className="flex items-center justify-center gap-3 pt-2">
-            <button
-              type="button"
-              onClick={onReturnDesktop}
-              className="px-4 py-2 rounded-lg bg-white/10 hover:bg-white/15 text-xs font-medium text-white cursor-pointer"
-            >
-              Back to Desktop
-            </button>
-            <button
-              type="button"
-              onClick={onMainMenu}
-              className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white cursor-pointer"
-            >
-              Main Menu
-            </button>
+          <div className="text-xl sm:text-2xl font-light tracking-wide text-white">
+            A game by Divyansh Goel
           </div>
         </div>
       </div>

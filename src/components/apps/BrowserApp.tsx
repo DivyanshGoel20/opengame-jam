@@ -1279,13 +1279,17 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
     e.preventDefault();
     const cleanVictim = sosVictimName.trim().toLowerCase().replace(/\s+/g, ' ');
     const cleanSuspect = sosSuspectName.trim().toLowerCase().replace(/\s+/g, ' ');
-    const cleanAddr = sosAddress.trim().toLowerCase().replace(/[^a-z0-9\s]/g, ' ');
-    const victimOk = cleanVictim.includes('maya') && cleanVictim.includes('lin');
-    const suspectOk = cleanSuspect.includes('julian') && cleanSuspect.includes('vance');
-    const addrOk =
-      cleanAddr.includes('418') &&
-      cleanAddr.includes('harbor') &&
-      (cleanAddr.includes('north') || /\bn\b/.test(cleanAddr));
+    const cleanAddr = sosAddress
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9\s]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    const victimOk = cleanVictim === 'maya lin';
+    const suspectOk = cleanSuspect === 'julian vance';
+    const addrOk = /^418\s+(north|n)\s+harbor\s+(rd|road)(\s+(apt|apartment)\s*3b|\s+3b)?$/.test(
+      cleanAddr
+    );
     const typeOk = sosType === 'kidnapping' || sosType === 'missing';
     const urgencyOk = sosUrgency === 'critical' || sosUrgency === 'high';
 
