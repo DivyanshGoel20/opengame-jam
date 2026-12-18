@@ -9,19 +9,19 @@ interface EndingCutsceneProps {
 const ENDING_PANELS = [
   {
     id: 'e1',
-    src: './ending/panel_1.jpg',
+    src: './ending/panel_1.webp',
     points: '18,18 525,18 485,335 18,350',
     imgBox: { x: 18, y: 18, w: 510, h: 335 },
   },
   {
     id: 'e2',
-    src: './ending/panel_2.jpg',
+    src: './ending/panel_2.webp',
     points: '542,18 982,18 982,315 502,333',
     imgBox: { x: 500, y: 18, w: 484, h: 318 },
   },
   {
     id: 'e3',
-    src: './ending/panel_3.jpg',
+    src: './ending/panel_3.webp',
     points: '18,366 982,332 982,662 18,662',
     imgBox: { x: 18, y: 330, w: 964, h: 335 },
   },

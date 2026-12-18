@@ -67,3 +67,23 @@
 .animate-toast-in {
   animation: toastSlideIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
+
+/* Title screen lettering, matched to the UNSENT logo in the key art */
+.menu-type {
+  font-family: 'Anton', Impact, sans-serif;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  filter: url(#menu-tear) drop-shadow(0 3px 0 rgba(0, 0, 0, 0.85));
+}
+
+.menu-type-item {
+  font-size: clamp(2.25rem, 6vh, 5.5rem);
+  line-height: 1.1;
+}
+
+/* Tearing makes small text hard to read */
+.menu-type-small {
+  letter-spacing: 0.06em;
+  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.85));
+}

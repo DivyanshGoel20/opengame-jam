@@ -76,7 +76,14 @@ interface SavedSlotData {
 function readSlotData(slotId: number): SavedSlotData | null {
   try {
     const raw = localStorage.getItem(slotKey(slotId));
-    return raw ? (JSON.parse(raw) as SavedSlotData) : null;
+    if (!raw) return null;
+    const data = JSON.parse(raw) as SavedSlotData;
+    // Saves made before the porch photos became WebP still point at the old files.
+    data.downloadedCaptures = data.downloadedCaptures?.map((cap) => ({
+      ...cap,
+      imageUrl: cap.imageUrl.replace(/^(\.\/porch\/.+)\.jpg$/, '$1.webp'),
+    }));
+    return data;
   } catch {
     return null;
   }
@@ -641,7 +648,7 @@ export function App() {
 
       {/* Bloom Wallpaper */}
       <img
-        src="./wallpaper.jpg"
+        src="./wallpaper.webp"
         alt=""
         className="absolute inset-0 w-full h-full object-cover pointer-events-none select-none"
       />

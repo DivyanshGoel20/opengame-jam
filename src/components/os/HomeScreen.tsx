@@ -72,36 +72,32 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 
   return (
     <div className="relative w-full h-full bg-[#05070c] text-white overflow-hidden select-none">
-      {/* Cinematic Background */}
+      {/* Key art, with the UNSENT lettering painted into its top */}
       <img
-        src="./wallpaper.jpg"
+        src="./home/key_art.avif"
         alt=""
-        className="absolute inset-0 w-full h-full object-cover opacity-50 scale-105 pointer-events-none"
+        className="absolute inset-0 w-full h-full object-cover object-top pointer-events-none"
       />
       <div
         className="absolute inset-0 pointer-events-none"
         style={{
           background:
-            'linear-gradient(90deg, rgba(3,5,10,0.94) 0%, rgba(3,5,10,0.72) 45%, rgba(3,5,10,0.28) 100%), linear-gradient(180deg, rgba(3,5,10,0.4) 0%, transparent 30%, rgba(3,5,10,0.85) 100%)',
+            'radial-gradient(ellipse 34% 42% at 8% 42%, rgba(3,5,10,0.8) 0%, transparent 100%), linear-gradient(0deg, rgba(3,5,10,0.85) 0%, transparent 16%)',
         }}
       />
 
-      {/* Subtle atmospheric glow */}
-      <div className="absolute -left-24 top-1/3 w-96 h-96 rounded-full bg-sky-500/10 blur-[120px] pointer-events-none" />
+      {/* Shifts thin rows sideways, so the menu tears like the title lettering */}
+      <svg className="absolute w-0 h-0" aria-hidden="true">
+        <filter id="menu-tear" x="-5%" y="0" width="110%" height="100%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.002 0.22" numOctaves="2" seed="7" />
+          <feDisplacementMap in="SourceGraphic" scale="7" xChannelSelector="R" yChannelSelector="A" />
+        </filter>
+      </svg>
 
-      {/* Left-Aligned AAA Menu Rail */}
-      <div className="relative z-10 h-full flex flex-col justify-between px-10 sm:px-20 py-14 max-w-4xl">
-        <div />
+      <h1 className="sr-only">{gameTitle}</h1>
 
-        <div className="space-y-12">
-          {/* Title Lockup */}
-          <div className="space-y-3">
-            <h1 className="text-6xl sm:text-8xl font-extralight tracking-[0.22em] text-white uppercase drop-shadow-[0_8px_32px_rgba(0,0,0,0.8)]">
-              {gameTitle}
-            </h1>
-            <div className="h-[1px] w-32 bg-gradient-to-r from-sky-400/80 to-transparent" />
-          </div>
-
+      <div className="relative z-10 h-full flex flex-col justify-between px-10 sm:px-20 pt-[30vh] pb-10 max-w-4xl">
+        <div>
           {/* Menu Options */}
           {view === 'main' ? (
             <nav className="flex flex-col items-start gap-2">
@@ -115,10 +111,10 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   className="group flex items-center gap-4 py-2 text-left cursor-pointer"
                 >
                   <span className="w-0 group-hover:w-6 h-[2px] bg-sky-400 transition-all duration-200" />
-                  <span className="text-xl sm:text-2xl font-light tracking-[0.14em] text-white group-hover:text-sky-300 transition-colors uppercase">
+                  <span className="menu-type menu-type-item text-white group-hover:text-sky-300 transition-colors">
                     Continue
                   </span>
-                  <span className="text-xs tracking-widest text-slate-400 uppercase">
+                  <span className="menu-type menu-type-small text-lg text-slate-300">
                     Slot {latestOccupied.slotId}
                   </span>
                 </button>
@@ -130,7 +126,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 className="group flex items-center gap-4 py-2 text-left cursor-pointer"
               >
                 <span className="w-0 group-hover:w-6 h-[2px] bg-sky-400 transition-all duration-200" />
-                <span className="text-xl sm:text-2xl font-light tracking-[0.14em] text-slate-200 group-hover:text-white transition-colors uppercase">
+                <span className="menu-type menu-type-item text-white group-hover:text-sky-300 transition-colors">
                   New Game
                 </span>
               </button>
@@ -145,14 +141,14 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 className="group flex items-center gap-4 py-2 text-left cursor-pointer"
               >
                 <span className="w-0 group-hover:w-6 h-[2px] bg-sky-400 transition-all duration-200" />
-                <span className="text-xl sm:text-2xl font-light tracking-[0.14em] text-slate-300 group-hover:text-white transition-colors uppercase">
+                <span className="menu-type menu-type-item text-white group-hover:text-sky-300 transition-colors">
                   Load Slot
                 </span>
               </button>
             </nav>
           ) : (
             <div className="space-y-4 max-w-md animate-window-open">
-              <div className="text-xs tracking-[0.2em] uppercase text-slate-400 mb-2">
+              <div className="menu-type menu-type-small text-2xl text-white mb-2">
                 Select Save Slot
               </div>
 
@@ -170,10 +166,10 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                       sound.playUnlock();
                       onSelectSlot(slot.slotId);
                     }}
-                    className="group flex items-center justify-between px-5 py-3.5 rounded-sm bg-white/[0.04] hover:bg-white/[0.09] border-l-2 border-white/15 hover:border-sky-400 transition-all cursor-pointer"
+                    className="group flex items-center justify-between px-5 py-3.5 rounded-sm bg-black/60 hover:bg-black/80 border-l-2 border-white/15 hover:border-sky-400 transition-all cursor-pointer"
                   >
                     <div>
-                      <div className="text-sm font-medium tracking-[0.12em] uppercase text-white">
+                      <div className="menu-type menu-type-small text-xl text-white">
                         Slot 0{slot.slotId}
                       </div>
                       <div className="text-xs text-slate-400 mt-0.5">
@@ -215,7 +211,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                   setFullPrompt(false);
                   setView('main');
                 }}
-                className="text-xs tracking-[0.18em] uppercase text-slate-400 hover:text-white pt-2 cursor-pointer"
+                className="menu-type menu-type-small text-xl text-slate-200 hover:text-sky-300 px-4 py-1.5 rounded-sm bg-black/75 cursor-pointer"
               >
                 ← Back
               </button>
@@ -223,14 +219,14 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
           )}
         </div>
 
-        <div className="h-5">
+        <div className="h-7">
           {!isFullscreen && (
             <button
               type="button"
               onClick={goFullscreen}
-              className="flex items-center gap-2.5 text-xs tracking-[0.18em] uppercase text-slate-400 hover:text-white transition-colors cursor-pointer"
+              className="flex items-center gap-2.5 menu-type menu-type-small text-xl text-slate-200 hover:text-sky-300 transition-colors cursor-pointer"
             >
-              <Maximize className="w-4 h-4 text-sky-400" />
+              <Maximize className="w-5 h-5 text-sky-400" />
               Best played in fullscreen
             </button>
           )}

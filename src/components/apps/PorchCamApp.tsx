@@ -41,28 +41,28 @@ const CAPTURES: CaptureFrame[] = [
     filename: 'Porch_1011PM.jpg',
     title: 'Motion Detected — Sidewalk',
     timestamp: 'Dec 14 • 10:11:04 PM',
-    imageUrl: './porch/frame1.jpg',
+    imageUrl: './porch/frame1.webp',
   },
   {
     id: 'porch-2',
     filename: 'Porch_1016PM.jpg',
     title: 'Motion Detected — Curb',
     timestamp: 'Dec 14 • 10:16:38 PM',
-    imageUrl: './porch/frame2.jpg',
+    imageUrl: './porch/frame2.webp',
   },
   {
     id: 'porch-3',
     filename: 'Porch_1022PM.jpg',
     title: 'Motion Detected — Walkway',
     timestamp: 'Dec 14 • 10:22:19 PM',
-    imageUrl: './porch/frame3.jpg',
+    imageUrl: './porch/frame3.webp',
   },
   {
     id: 'porch-4',
     filename: 'Porch_1027PM.jpg',
     title: 'Motion Detected — Leaving',
     timestamp: 'Dec 14 • 10:27:45 PM',
-    imageUrl: './porch/frame4.jpg',
+    imageUrl: './porch/frame4.webp',
     qrData: 'https://julianvance.design',
   },
 ];
@@ -204,7 +204,7 @@ export const PorchCamApp: React.FC<PorchCamAppProps> = ({ onDownloadCapture }) =
         <div className="flex-1 p-4 sm:p-6 flex items-center justify-center bg-[#090b10] overflow-hidden">
           <div className="relative w-full max-w-4xl aspect-video rounded-xl overflow-hidden border border-white/15 bg-black shadow-2xl">
             <img
-              src="./porch/live.jpg"
+              src="./porch/live.webp"
               alt="Live front porch camera"
               className="w-full h-full object-cover brightness-95 contrast-105"
             />

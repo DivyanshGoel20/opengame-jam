@@ -13,19 +13,19 @@ interface IntroCutsceneProps {
 const MANGA_PANELS = [
   {
     id: 'p1',
-    src: './intro/panel_1.jpg',
+    src: './intro/panel_1.webp',
     points: '18,18 575,18 535,325 18,350',
     imgBox: { x: 18, y: 18, w: 560, h: 335 },
   },
   {
     id: 'p2',
-    src: './intro/panel_2.jpg',
+    src: './intro/panel_2.webp',
     points: '592,18 982,18 982,295 552,322',
     imgBox: { x: 550, y: 18, w: 435, h: 308 },
   },
   {
     id: 'p3',
-    src: './intro/panel_3.jpg',
+    src: './intro/panel_3.webp',
     points: '18,368 485,342 440,662 18,662',
     imgBox: { x: 18, y: 340, w: 470, h: 325 },
   },
