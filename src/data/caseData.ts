@@ -7,6 +7,7 @@ import type {
   MusicTrack,
   NoteItem,
   PhotoItem,
+  SocialPost,
 } from '../types/os';
 
 export const LAPTOP_CONFIG: LaptopConfig = {
@@ -658,6 +659,131 @@ export const INITIAL_BROWSER_PAGES: BrowserPage[] = [
     url: 'https://webmail.oakridge.edu',
     title: 'Oakridge WebMail',
     kind: 'mail',
+  },
+  {
+    url: 'https://pulsefeed.co',
+    title: 'PulseFeed',
+    kind: 'social',
+  },
+  {
+    url: 'https://quickqr.net',
+    title: 'QuickQR — Online QR Scanner',
+    kind: 'qr',
+  },
+];
+
+export const INITIAL_SOCIAL_POSTS: SocialPost[] = [
+  {
+    id: 'sp-1',
+    author: 'Maya Lin',
+    handle: '@mayalin',
+    avatarColor: '#0078d4',
+    time: 'Dec 12',
+    text: 'Finally finished my canvas for the Oakridge Art Club winter showcase!! Took forever to get the wave texture right 🎨🌊',
+    imageUrl: './photos/art.jpg',
+    likes: 42,
+    bookmarked: true,
+    comments: [
+      {
+        id: 'spc-1',
+        author: 'Chloe Park',
+        handle: '@chloep',
+        text: 'omg this turned out so good!! saving a spot right at the front for it',
+        time: 'Dec 12',
+      },
+      {
+        id: 'spc-2',
+        author: 'Liam Brooks',
+        handle: '@liamb',
+        text: 'actually insane talent ngl',
+        time: 'Dec 12',
+      },
+    ],
+  },
+  {
+    id: 'sp-2',
+    author: 'Dev Patel',
+    handle: '@devbuilds',
+    avatarColor: '#10b981',
+    time: 'Dec 12',
+    text: 'Hey check this out, just created this website where you can scan your QR code easily from any image or screenshot — no phone camera needed 👉 quickqr.net',
+    likes: 89,
+    bookmarked: true,
+    comments: [
+      {
+        id: 'spc-3',
+        author: 'Maya Lin',
+        handle: '@mayalin',
+        text: 'wait this is actually super useful, bookmarking!!',
+        time: 'Dec 12',
+      },
+      {
+        id: 'spc-4',
+        author: 'Kira M.',
+        handle: '@kiram',
+        text: 'worked on a blurry receipt screenshot too, clean ui',
+        time: 'Dec 13',
+      },
+    ],
+  },
+  {
+    id: 'sp-3',
+    author: 'Chloe Park',
+    handle: '@chloep',
+    avatarColor: '#ec4899',
+    time: 'Dec 11',
+    text: 'pretending we are studying for AP Bio while drinking iced matcha at Bean & Leaf 🍵',
+    imageUrl: './photos/matcha.jpg',
+    likes: 34,
+    comments: [
+      {
+        id: 'spc-5',
+        author: 'Maya Lin',
+        handle: '@mayalin',
+        text: 'we read like two pages max lol',
+        time: 'Dec 11',
+      },
+    ],
+  },
+  {
+    id: 'sp-4',
+    author: 'Liam Brooks',
+    handle: '@liamb',
+    avatarColor: '#f59e0b',
+    time: 'Dec 10',
+    text: 'if anyone beats 30 in Snake this week I’m buying them coffee',
+    likes: 19,
+    comments: [
+      {
+        id: 'spc-6',
+        author: 'Maya Lin',
+        handle: '@mayalin',
+        text: 'got 28 yesterday don’t test me',
+        time: 'Dec 10',
+      },
+    ],
+  },
+  {
+    id: 'sp-5',
+    author: 'Oakridge Library',
+    handle: '@oakridgelib',
+    avatarColor: '#6366f1',
+    time: 'Dec 09',
+    text: 'Finals week reminder: Quiet study rooms on the 2nd floor are open until 9:00 PM Monday–Friday. Free hot tea at the front desk!',
+    likes: 57,
+    bookmarked: true,
+    comments: [],
+  },
+  {
+    id: 'sp-6',
+    author: 'Maya Lin',
+    handle: '@mayalin',
+    avatarColor: '#0078d4',
+    time: 'Dec 07',
+    text: 'cleaned my entire desk just to feel like I have my life together before finals week',
+    imageUrl: './photos/desk.jpg',
+    likes: 28,
+    comments: [],
   },
 ];
 

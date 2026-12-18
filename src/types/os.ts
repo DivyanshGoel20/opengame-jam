@@ -108,7 +108,28 @@ export interface MusicTrack {
 export interface BrowserPage {
   url: string;
   title: string;
-  kind: 'news' | 'mail';
+  kind: 'news' | 'mail' | 'social' | 'qr';
+}
+
+export interface SocialComment {
+  id: string;
+  author: string;
+  handle: string;
+  text: string;
+  time: string;
+}
+
+export interface SocialPost {
+  id: string;
+  author: string;
+  handle: string;
+  avatarColor: string;
+  time: string;
+  text: string;
+  imageUrl?: string;
+  likes: number;
+  bookmarked?: boolean;
+  comments: SocialComment[];
 }
 
 export interface EmailMessage {

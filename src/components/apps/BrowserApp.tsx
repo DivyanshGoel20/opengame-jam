@@ -2,22 +2,33 @@ import React, { useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
+  Bookmark,
   FileWarning,
   Globe,
+  Heart,
+  Home,
   Inbox,
   Lock,
   Mail,
+  MessageCircle,
   Newspaper,
   Plus,
+  QrCode,
   RotateCw,
   Search,
   Send,
   Trash2,
+  User,
   WifiOff,
   X,
 } from 'lucide-react';
-import { INITIAL_BROWSER_PAGES, INITIAL_EMAILS } from '../../data/caseData';
-import type { EmailMessage } from '../../types/os';
+import {
+  INITIAL_BROWSER_PAGES,
+  INITIAL_EMAILS,
+  INITIAL_PHOTOS,
+  INITIAL_SOCIAL_POSTS,
+} from '../../data/caseData';
+import type { EmailMessage, SocialPost } from '../../types/os';
 import { sound } from '../../utils/sound';
 
 interface TabItem {
@@ -61,6 +72,16 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
   const [selectedEmailId, setSelectedEmailId] = useState<string | null>(null);
   const [cookieDismissedTabs, setCookieDismissedTabs] = useState<Record<string, boolean>>({});
   const [cookieAccepted, setCookieAccepted] = useState(false);
+
+  // PulseFeed state
+  const [socialTab, setSocialTab] = useState<'feed' | 'bookmarks' | 'profile'>('feed');
+  const [posts, setPosts] = useState<SocialPost[]>(INITIAL_SOCIAL_POSTS);
+  const [likedIds, setLikedIds] = useState<Record<string, boolean>>({});
+  const [openComments, setOpenComments] = useState<Record<string, boolean>>({});
+
+  // QuickQR state
+  const [qrSelectedPhotoId, setQrSelectedPhotoId] = useState<string>(INITIAL_PHOTOS[0].id);
+  const [qrResult, setQrResult] = useState<string | null>(null);
 
   const activeTab = tabs.find((t) => t.id === activeTabId) || tabs[0];
 
@@ -242,6 +263,289 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
     );
   };
 
+  const renderSocialApp = () => {
+    const visiblePosts =
+      socialTab === 'bookmarks'
+        ? posts.filter((p) => p.bookmarked)
+        : socialTab === 'profile'
+        ? posts.filter((p) => p.handle === '@mayalin')
+        : posts;
+
+    const toggleLike = (id: string) => {
+      sound.playClick();
+      setLikedIds((prev) => ({ ...prev, [id]: !prev[id] }));
+    };
+
+    const toggleBookmark = (id: string) => {
+      sound.playClick();
+      setPosts((prev) =>
+        prev.map((p) => (p.id === id ? { ...p, bookmarked: !p.bookmarked } : p))
+      );
+    };
+
+    const renderPostText = (text: string) => {
+      const parts = text.split(/(quickqr\.net)/g);
+      return parts.map((part, idx) =>
+        part === 'quickqr.net' ? (
+          <button
+            key={idx}
+            type="button"
+            onClick={() => navigateTab('https://quickqr.net')}
+            className="text-sky-400 hover:underline font-medium cursor-pointer"
+          >
+            quickqr.net
+          </button>
+        ) : (
+          <span key={idx}>{part}</span>
+        )
+      );
+    };
+
+    return (
+      <div className="h-full overflow-y-auto bg-[#0b0f17] text-slate-100">
+        <div className="max-w-5xl mx-auto flex min-h-full">
+          {/* Left Navigation */}
+          <div className="w-48 sm:w-56 shrink-0 border-r border-white/10 p-4 space-y-2 sticky top-0 self-start">
+            <div className="px-3 py-2 text-lg font-bold tracking-tight text-white flex items-center gap-2">
+              <span className="w-2.5 h-2.5 rounded-full bg-sky-400" />
+              PulseFeed
+            </div>
+
+            {[
+              { id: 'feed', label: 'Home', icon: <Home className="w-4 h-4" /> },
+              { id: 'bookmarks', label: 'Bookmarks', icon: <Bookmark className="w-4 h-4" /> },
+              { id: 'profile', label: 'Profile', icon: <User className="w-4 h-4" /> },
+            ].map((nav) => (
+              <button
+                key={nav.id}
+                type="button"
+                onClick={() => {
+                  sound.playClick();
+                  setSocialTab(nav.id as 'feed' | 'bookmarks' | 'profile');
+                }}
+                className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-full text-sm transition-colors cursor-pointer ${
+                  socialTab === nav.id
+                    ? 'bg-sky-500/15 text-sky-300 font-semibold'
+                    : 'text-slate-300 hover:bg-white/5'
+                }`}
+              >
+                {nav.icon}
+                <span>{nav.label}</span>
+              </button>
+            ))}
+          </div>
+
+          {/* Center Feed */}
+          <div className="flex-1 min-w-0 border-r border-white/10">
+            <div className="sticky top-0 z-10 px-5 py-3.5 bg-[#0b0f17]/90 backdrop-blur-md border-b border-white/10 text-sm font-semibold text-white">
+              {socialTab === 'bookmarks'
+                ? 'Saved Bookmarks'
+                : socialTab === 'profile'
+                ? 'Maya Lin (@mayalin)'
+                : 'For You'}
+            </div>
+
+            {socialTab === 'profile' && (
+              <div className="p-5 border-b border-white/10 bg-white/[0.02]">
+                <div className="flex items-center gap-3.5">
+                  <div className="w-14 h-14 rounded-full bg-[#0078d4] flex items-center justify-center text-lg font-bold text-white">
+                    ML
+                  </div>
+                  <div>
+                    <div className="text-base font-bold text-white">Maya Lin</div>
+                    <div className="text-xs text-slate-400">@mayalin • Oakridge High &apos;27</div>
+                    <div className="text-xs text-slate-300 mt-1">
+                      art club + matcha + surviving ap bio
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            <div className="divide-y divide-white/10">
+              {visiblePosts.map((post) => {
+                const liked = Boolean(likedIds[post.id]);
+                const commentsOpen = Boolean(openComments[post.id]);
+                return (
+                  <div key={post.id} className="p-5 hover:bg-white/[0.02] transition-colors">
+                    <div className="flex gap-3">
+                      <div
+                        className="w-10 h-10 rounded-full flex items-center justify-center text-xs font-bold text-white shrink-0"
+                        style={{ backgroundColor: post.avatarColor }}
+                      >
+                        {post.author
+                          .split(' ')
+                          .map((n) => n[0])
+                          .join('')
+                          .slice(0, 2)}
+                      </div>
+
+                      <div className="flex-1 min-w-0 space-y-2">
+                        <div className="flex items-center gap-2 text-xs">
+                          <span className="font-semibold text-white">{post.author}</span>
+                          <span className="text-slate-400">{post.handle}</span>
+                          <span className="text-slate-500">• {post.time}</span>
+                        </div>
+
+                        <p className="text-sm text-slate-100 leading-relaxed">
+                          {renderPostText(post.text)}
+                        </p>
+
+                        {post.imageUrl && (
+                          <div className="rounded-xl overflow-hidden border border-white/10 max-h-72">
+                            <img
+                              src={post.imageUrl}
+                              alt=""
+                              className="w-full h-full object-cover"
+                            />
+                          </div>
+                        )}
+
+                        {/* Actions */}
+                        <div className="flex items-center gap-6 pt-1 text-xs text-slate-400">
+                          <button
+                            type="button"
+                            onClick={() => toggleLike(post.id)}
+                            className={`flex items-center gap-1.5 transition-colors cursor-pointer ${
+                              liked ? 'text-rose-400' : 'hover:text-rose-400'
+                            }`}
+                          >
+                            <Heart className={`w-4 h-4 ${liked ? 'fill-current' : ''}`} />
+                            <span>{post.likes + (liked ? 1 : 0)}</span>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              sound.playClick();
+                              setOpenComments((prev) => ({
+                                ...prev,
+                                [post.id]: !prev[post.id],
+                              }));
+                            }}
+                            className="flex items-center gap-1.5 hover:text-sky-400 transition-colors cursor-pointer"
+                          >
+                            <MessageCircle className="w-4 h-4" />
+                            <span>{post.comments.length}</span>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => toggleBookmark(post.id)}
+                            className={`flex items-center gap-1.5 transition-colors cursor-pointer ${
+                              post.bookmarked ? 'text-amber-300' : 'hover:text-amber-300'
+                            }`}
+                            title="Bookmark"
+                          >
+                            <Bookmark
+                              className={`w-4 h-4 ${post.bookmarked ? 'fill-current' : ''}`}
+                            />
+                          </button>
+                        </div>
+
+                        {/* Comments */}
+                        {commentsOpen && post.comments.length > 0 && (
+                          <div className="mt-3 pt-3 border-t border-white/10 space-y-2.5">
+                            {post.comments.map((c) => (
+                              <div key={c.id} className="text-xs bg-white/[0.03] rounded-lg p-2.5">
+                                <div className="flex items-center gap-1.5 mb-0.5">
+                                  <span className="font-semibold text-white">{c.author}</span>
+                                  <span className="text-slate-400">{c.handle}</span>
+                                  <span className="text-slate-500">• {c.time}</span>
+                                </div>
+                                <p className="text-slate-200">{c.text}</p>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Right Sidebar on Wide Screens */}
+          <div className="hidden lg:block w-64 shrink-0 p-4 space-y-4">
+            <div className="rounded-xl bg-white/[0.04] border border-white/10 p-4 space-y-3">
+              <div className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                Trending Local
+              </div>
+              <div className="space-y-2.5 text-xs">
+                <div>
+                  <div className="font-semibold text-white">#OakridgeShowcase</div>
+                  <div className="text-slate-400">142 posts</div>
+                </div>
+                <div>
+                  <div className="font-semibold text-white">Finals Week</div>
+                  <div className="text-slate-400">89 posts</div>
+                </div>
+                <div>
+                  <div className="font-semibold text-white">Bean &amp; Leaf</div>
+                  <div className="text-slate-400">31 posts</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  const renderQrApp = () => (
+    <div className="h-full overflow-y-auto bg-[#111827] text-slate-100 p-6 sm:p-10 flex items-center justify-center">
+      <div className="w-full max-w-lg rounded-2xl bg-[#1f2937] border border-white/10 p-6 sm:p-8 shadow-2xl space-y-5">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center">
+            <QrCode className="w-5 h-5 text-emerald-400" />
+          </div>
+          <div>
+            <h1 className="text-lg font-bold text-white">QuickQR</h1>
+            <p className="text-xs text-slate-400">Scan QR codes directly from saved images</p>
+          </div>
+        </div>
+
+        <div className="space-y-2">
+          <label className="block text-xs font-medium text-slate-300">
+            Select an image from Photos
+          </label>
+          <select
+            value={qrSelectedPhotoId}
+            onChange={(e) => {
+              setQrSelectedPhotoId(e.target.value);
+              setQrResult(null);
+            }}
+            className="w-full px-3.5 py-2.5 rounded-lg bg-[#111827] border border-white/15 text-xs text-white focus:outline-none focus:border-emerald-400"
+          >
+            {INITIAL_PHOTOS.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.filename} ({p.title})
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => {
+            sound.playClick();
+            setQrResult('No QR code detected in this image.');
+          }}
+          className="w-full py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white transition-colors cursor-pointer"
+        >
+          Scan Image
+        </button>
+
+        {qrResult && (
+          <div className="p-3.5 rounded-lg bg-black/40 border border-white/10 text-xs text-slate-200 font-mono">
+            {qrResult}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+
   const showNewsCookieBanner =
     matchedPage?.kind === 'news' && !cookieAccepted && !cookieDismissedTabs[activeTab.id];
 
@@ -387,6 +691,8 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
 
     if (matchedPage?.kind === 'news') return renderNewsPage();
     if (matchedPage?.kind === 'mail') return renderMailApp();
+    if (matchedPage?.kind === 'social') return renderSocialApp();
+    if (matchedPage?.kind === 'qr') return renderQrApp();
 
     // 404 Page for any unknown URL
     return (
