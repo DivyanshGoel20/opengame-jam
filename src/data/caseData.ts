@@ -779,6 +779,11 @@ export const INITIAL_BROWSER_PAGES: BrowserPage[] = [
     title: 'Julian Vance — Portfolio',
     kind: 'portfolio',
   },
+  {
+    url: 'https://sos.harborpd.gov',
+    title: 'Harbor PD — SOS Emergency Report',
+    kind: 'sos',
+  },
 ];
 
 export const INITIAL_SOCIAL_POSTS: SocialPost[] = [

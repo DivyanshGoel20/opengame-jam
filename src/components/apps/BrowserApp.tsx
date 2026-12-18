@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import {
+  AlertTriangle,
   ArrowLeft,
   ArrowRight,
   Bookmark,
@@ -19,6 +20,7 @@ import {
   RotateCw,
   Search,
   Send,
+  ShieldAlert,
   Trash2,
   Upload,
   User,
@@ -63,12 +65,14 @@ interface BrowserAppProps {
   wifiConnected: boolean;
   downloadedCaptures?: PorchCapturePayload[];
   onAcceptCookie?: () => void;
+  onTriggerEnding?: () => void;
 }
 
 export const BrowserApp: React.FC<BrowserAppProps> = ({
   wifiConnected,
   downloadedCaptures = [],
   onAcceptCookie,
+  onTriggerEnding,
 }) => {
   const [tabs, setTabs] = useState<TabItem[]>([
     { id: 'tab-1', url: HOME_URL, title: 'New Tab' },
@@ -92,6 +96,15 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
   const [qrPickedFile, setQrPickedFile] = useState<FileNode | null>(null);
   const [qrScanning, setQrScanning] = useState(false);
   const [qrResult, setQrResult] = useState<{ ok: boolean; text: string } | null>(null);
+
+  // SOS Report state
+  const [sosName, setSosName] = useState('');
+  const [sosAddress, setSosAddress] = useState('');
+  const [sosType, setSosType] = useState('');
+  const [sosUrgency, setSosUrgency] = useState('');
+  const [sosNotes, setSosNotes] = useState('');
+  const [sosFeedback, setSosFeedback] = useState<string | null>(null);
+  const [sosAttempts, setSosAttempts] = useState(0);
 
   const activeTab = tabs.find((t) => t.id === activeTabId) || tabs[0];
 
@@ -845,33 +858,153 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
               <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
                 Harbor Herald
               </h1>
-              <p className="text-[11px] text-slate-400">Independent Local Journalism • harborherald.com</p>
+              <p className="text-[11px] text-slate-400">
+                Independent Local Journalism • harborherald.com
+              </p>
             </div>
           </div>
-          <span className="text-xs text-slate-400 hidden sm:inline">Dec 14 • Evening Edition</span>
+          <span className="text-xs text-slate-400 hidden sm:inline">
+            Dec 15 • Morning Edition
+          </span>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <article className="lg:col-span-2 space-y-4 rounded-xl bg-white/5 border border-white/10 p-6">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-rose-400">
-              Local Advisory
-            </span>
-            <h2 className="text-xl sm:text-2xl font-semibold text-white leading-snug">
-              Streetlight Maintenance Along Oak &amp; North Harbor
-            </h2>
-            <p className="text-xs text-slate-400">Updated Dec 14 • City Transit &amp; Utilities</p>
-            <p className="text-sm text-slate-300 leading-relaxed">
-              Scheduled electrical work will affect exterior street lighting near the Oak Street bus
-              corridor and North Harbor blocks between 10:00 PM and 5:00 AM. Residents walking late
-              are advised to use main intersections.
-            </p>
-            <p className="text-sm text-slate-400 leading-relaxed">
-              Public transit along Route 14 continues normal evening service, with temporary detour
-              signage posted near Harbor Pier.
-            </p>
-          </article>
+          {/* Main News Column */}
+          <div className="lg:col-span-2 space-y-5">
+            {/* Big Lead Story */}
+            <article className="space-y-3.5 rounded-xl bg-gradient-to-br from-rose-950/35 via-white/[0.04] to-white/[0.02] border border-rose-500/30 p-6">
+              <div className="flex items-center gap-2">
+                <span className="px-2 py-0.5 rounded bg-rose-500 text-white text-[10px] font-bold uppercase tracking-wider">
+                  Breaking News
+                </span>
+                <span className="text-[11px] text-rose-300 font-medium">
+                  Missing Person Alert
+                </span>
+              </div>
+              <h2 className="text-2xl sm:text-3xl font-bold text-white leading-tight">
+                Oakridge High Student Missing Since Last Night; Police Search North Harbor Area
+              </h2>
+              <p className="text-xs text-slate-400">
+                Dec 15, 7:40 AM • Harbor Metro Desk • By Sarah Jenkins
+              </p>
+              <p className="text-sm text-slate-200 leading-relaxed">
+                Harbor Police have issued an urgent appeal after 17-year-old{' '}
+                <span className="font-semibold text-white">Maya Lin</span> failed to return
+                home last night following an evening walk near Oak Street and North Harbor
+                Road. Witnesses reported seeing a dark sedan pull up along the curb shortly
+                before 10:30 PM.
+              </p>
+              <p className="text-sm text-slate-300 leading-relaxed">
+                Authorities say her personal laptop was recovered on the sidewalk near the
+                intersection, and investigators are asking anyone with porch camera footage,
+                messages, or knowledge of a suspect in the neighborhood to submit an{' '}
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    if (e.ctrlKey || e.metaKey) openInNewTab('https://sos.harborpd.gov');
+                    else navigateTab('https://sos.harborpd.gov');
+                  }}
+                  className="text-sky-400 hover:underline font-medium cursor-pointer"
+                >
+                  SOS Emergency Report
+                </button>{' '}
+                immediately.
+              </p>
+            </article>
 
+            {/* More Local News Grid */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <article className="rounded-xl bg-white/5 border border-white/10 p-5 space-y-2">
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-amber-400">
+                  City Utilities
+                </span>
+                <h3 className="text-base font-semibold text-white leading-snug">
+                  Streetlight Maintenance Along Oak &amp; North Harbor
+                </h3>
+                <p className="text-[11px] text-slate-400">Dec 14 • Transit &amp; Public Works</p>
+                <p className="text-xs text-slate-300 leading-relaxed">
+                  Scheduled electrical work affected exterior street lighting near the Oak Street
+                  corridor between 10:00 PM and 5:00 AM. Route 14 buses continue normal service.
+                </p>
+              </article>
+
+              <article className="rounded-xl bg-white/5 border border-white/10 p-5 space-y-2">
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-emerald-400">
+                  Community
+                </span>
+                <h3 className="text-base font-semibold text-white leading-snug">
+                  Harbor Pier Winter Market Sees Record Weekend Turnout
+                </h3>
+                <p className="text-[11px] text-slate-400">Dec 14 • Local Business</p>
+                <p className="text-xs text-slate-300 leading-relaxed">
+                  More than forty local artisans, bakeries, and acoustic performers filled Pier 3
+                  despite brisk coastal temperatures and evening fog.
+                </p>
+              </article>
+
+              <article className="rounded-xl bg-white/5 border border-white/10 p-5 space-y-2">
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-sky-400">
+                  Schools &amp; Arts
+                </span>
+                <h3 className="text-base font-semibold text-white leading-snug">
+                  Oakridge High Winter Art Showcase Opens This Friday
+                </h3>
+                <p className="text-[11px] text-slate-400">Dec 13 • Education Desk</p>
+                <p className="text-xs text-slate-300 leading-relaxed">
+                  Senior studio students will display oil, acrylic, and digital photography works in
+                  the main atrium from 5:00 PM to 8:30 PM.
+                </p>
+              </article>
+
+              <article className="rounded-xl bg-white/5 border border-white/10 p-5 space-y-2">
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-violet-400">
+                  Technology
+                </span>
+                <h3 className="text-base font-semibold text-white leading-snug">
+                  Student Builders Demo Privacy &amp; QR Tools at Civic Hackathon
+                </h3>
+                <p className="text-[11px] text-slate-400">Dec 13 • Harbor Tech</p>
+                <p className="text-xs text-slate-300 leading-relaxed">
+                  Teams from Oakridge and Harbor Prep unveiled lightweight browser utilities,
+                  including offline image analyzers and campus study helpers.
+                </p>
+              </article>
+            </div>
+          </div>
+
+          {/* Right Sidebar */}
           <aside className="space-y-4">
+            {/* Square SOS / Report Crimes Banner */}
+            <div className="aspect-square max-w-[280px] rounded-xl bg-gradient-to-br from-rose-950/90 via-[#1f1216] to-[#141418] border border-rose-500/40 p-5 flex flex-col justify-between shadow-lg">
+              <div className="space-y-2.5">
+                <div className="w-10 h-10 rounded-lg bg-rose-500/20 border border-rose-400/30 flex items-center justify-center">
+                  <ShieldAlert className="w-5 h-5 text-rose-400" />
+                </div>
+                <div className="text-[10px] font-bold uppercase tracking-widest text-rose-400">
+                  Harbor PD • Public Safety
+                </div>
+                <h3 className="text-lg font-bold text-white leading-snug">
+                  Report Crimes &amp; SOS Support
+                </h3>
+                <p className="text-xs text-slate-300 leading-relaxed">
+                  Have urgent information about a missing person, abduction, or active threat?
+                  File a direct emergency dispatch report.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={(e) => {
+                  if (e.ctrlKey || e.metaKey) openInNewTab('https://sos.harborpd.gov');
+                  else navigateTab('https://sos.harborpd.gov');
+                }}
+                className="w-full py-2.5 px-3 rounded-lg bg-rose-600 hover:bg-rose-500 text-xs font-semibold text-white flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+              >
+                <AlertTriangle className="w-3.5 h-3.5" />
+                sos.harborpd.gov
+              </button>
+            </div>
+
             <div className="rounded-xl bg-white/5 border border-white/10 p-5 space-y-3">
               <div className="text-xs font-semibold uppercase tracking-wider text-slate-400">
                 City Briefs
@@ -882,10 +1015,16 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
                   Library hours extended until 9:00 PM through Friday.
                 </div>
               </div>
-              <div>
+              <div className="border-b border-white/10 pb-2.5">
                 <div className="text-xs font-medium text-white">Coastal Fog Advisory</div>
                 <div className="text-[11px] text-slate-400 mt-0.5">
                   Low visibility expected near harbor roads after 11 PM.
+                </div>
+              </div>
+              <div>
+                <div className="text-xs font-medium text-white">Route 14 Holiday Schedule</div>
+                <div className="text-[11px] text-slate-400 mt-0.5">
+                  Evening buses running every 20 minutes along North Harbor Rd.
                 </div>
               </div>
             </div>
@@ -925,6 +1064,151 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
           </div>
         </div>
       )}
+    </div>
+  );
+
+  const handleSosSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleanName = sosName.trim().toLowerCase().replace(/\s+/g, ' ');
+    const cleanAddr = sosAddress.trim().toLowerCase().replace(/[^a-z0-9\s]/g, ' ');
+    const nameOk = cleanName.includes('julian') && cleanName.includes('vance');
+    const addrOk =
+      cleanAddr.includes('418') &&
+      cleanAddr.includes('harbor') &&
+      (cleanAddr.includes('north') || /\bn\b/.test(cleanAddr));
+    const typeOk = sosType === 'kidnapping' || sosType === 'missing';
+    const urgencyOk = sosUrgency === 'critical' || sosUrgency === 'high';
+
+    if (nameOk && addrOk && typeOk && urgencyOk) {
+      sound.playUnlock();
+      setSosFeedback(null);
+      onTriggerEnding?.();
+      return;
+    }
+
+    sound.playClick();
+    const thoughts = [
+      "I don't think these details are right... I should double-check the clues before sending.",
+      'Maybe some of the details are wrong. Let me verify the suspect name and address on the laptop.',
+      "Maybe I'm rushing things here — something doesn't match what I found.",
+    ];
+    setSosFeedback(thoughts[sosAttempts % thoughts.length]);
+    setSosAttempts((c) => c + 1);
+  };
+
+  const renderSosPage = () => (
+    <div className="h-full overflow-y-auto bg-[#0f1116] text-slate-200 p-6 sm:p-10">
+      <div className="max-w-2xl mx-auto space-y-6">
+        <div className="flex items-center gap-3 border-b border-white/10 pb-4">
+          <div className="w-11 h-11 rounded-xl bg-rose-500/15 border border-rose-500/35 flex items-center justify-center shrink-0">
+            <ShieldAlert className="w-6 h-6 text-rose-400" />
+          </div>
+          <div>
+            <h1 className="text-xl sm:text-2xl font-bold text-white">
+              Harbor PD — SOS Emergency Dispatch
+            </h1>
+            <p className="text-xs text-slate-400 font-mono">
+              https://sos.harborpd.gov • Priority Tip &amp; Rescue Portal
+            </p>
+          </div>
+        </div>
+
+        <form
+          onSubmit={handleSosSubmit}
+          className="rounded-xl bg-white/[0.04] border border-white/10 p-6 space-y-4 shadow-xl"
+        >
+          <div className="space-y-1.5">
+            <label className="block text-xs font-semibold text-slate-300">
+              Suspect / Person of Interest Name
+            </label>
+            <input
+              type="text"
+              value={sosName}
+              onChange={(e) => setSosName(e.target.value)}
+              placeholder="Enter full name..."
+              className="w-full px-3.5 py-2.5 rounded-lg bg-[#161922] border border-white/15 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-rose-400"
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="block text-xs font-semibold text-slate-300">
+              Location / Address
+            </label>
+            <input
+              type="text"
+              value={sosAddress}
+              onChange={(e) => setSosAddress(e.target.value)}
+              placeholder="Street address, apartment, or location..."
+              className="w-full px-3.5 py-2.5 rounded-lg bg-[#161922] border border-white/15 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-rose-400"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <label className="block text-xs font-semibold text-slate-300">
+                Type of Emergency
+              </label>
+              <select
+                value={sosType}
+                onChange={(e) => setSosType(e.target.value)}
+                className="w-full px-3.5 py-2.5 rounded-lg bg-[#161922] border border-white/15 text-sm text-white focus:outline-none focus:border-rose-400"
+              >
+                <option value="">Select emergency type...</option>
+                <option value="kidnapping">Kidnapping / Abduction</option>
+                <option value="missing">Missing Person</option>
+                <option value="stalking">Stalking / Harassment</option>
+                <option value="trespassing">Suspicious Activity / Trespassing</option>
+                <option value="medical">Medical Emergency</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="block text-xs font-semibold text-slate-300">
+                Urgency Level
+              </label>
+              <select
+                value={sosUrgency}
+                onChange={(e) => setSosUrgency(e.target.value)}
+                className="w-full px-3.5 py-2.5 rounded-lg bg-[#161922] border border-white/15 text-sm text-white focus:outline-none focus:border-rose-400"
+              >
+                <option value="">Select urgency...</option>
+                <option value="critical">Critical — Immediate Danger</option>
+                <option value="high">High</option>
+                <option value="medium">Medium</option>
+                <option value="low">Low</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="block text-xs font-semibold text-slate-300">
+              Additional Details (Optional)
+            </label>
+            <textarea
+              rows={3}
+              value={sosNotes}
+              onChange={(e) => setSosNotes(e.target.value)}
+              placeholder="Any additional context for responders..."
+              className="w-full px-3.5 py-2.5 rounded-lg bg-[#161922] border border-white/15 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-rose-400 resize-none"
+            />
+          </div>
+
+          {sosFeedback && (
+            <div className="rounded-lg bg-amber-500/10 border border-amber-400/30 px-4 py-3 text-xs text-amber-200 italic">
+              &ldquo;{sosFeedback}&rdquo;
+            </div>
+          )}
+
+          <button
+            type="submit"
+            className="w-full py-3 rounded-lg bg-rose-600 hover:bg-rose-500 text-sm font-semibold text-white flex items-center justify-center gap-2 transition-colors cursor-pointer"
+          >
+            <Send className="w-4 h-4" />
+            Send SOS Emergency Report
+          </button>
+        </form>
+      </div>
     </div>
   );
 
@@ -980,6 +1264,7 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
     if (matchedPage?.kind === 'social') return renderSocialApp();
     if (matchedPage?.kind === 'qr') return renderQrApp();
     if (matchedPage?.kind === 'portfolio') return renderPortfolioPage();
+    if (matchedPage?.kind === 'sos') return renderSosPage();
 
     // 404 Page for any unknown URL
     return (

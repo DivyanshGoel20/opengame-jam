@@ -111,7 +111,7 @@ export interface MusicTrack {
 export interface BrowserPage {
   url: string;
   title: string;
-  kind: 'news' | 'mail' | 'social' | 'qr' | 'portfolio';
+  kind: 'news' | 'mail' | 'social' | 'qr' | 'portfolio' | 'sos';
 }
 
 export interface SocialComment {
