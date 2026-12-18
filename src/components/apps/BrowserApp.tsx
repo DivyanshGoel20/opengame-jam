@@ -642,7 +642,7 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
             </p>
           </div>
           <div className="px-4 py-2.5 rounded-lg bg-black/50 border border-sky-400/30 font-mono text-sm text-sky-300 select-all">
-            j.vance@oakridge.edu
+            j.vance@harbormail.com
           </div>
         </section>
       </div>
@@ -982,18 +982,8 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
               <p className="text-sm text-slate-300 leading-relaxed">
                 Authorities say her personal laptop was recovered on the sidewalk near the
                 intersection, and investigators are asking anyone with porch camera footage,
-                messages, or knowledge of a suspect in the neighborhood to submit an{' '}
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    if (e.ctrlKey || e.metaKey) openInNewTab('https://sos.harborpd.gov');
-                    else navigateTab('https://sos.harborpd.gov');
-                  }}
-                  className="text-sky-400 hover:underline font-medium cursor-pointer"
-                >
-                  SOS Emergency Report
-                </button>{' '}
-                immediately.
+                messages, or knowledge of a suspect in the neighborhood to submit an SOS Emergency
+                Report immediately.
               </p>
             </article>
 
