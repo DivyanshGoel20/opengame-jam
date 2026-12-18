@@ -4,9 +4,11 @@ import {
   ArrowRight,
   Bookmark,
   FileWarning,
+  Folder,
   Globe,
   Heart,
   Home,
+  Image as ImageIcon,
   Inbox,
   Lock,
   Mail,
@@ -18,6 +20,7 @@ import {
   Search,
   Send,
   Trash2,
+  Upload,
   User,
   WifiOff,
   X,
@@ -25,10 +28,11 @@ import {
 import {
   INITIAL_BROWSER_PAGES,
   INITIAL_EMAILS,
+  INITIAL_FILES,
   INITIAL_PHOTOS,
   INITIAL_SOCIAL_POSTS,
 } from '../../data/caseData';
-import type { EmailMessage, SocialPost } from '../../types/os';
+import type { EmailMessage, FileNode, SocialPost } from '../../types/os';
 import { sound } from '../../utils/sound';
 
 interface TabItem {
@@ -80,8 +84,11 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
   const [openComments, setOpenComments] = useState<Record<string, boolean>>({});
 
   // QuickQR state
-  const [qrSelectedPhotoId, setQrSelectedPhotoId] = useState<string>(INITIAL_PHOTOS[0].id);
-  const [qrResult, setQrResult] = useState<string | null>(null);
+  const [qrPickerOpen, setQrPickerOpen] = useState(false);
+  const [qrPickerFolderId, setQrPickerFolderId] = useState<string>('pictures');
+  const [qrPickedFile, setQrPickedFile] = useState<FileNode | null>(null);
+  const [qrScanning, setQrScanning] = useState(false);
+  const [qrResult, setQrResult] = useState<{ ok: boolean; text: string } | null>(null);
 
   const activeTab = tabs.find((t) => t.id === activeTabId) || tabs[0];
 
@@ -107,6 +114,16 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
       delete next[activeTab.id];
       return next;
     });
+  };
+
+  const openInNewTab = (rawUrl: string) => {
+    sound.playClick();
+    const normalized = normalizeUrl(rawUrl);
+    const title = resolveTitle(normalized);
+    const id = `tab-${Date.now()}`;
+    setTabs((prev) => [...prev, { id, url: normalized, title }]);
+    setActiveTabId(id);
+    setUrlInput(normalized === HOME_URL ? '' : normalized);
   };
 
   const handleNewTab = () => {
@@ -290,8 +307,15 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
           <button
             key={idx}
             type="button"
-            onClick={() => navigateTab('https://quickqr.net')}
+            onClick={(e) => {
+              if (e.ctrlKey || e.metaKey) {
+                openInNewTab('https://quickqr.net');
+              } else {
+                navigateTab('https://quickqr.net');
+              }
+            }}
             className="text-sky-400 hover:underline font-medium cursor-pointer"
+            title="Click to open (Ctrl+Click for new tab)"
           >
             quickqr.net
           </button>
@@ -493,58 +517,170 @@ export const BrowserApp: React.FC<BrowserAppProps> = ({
     );
   };
 
-  const renderQrApp = () => (
-    <div className="h-full overflow-y-auto bg-[#111827] text-slate-100 p-6 sm:p-10 flex items-center justify-center">
-      <div className="w-full max-w-lg rounded-2xl bg-[#1f2937] border border-white/10 p-6 sm:p-8 shadow-2xl space-y-5">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center">
-            <QrCode className="w-5 h-5 text-emerald-400" />
-          </div>
-          <div>
-            <h1 className="text-lg font-bold text-white">QuickQR</h1>
-            <p className="text-xs text-slate-400">Scan QR codes directly from saved images</p>
-          </div>
-        </div>
+  const handleSelectQrImage = (file: FileNode) => {
+    sound.playClick();
+    setQrPickerOpen(false);
+    setQrPickedFile(file);
+    setQrResult(null);
+    setQrScanning(true);
 
-        <div className="space-y-2">
-          <label className="block text-xs font-medium text-slate-300">
-            Select an image from Photos
-          </label>
-          <select
-            value={qrSelectedPhotoId}
-            onChange={(e) => {
-              setQrSelectedPhotoId(e.target.value);
-              setQrResult(null);
+    window.setTimeout(() => {
+      const photo = INITIAL_PHOTOS.find((p) => p.id === file.photoId);
+      setQrScanning(false);
+      if (photo?.qrData) {
+        sound.playUnlock();
+        setQrResult({ ok: true, text: photo.qrData });
+      } else {
+        sound.playError();
+        setQrResult({ ok: false, text: 'No QR code detected in this image.' });
+      }
+    }, 650);
+  };
+
+  const renderQrApp = () => {
+    const pickerFolders = INITIAL_FILES.filter(
+      (f) => f.parentId === null && f.type === 'folder' && f.id !== 'recycle'
+    );
+    const pickerFiles = INITIAL_FILES.filter(
+      (f) => f.parentId === qrPickerFolderId && f.type === 'image'
+    );
+    const pickedPhoto = qrPickedFile
+      ? INITIAL_PHOTOS.find((p) => p.id === qrPickedFile.photoId)
+      : null;
+
+    return (
+      <div className="relative h-full overflow-y-auto bg-[#111827] text-slate-100 p-6 sm:p-10 flex items-center justify-center">
+        <div className="w-full max-w-lg rounded-2xl bg-[#1f2937] border border-white/10 p-6 sm:p-8 shadow-2xl space-y-5">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center">
+              <QrCode className="w-5 h-5 text-emerald-400" />
+            </div>
+            <div>
+              <h1 className="text-lg font-bold text-white">QuickQR</h1>
+              <p className="text-xs text-slate-400">Upload an image to scan for QR codes</p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              sound.playClick();
+              setQrPickerOpen(true);
             }}
-            className="w-full px-3.5 py-2.5 rounded-lg bg-[#111827] border border-white/15 text-xs text-white focus:outline-none focus:border-emerald-400"
+            className="w-full py-8 px-4 rounded-xl border-2 border-dashed border-white/20 hover:border-emerald-400/70 bg-black/25 hover:bg-black/35 transition-colors flex flex-col items-center justify-center gap-2 cursor-pointer"
           >
-            {INITIAL_PHOTOS.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.filename} ({p.title})
-              </option>
-            ))}
-          </select>
+            <Upload className="w-6 h-6 text-emerald-400" />
+            <span className="text-xs font-semibold text-white">
+              {qrPickedFile ? `Selected: ${qrPickedFile.name}` : 'Upload an Image'}
+            </span>
+            <span className="text-[11px] text-slate-400">
+              Browse files from this computer
+            </span>
+          </button>
+
+          {pickedPhoto?.imageUrl && (
+            <div className="rounded-lg overflow-hidden border border-white/10 max-h-44 bg-black flex items-center justify-center">
+              <img
+                src={pickedPhoto.imageUrl}
+                alt={pickedPhoto.title}
+                className="max-h-44 object-contain"
+              />
+            </div>
+          )}
+
+          {qrScanning && (
+            <div className="p-3.5 rounded-lg bg-emerald-500/10 border border-emerald-400/30 text-xs text-emerald-300 font-mono text-center animate-pulse">
+              Scanning image for QR code...
+            </div>
+          )}
+
+          {qrResult && !qrScanning && (
+            <div
+              className={`p-3.5 rounded-lg border text-xs font-mono ${
+                qrResult.ok
+                  ? 'bg-emerald-500/15 border-emerald-400/40 text-emerald-200'
+                  : 'bg-white/5 border-white/10 text-slate-300'
+              }`}
+            >
+              {qrResult.text}
+            </div>
+          )}
         </div>
 
-        <button
-          type="button"
-          onClick={() => {
-            sound.playClick();
-            setQrResult('No QR code detected in this image.');
-          }}
-          className="w-full py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white transition-colors cursor-pointer"
-        >
-          Scan Image
-        </button>
+        {/* In-OS Windows File Picker Modal */}
+        {qrPickerOpen && (
+          <div
+            onClick={() => setQrPickerOpen(false)}
+            className="absolute inset-0 bg-black/65 backdrop-blur-xs flex items-center justify-center p-4 z-20"
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-xl h-80 rounded-lg bg-[#202020] border border-white/20 shadow-2xl flex flex-col overflow-hidden animate-window-open"
+            >
+              <div className="h-9 px-3.5 bg-[#2a2a2a] border-b border-white/10 flex items-center justify-between text-xs text-white">
+                <span>Open — Select an image</span>
+                <button
+                  type="button"
+                  onClick={() => setQrPickerOpen(false)}
+                  className="p-1 rounded hover:bg-white/10 text-slate-300"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              </div>
 
-        {qrResult && (
-          <div className="p-3.5 rounded-lg bg-black/40 border border-white/10 text-xs text-slate-200 font-mono">
-            {qrResult}
+              <div className="flex-1 flex min-h-0">
+                <div className="w-40 border-r border-white/10 bg-[#1a1a1a] p-2 space-y-0.5">
+                  {pickerFolders.map((folder) => (
+                    <button
+                      key={folder.id}
+                      type="button"
+                      onClick={() => {
+                        sound.playClick();
+                        setQrPickerFolderId(folder.id);
+                      }}
+                      className={`w-full flex items-center gap-2 px-2.5 py-1.5 rounded text-xs text-left cursor-default ${
+                        qrPickerFolderId === folder.id
+                          ? 'bg-white/12 text-white'
+                          : 'text-slate-300 hover:bg-white/5'
+                      }`}
+                    >
+                      <Folder className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                      <span className="truncate">{folder.name}</span>
+                    </button>
+                  ))}
+                </div>
+
+                <div className="flex-1 p-3 overflow-y-auto bg-[#161616]">
+                  {pickerFiles.length === 0 ? (
+                    <div className="h-full flex items-center justify-center text-xs text-slate-500">
+                      No images in this folder
+                    </div>
+                  ) : (
+                    <div className="space-y-1">
+                      {pickerFiles.map((file) => (
+                        <button
+                          key={file.id}
+                          type="button"
+                          onClick={() => handleSelectQrImage(file)}
+                          className="w-full flex items-center justify-between px-3 py-2 rounded hover:bg-white/10 text-left cursor-default"
+                        >
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <ImageIcon className="w-4 h-4 text-sky-400 shrink-0" />
+                            <span className="text-xs text-slate-100 truncate">{file.name}</span>
+                          </div>
+                          <span className="text-[10px] text-slate-400">{file.size}</span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
           </div>
         )}
       </div>
-    </div>
-  );
+    );
+  };
 
   const showNewsCookieBanner =
     matchedPage?.kind === 'news' && !cookieAccepted && !cookieDismissedTabs[activeTab.id];

@@ -62,6 +62,7 @@ export interface PhotoItem {
   device: string;
   resolution: string;
   imageUrl?: string;
+  qrData?: string;
   sceneLabel: string;
   accentColor: string;
 }
